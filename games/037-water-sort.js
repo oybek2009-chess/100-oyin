@@ -99,7 +99,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       const perRow = n > 7 ? Math.ceil(n / 2) : n;
       const avail = Math.min((root.clientWidth || innerWidth - 30), 640) - 12;
       const tw = Math.max(34, Math.min(54, Math.floor((avail - (perRow - 1) * 12) / perRow)));
-      const lh = Math.min(Math.round(tw * 0.82), perRow >= 5 && avail < 420 ? 34 : 99);
+      const lh = Math.min(Math.round(tw * 0.82), perRow >= 5 && avail < 420 ? 29 : 99);
       tubes.forEach((t, i) => {
         const glass = U.el('div', { class: 'glass' });
         for (let k = 0; k < CAP; k++) glass.append(U.el('div', { class: 'ws-l' }));

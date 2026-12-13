@@ -5,7 +5,7 @@ GAMES.register({
   cat: 'aql',
   icon: 'gi:stopwatch',
   players: '1 kishi',
-  desc: "Emojilar bir lahzaga ko'rinadi — ulardan nechtasi kerakli turda edi?",
+  desc: "Rasmlar (mevalar, hayvonlar, to'plar) bir lahzaga ko'rinadi — ulardan nechtasi kerakli turda edi?",
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
 <defs>
 <radialGradient id="quick-count-bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#232a52"/><stop offset="1" stop-color="#0a0c18"/></radialGradient>

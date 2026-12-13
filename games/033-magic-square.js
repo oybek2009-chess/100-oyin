@@ -125,7 +125,7 @@ Har qanday to'g'ri yechim qabul qilinadi. Rekord — eng kam yurish.`,
         if (given.some((g, i) => g && val[i] === d)) continue;
         pad.append(U.el('button', { class: 'ms-k' + (usedSet.has(d) ? ' used' : ''), onclick: () => input(d) }, String(d)));
       }
-      pad.append(U.el('button', { class: 'ms-k del', onclick: () => input(0) }, '⌫'));
+      pad.append(U.el('button', { class: 'ms-k del', onclick: () => input(0), 'aria-label': 'O\'chirish' }, U.icon('lu:delete', { size: 20 })));
       drawScore();
     }
     function input(d) {

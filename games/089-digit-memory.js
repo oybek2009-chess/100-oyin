@@ -3,7 +3,7 @@ GAMES.register({
   id: 'digit-memory',
   name: 'Raqamlar xotirasi',
   cat: 'aql',
-  icon: 'gi:brain',
+  icon: 'gi:think',
   players: '1 kishi',
   desc: "Qisqa vaqt ko'rsatilgan sonni eslab qoling va yozing.",
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">

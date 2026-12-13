@@ -126,7 +126,7 @@ Har bir jumboqning yechimi yagona. Rekord — har bir qiyinlik uchun eng tez vaq
     const keys = [];
     for (let d = 1; d <= 9; d++) { const k = U.el('button', { class: 'sdk-k', onclick: () => input(d), 'aria-label': 'Raqam ' + d }, [U.el('b', { text: d }), U.el('small', { text: '9' })]); keys.push(k); pad.append(k); }
     const noteBtn = U.el('button', { class: 'btn sm', onclick: () => { notesMode = !notesMode; ctx.sound('click'); draw(); } }, [U.icon('lu:pencil'), U.el('span', { text: ' Qoralama: o\'chiq' })]);
-    root.append(pad, U.el('div', { class: 'sdk-act' }, [noteBtn, U.el('button', { class: 'btn sm', onclick: () => input(0) }, '⌫ O\'chirish')]),
+    root.append(pad, U.el('div', { class: 'sdk-act' }, [noteBtn, U.el('button', { class: 'btn sm', onclick: () => input(0) }, [U.icon('lu:delete'), ' O\'chirish'])]),
       U.el('div', { class: 'hint-text', text: 'Klaviatura: strelkalar, 1–9, Backspace, N — qoralama, H — yordam' }));
 
     ctx.every(() => { if (!done && val) { secs++; drawScore(); } }, 1000);

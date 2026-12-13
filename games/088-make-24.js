@@ -3,7 +3,7 @@ GAMES.register({
   id: 'make-24',
   name: "24 o'yini",
   cat: 'aql',
-  icon: 'gi:poker-hand',
+  icon: 'gi:card-joker',
   players: '1 kishi',
   desc: "To'rtta sondan +, −, ×, ÷ yordamida 24 hosil qiling.",
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
