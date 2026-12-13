@@ -2,37 +2,101 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e1a">
+<meta name="description" content="Brauzerda o'ynaladigan 100 ta har xil o'yin: shaxmat, shashka, nardi, sudoku, kosinka, ilon va boshqalar. O'rnatish shart emas.">
+<meta name="author" content="@x3_stone">
+<meta property="og:title" content="100 O'yin — brauzerda 100 ta o'yin">
+<meta property="og:description" content="Stol o'yinlari, boshqotirmalar, karta va zar, arkada, so'z o'yinlari — hammasi bitta joyda.">
 <title>100 O'yin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb547'/%3E%3Cstop offset='1' stop-color='%23ff8a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg fill='%23241703'%3E%3Ccircle cx='20' cy='20' r='6'/%3E%3Ccircle cx='44' cy='20' r='6'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='20' cy='44' r='6'/%3E%3Ccircle cx='44' cy='44' r='6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <header class="top">
-  <a href="#/" class="logo">🎲 <b>100 O'yin</b></a>
-  <input id="search" type="search" placeholder="O'yin qidirish..." autocomplete="off">
-  <button id="random" class="btn" title="Tasodifiy o'yin">🎯 Tasodifiy</button>
+  <a href="#/" class="logo" aria-label="Bosh sahifa"><span class="mark">🎲</span><b>100 <span>O'yin</span></b></a>
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="O'yin qidirish..." autocomplete="off" aria-label="O'yin qidirish">
+    <kbd>/</kbd>
+  </label>
+  <button id="random" class="btn" title="Tasodifiy o'yin"><span class="ic">🎯</span><span class="lbl">Tasodifiy</span></button>
+  <button id="mute" class="btn icon" title="Ovoz"></button>
 </header>
 
 <main id="home">
-  <nav id="cats" class="cats"></nav>
+  <section class="hero">
+    <div>
+      <h1>100 ta o'yin.<br><em>Bitta joyda.</em></h1>
+      <p>Shaxmatdan sudokugacha, kosinkadan ilongacha — hammasi brauzerda. Yuklab olish ham, ro'yxatdan o'tish ham shart emas.</p>
+      <div class="stats">
+        <div class="stat"><b>100</b><span>o'yin</span></div>
+        <div class="stat"><b>5</b><span>toifa</span></div>
+        <div class="stat"><b id="st-fav">0</b><span>sevimli</span></div>
+        <div class="stat"><b id="st-played">0</b><span>o'ynalgan</span></div>
+      </div>
+      <div class="cta">
+        <button id="hero-random" class="btn primary lg">🎯 Tasodifiy o'yin</button>
+        <a href="#all" class="btn lg">Barcha o'yinlar ↓</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><span>♟️</span><span>🃏</span><span>🧩</span><span>🎲</span><span>🕹️</span><span>🧠</span></div>
+  </section>
+
+  <section id="recent-sec" hidden>
+    <div class="sec-h"><h2>Davom ettirish</h2><button id="clear-recent" class="btn ghost sm">Tozalash</button></div>
+    <div id="recent" class="recent"></div>
+  </section>
+
+  <div class="sec-h" id="all"><h2>Barcha o'yinlar</h2></div>
+  <div class="filters">
+    <nav id="cats" class="cats" aria-label="Toifalar"></nav>
+    <label class="sort">Saralash:
+      <select id="sort">
+        <option value="n">Raqam bo'yicha</option>
+        <option value="name">Nomi (A–Z)</option>
+        <option value="recent">Oxirgi o'ynalgan</option>
+      </select>
+    </label>
+  </div>
   <p id="count" class="muted"></p>
   <section id="grid" class="grid"></section>
 </main>
 
 <main id="play" hidden>
+  <div class="crumbs"><a href="#/">Bosh sahifa</a><span>›</span><a id="g-cat" href="#/"></a><span>›</span><span id="g-crumb"></span></div>
   <div class="playbar">
-    <a href="#/" class="btn">← Orqaga</a>
-    <h1 id="g-title"></h1>
-    <button id="g-fav" class="btn" title="Sevimli">☆</button>
-    <button id="g-rules-btn" class="btn">📖 Qoidalar</button>
-    <button id="g-restart" class="btn">↻ Qayta</button>
+    <div class="ptitle"><div class="gi" id="g-icon"></div><div><h1 id="g-title"></h1><p id="g-sub"></p></div></div>
+    <div class="pactions">
+      <a href="#/" class="btn" title="Orqaga (Esc)"><span class="ic">←</span><span class="lbl">Orqaga</span></a>
+      <button id="g-fav" class="btn" title="Sevimli"><span class="ic">☆</span><span class="lbl">Sevimli</span></button>
+      <button id="g-rules-btn" class="btn" title="Qoidalar"><span class="ic">📖</span><span class="lbl">Qoidalar</span></button>
+      <button id="g-full" class="btn" title="To'liq ekran"><span class="ic">⛶</span><span class="lbl">To'liq ekran</span></button>
+      <button id="g-restart" class="btn primary" title="Qayta boshlash"><span class="ic">↻</span><span class="lbl">Qayta</span></button>
+    </div>
   </div>
-  <div id="g-rules" class="rules" hidden></div>
-  <div id="g-status" class="status"></div>
-  <div id="g-root" class="g-root"></div>
+  <div id="stage" class="stage">
+    <div id="g-status" class="status" role="status" aria-live="polite"></div>
+    <div id="g-root" class="g-root"></div>
+  </div>
+  <nav class="pnav"><a id="g-prev" href="#/"></a><a id="g-next" class="next" href="#/"></a></nav>
 </main>
 
-<footer class="foot muted">100 ta o'yin · brauzerda o'ynang · o'rnatish shart emas</footer>
+<aside id="drawer" class="drawer" aria-label="Qoidalar">
+  <header><span id="d-icon" style="font-size:26px"></span><h2 id="d-title">Qoidalar</h2><button id="d-close" class="btn icon ghost" title="Yopish">✕</button></header>
+  <div class="content"><ol id="d-rules"></ol><div class="tips">💡 Maslahat: <kbd>Esc</kbd> — bosh sahifaga qaytish. O'yin holati yuqoridagi yashil satrda ko'rsatiladi.</div></div>
+</aside>
+<div id="drawer-bg" class="drawer-bg"></div>
+
+<footer class="foot">
+  <div>© <span id="year">2026</span> 100 O'yin · Muallif: <a href="https://t.me/x3_stone" target="_blank" rel="noopener">@x3_stone</a> · Barcha huquqlar himoyalangan.</div>
+  <div class="contacts">
+    Aloqa:
+    <a href="https://t.me/x3_stone" target="_blank" rel="noopener">✈️ Telegram @x3_stone</a> ·
+    <a href="tel:+998932838133">📞 +998 93 283 81 33</a> ·
+    <a href="mailto:pb8074485@gmail.com">✉️ pb8074485@gmail.com</a>
+  </div>
+</footer>
 
 <script src="js/util.js"></script>
 <script src="js/registry.js"></script>
