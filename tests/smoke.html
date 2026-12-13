@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Smoke test</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>table{border-collapse:collapse;margin:20px}td,th{border:1px solid #333;padding:4px 8px;font-size:13px}.ok{color:#5ad1a6}.bad{color:#ff6b6b}#stage{width:600px}</style>
+</head>
+<body>
+<p id="sum" style="margin:20px">Running…</p>
+<table id="out"><tr><th>#</th><th>id</th><th>result</th><th>errors</th></tr></table>
+<div id="status"></div>
+<div id="stage" class="g-root"></div>
+<script src="../js/util.js"></script>
+<script src="../js/registry.js"></script>
+<script src="../games/list.js"></script>
+<script>
+// Starts every game, fires random clicks / pointer / key events, then disposes.
+// Any uncaught error or console.error while a game runs is recorded against it.
+const errors = []; let currentId = null;
+window.addEventListener('error', e => errors.push([currentId, e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno]));
+window.addEventListener('unhandledrejection', e => errors.push([currentId, 'promise: ' + (e.reason && e.reason.message || e.reason)]));
+const ce = console.error; console.error = (...a) => { errors.push([currentId, a.map(String).join(' ')]); ce(...a); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const files = window.GAME_FILES;
+Promise.all(files.map(f => new Promise(res => { const s = document.createElement('script'); s.src = '../games/' + f; s.onload = res; s.onerror = () => { errors.push([f, 'load failed']); res(); }; document.body.append(s); })))
+.then(async () => {
+  const out = document.getElementById('out'), stage = document.getElementById('stage');
+  let bad = 0;
+  for (const g of GAMES.list) {
+    currentId = g.id; const before = errors.length;
+    stage.innerHTML = '';
+    const ctx = makeCtx(document.getElementById('status'), () => {});
+    let cleanup;
+    try { cleanup = g.start(stage, ctx); } catch (e) { errors.push([g.id, 'start: ' + e.message]); }
+    await sleep(80);
+    for (let i = 0; i < 40; i++) {
+      const els = stage.querySelectorAll('*'); if (!els.length) break;
+      const el = els[Math.floor(Math.random() * els.length)];
+      const r = el.getBoundingClientRect();
+      const x = r.left + Math.random() * r.width, y = r.top + Math.random() * r.height;
+      const o = { bubbles: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true };
+      try {
+        el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new MouseEvent('mousedown', o));
+        el.dispatchEvent(new PointerEvent('pointerup', o)); el.dispatchEvent(new MouseEvent('mouseup', o));
+        el.dispatchEvent(new MouseEvent('click', o));
+        if (el.tagName === 'SELECT' && el.options.length) { el.selectedIndex = Math.floor(Math.random() * el.options.length); el.dispatchEvent(new Event('change', { bubbles: true })); }
+        const k = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter', 'a'][i % 7];
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k === ' ' ? 'Space' : k, bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: k, code: k === ' ' ? 'Space' : k, bubbles: true }));
+      } catch (e) { errors.push([g.id, 'event: ' + e.message]); }
+      await sleep(15);
+    }
+    await sleep(150);
+    try { cleanup && cleanup(); } catch (e) { errors.push([g.id, 'cleanup: ' + e.message]); }
+    ctx._dispose();
+    const mine = errors.slice(before).filter(e => e[0] === g.id).map(e => e[1]);
+    const okStatus = document.getElementById('status').textContent.length > 0;
+    if (mine.length) bad++;
+    out.insertAdjacentHTML('beforeend', `<tr><td>${g.n}</td><td>${g.id}</td><td class="${mine.length ? 'bad' : 'ok'}">${mine.length ? 'FAIL' : 'ok'}${okStatus ? '' : ' (no status)'}</td><td>${[...new Set(mine)].slice(0, 3).join('<br>')}</td></tr>`);
+  }
+  stage.innerHTML = '';
+  const nums = GAMES.list.map(g => g.n), missing = [];
+  for (let i = 1; i <= 100; i++) if (!nums.includes(i)) missing.push(i);
+  document.getElementById('sum').textContent = `DONE: ${GAMES.list.length} games, ${bad} failing. Missing numbers: ${missing.join(',') || 'none'}`;
+  window.SMOKE = { total: GAMES.list.length, bad, missing, errors };
+});
+</script>
+</body>
+</html>

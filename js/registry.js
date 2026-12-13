@@ -1,0 +1,42 @@
+// Game registry. Each file in games/ calls GAMES.register({...}).
+window.CATEGORIES = {
+  stol: 'Stol o\'yinlari',
+  boshqotirma: 'Boshqotirmalar',
+  karta: 'Karta va zar',
+  arkada: 'Arkada',
+  aql: 'So\'z va aql',
+};
+window.GAMES = {
+  list: [],
+  register(g) {
+    const need = ['n', 'id', 'name', 'cat', 'icon', 'desc', 'rules', 'start'];
+    for (const k of need) if (g[k] == null) { console.error('Game missing field', k, g); return; }
+    if (this.list.some(x => x.id === g.id)) { console.error('Duplicate game id', g.id); return; }
+    this.list.push(g);
+    this.list.sort((a, b) => a.n - b.n);
+  },
+  get(id) { return this.list.find(g => g.id === id); },
+};
+
+// The ctx object passed to game.start(root, ctx). Everything registered
+// through ctx is cleaned up automatically when the player leaves the game.
+window.makeCtx = function (statusEl, restart) {
+  const subs = [], timers = [], rafs = new Set();
+  let alive = true;
+  return {
+    get alive() { return alive; },
+    status(t) { statusEl.textContent = t ?? ''; },
+    on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); subs.push(() => target.removeEventListener(ev, fn, opt)); },
+    every(fn, ms) { const id = setInterval(fn, ms); timers.push(() => clearInterval(id)); return id; },
+    after(fn, ms) { const id = setTimeout(() => alive && fn(), ms); timers.push(() => clearTimeout(id)); return id; },
+    // loop(dt => {...}) — dt in seconds, capped at 0.05. Returns stop().
+    loop(fn) {
+      let last = performance.now(), id, stopped = false;
+      const tick = now => { if (!alive || stopped) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; fn(dt); id = requestAnimationFrame(tick); rafs.add(id); };
+      id = requestAnimationFrame(tick);
+      return () => { stopped = true; cancelAnimationFrame(id); };
+    },
+    restart,
+    _dispose() { alive = false; subs.forEach(f => f()); timers.forEach(f => f()); rafs.forEach(id => cancelAnimationFrame(id)); },
+  };
+};
