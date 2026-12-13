@@ -101,6 +101,7 @@ Boshidan — shu jumboqni qaytadan boshlash. O'lcham: 4×4, 5×5 yoki 6×6. Reko
         const old = U.best('lights-out-' + N);
         const b = hints ? old : U.best('lights-out-' + N, moves, false);
         ctx.after(() => {
+          if (!done) return; // a new puzzle was started in the meantime
           draw();
           ctx.win(`Hammasi o'chdi! ${moves} yurishda`);
           if (!hints && b === moves && old !== moves) ctx.toast('Yangi rekord!');

@@ -106,6 +106,7 @@
     current = { g, ctx };
     try { current.cleanup = g.start(root, ctx); }
     catch (e) { console.error(e); status.textContent = 'Xatolik: ' + e.message; }
+    fitSoon(30);
   }
 
   function setFavBtn(id) {
@@ -143,7 +144,7 @@
   function route() {
     const m = location.hash.match(/^#\/o\/([\w-]+)/);
     if (m) return openGame(m[1]);
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    exitFs();
     stopGame(); closeDrawer();
     $('home').hidden = false; $('play').hidden = true;
     document.title = '100 O\'yin — brauzerda 100 ta o\'yin';
@@ -159,12 +160,73 @@
   $('mute').onclick = () => { U.setMuted(!U.muted); drawMute(); U.toast(U.muted ? 'Ovoz o\'chirildi' : 'Ovoz yoqildi', 1200, U.muted ? 'lu:volume-x' : 'lu:volume-2'); U.sound('click'); };
   drawMute();
 
+  // ---- fullscreen (native, or a CSS fallback where the API is missing, e.g. iPhone)
+  const isFs = () => document.fullscreenElement === $('stage') || $('stage').classList.contains('pseudo-fs');
+  function exitFs() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if ($('stage').classList.contains('pseudo-fs')) { $('stage').classList.remove('pseudo-fs'); document.documentElement.classList.remove('no-scroll'); fitSoon(); }
+  }
+  const pseudoFs = () => { $('stage').classList.add('pseudo-fs'); document.documentElement.classList.add('no-scroll'); fitSoon(); };
   $('g-full').onclick = () => {
     const st = $('stage');
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (st.requestFullscreen) st.requestFullscreen().catch(() => U.toast('To\'liq ekran bu brauzerda ishlamaydi', 2000, 'lu:info'));
-    else U.toast('To\'liq ekran bu brauzerda ishlamaydi', 2000, 'lu:info');
+    if (isFs()) return exitFs();
+    if (st.requestFullscreen) st.requestFullscreen().catch(pseudoFs);
+    else if (st.webkitRequestFullscreen) { try { st.webkitRequestFullscreen(); } catch (e) { pseudoFs(); } }
+    else pseudoFs();
   };
+  $('fs-exit').onclick = exitFs;
+  document.addEventListener('fullscreenchange', () => fitSoon());
+
+  // ---- fit the game to the available space.
+  // Canvas games: the main canvas is resized to fill the free height (in fullscreen it may grow
+  // up to 2.5x its native size). DOM games: in fullscreen the whole game is scaled with CSS zoom.
+  let fitT = 0, lastZoom = 1;
+  function fitSoon(ms = 60) { clearTimeout(fitT); fitT = setTimeout(fitGame, ms); }
+  // visual height of the game's own content (the root itself may be stretched by flex)
+  function contentH(root, skip) {
+    const kids = [...root.children].filter(k => k.offsetParent && getComputedStyle(k).position !== 'absolute');
+    let h = 0; for (const k of kids) { if (k === skip) continue; const st = getComputedStyle(k); h += k.getBoundingClientRect().height + (parseFloat(st.marginTop) + parseFloat(st.marginBottom)) * lastZoom; }
+    return h + (parseFloat(getComputedStyle(root).rowGap) || 0) * lastZoom * Math.max(0, kids.length - 1);
+  }
+  function fitGame() {
+    if ($('play').hidden) return;
+    const st = $('stage'), root = $('g-root'), fs = isFs();
+    st.classList.toggle('is-fs', fs);
+    const cs = getComputedStyle(st);
+    const padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), padH = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const stat = $('g-status'), statH = stat.offsetHeight + parseFloat(getComputedStyle(stat).marginBottom || 0);
+    const headH = fs ? 0 : (document.querySelector('header') || { offsetHeight: 64 }).offsetHeight;
+    const boxH = (fs ? st.clientHeight - padV : window.innerHeight - headH - padV - 24) - statH - 6;
+    const boxW = st.clientWidth - padH;
+    const cvs = [...root.querySelectorAll('canvas[data-w]')].filter(c => c.offsetParent);
+    if (cvs.length) {
+      if (root.style.zoom) { root.style.zoom = ''; lastZoom = 1; }
+      const main = cvs.reduce((a, c) => (+c.dataset.w * +c.dataset.h > +a.dataset.w * +a.dataset.h ? c : a));
+      const w = +main.dataset.w, h = +main.dataset.h, ar = w / h;
+      let top = main; while (top.parentElement && top.parentElement !== root) top = top.parentElement;
+      const otherH = contentH(root, top) + top.getBoundingClientRect().height - main.getBoundingClientRect().height;
+      const freeH = Math.max(fs ? 200 : 300, boxH - otherH);
+      const target = Math.max(200, Math.min(boxW, freeH * ar, fs ? w * 2.5 : w));
+      if (Math.abs(parseFloat(main.style.width) - target) > 1) main.style.width = Math.floor(target) + 'px';
+      return;
+    }
+    if (!fs) { if (root.style.zoom) { root.style.zoom = ''; lastZoom = 1; } return; }
+    // DOM game in fullscreen: scale by height, then shrink until nothing overflows
+    const natH = contentH(root) / lastZoom;
+    let z = Math.max(.6, Math.min(2.2, boxH / natH));
+    if (Math.abs(z - lastZoom) < .03) return;
+    for (let i = 0; i < 8; i++) {
+      root.style.zoom = z;
+      const prevZ = lastZoom; lastZoom = z;
+      const over = root.scrollWidth > root.clientWidth + 2 || contentH(root) > boxH + 4;
+      lastZoom = prevZ;
+      if (!over || z <= .6) break;
+      z = Math.max(.6, z * .93);
+    }
+    lastZoom = z;
+  }
+  window.addEventListener('resize', () => fitSoon(120));
+  new MutationObserver(() => fitSoon(250)).observe($('g-root'), { childList: true, subtree: true });
 
   /* ---------------- events ---------------- */
   const goRandom = () => { U.sound('click'); const g = U.pick(GAMES.list); location.hash = '#/o/' + g.id; };
@@ -181,6 +243,7 @@
     if (e.key === '/' && !typing && !$('home').hidden) { e.preventDefault(); $('search').focus(); }
     if (e.key === 'Escape' && !typing) {
       if ($('drawer').classList.contains('open')) closeDrawer();
+      else if ($('stage').classList.contains('pseudo-fs')) exitFs();
       else if (!$('play').hidden && !document.fullscreenElement) location.hash = '#/';
     }
   });

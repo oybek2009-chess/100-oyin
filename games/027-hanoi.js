@@ -158,7 +158,7 @@ Eng kam yurishlar soni: 2ⁿ − 1. Shunga erishsangiz — mukammal natija! Ko'r
       ctx.status('Namoyish: optimal yechim…');
       const speed = Math.max(140, 520 - D * 50);
       demo = ctx.every(() => {
-        if (k >= seq.length) { stopDemo(); ctx.status('Namoyish tugadi — endi o\'zingiz urinib ko\'ring!'); return; }
+        if (k >= seq.length) { stopDemo(); done = true; ctx.status('Namoyish tugadi — «Qaytadan» ni bosib, endi o\'zingiz urinib ko\'ring!'); return; }
         const [a, c] = seq[k++]; doMove(a, c, false); moves++; drawScore();
       }, speed + 120);
     }

@@ -183,7 +183,9 @@ Har daraja uchun eng kam yurish soni ko'rsatiladi: shunga erishsangiz — uch yu
         const old = U.best('crates-' + lvl);
         const rec = U.best('crates-' + lvl, moves, false);
         const stars = best == null || moves <= best ? '★★★' : moves <= best * 1.5 ? '★★☆' : '★☆☆';
+        const wonLvl = lvl;
         ctx.after(() => {
+          if (!won || lvl !== wonLvl) return; // level was reloaded/undone in the meantime
           draw();
           if (lvl < LEVELS.length - 1) { nextBig.style.display = ''; ctx.win(`${lvl + 1}-daraja yechildi! ${stars} ${moves} yurish`); }
           else ctx.win(`Barcha 10 daraja yechildi! ${stars}`);

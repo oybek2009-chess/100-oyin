@@ -137,6 +137,7 @@ O'lcham: 10×10, 14×14 yoki 18×18. Rekord — eng kam yurish.`,
         cells.forEach((e, i) => { e.style.animationDelay = ((i / N | 0) + i % N) * 25 + 'ms'; e.classList.add('wave'); });
         const old = U.best('flood-' + N), b = U.best('flood-' + N, moves, false);
         ctx.after(() => {
+          if (!over) return; // a new board was started in the meantime
           draw();
           ctx.win(`Maydon bir rangda! ${moves} yurishda (chegara ${LIMIT})`);
           if (b === moves && old !== moves) ctx.toast('Yangi rekord!');

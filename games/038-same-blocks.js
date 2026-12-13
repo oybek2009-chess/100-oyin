@@ -16,7 +16,7 @@ Sichqoncha bilan guruh ustiga borsangiz u ajratib ko'rsatiladi va qancha ochko b
   start(root, ctx) {
     const C = 15, R = 10;
     const COLORS = [['#ff9a9a', '#e04050'], ['#ffd590', '#ee8a1a'], ['#9af0c8', '#22a874'], ['#a8ccff', '#3570dc'], ['#dcc2ff', '#7d4ee0']];
-    let K = 4, g, score, over, prev, hover = null, touchSel = null, moves;
+    let K = 4, g, score, over, prev, hover = null, touchSel = null, moves, gen = 0;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.best .sbl .icon{color:#ffd166}
       .sb{--cs:34px;position:relative;display:grid;gap:3px;padding:8px;border-radius:16px;background:linear-gradient(180deg,#1a1f42,#10132b);border:1px solid var(--line2);box-shadow:var(--sh-2),inset 0 0 30px rgba(0,0,0,.4);touch-action:manipulation}
@@ -71,7 +71,7 @@ Sichqoncha bilan guruh ustiga borsangiz u ajratib ko'rsatiladi va qancha ochko b
     const left = () => g.reduce((a, col) => a + col.length, 0);
     function reset() {
       g = Array.from({ length: C }, () => Array.from({ length: R }, () => U.rand(K)));
-      score = 0; over = false; prev = null; hover = null; touchSel = null; moves = 0;
+      score = 0; over = false; prev = null; hover = null; touchSel = null; moves = 0; gen++;
       paint();
       ctx.status('Bir xil rangli guruhni bosing');
     }
@@ -113,7 +113,9 @@ Sichqoncha bilan guruh ustiga borsangiz u ajratib ko'rsatiladi va qancha ochko b
       board.append(fl); ctx.after(() => fl.remove(), 900);
       ctx.sound(grp.length >= 8 ? 'coin' : 'pop');
       over = true; // lock input during animation
+      const my = gen;
       ctx.after(() => {
+        if (my !== gen) return; // a new game was started during the animation
         const kill = new Set(grp.map(([y, x]) => x * R + (R - 1 - y)));
         // compute fall distances: for each column, new index vs old index
         const fall = {};

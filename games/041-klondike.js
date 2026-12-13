@@ -308,7 +308,7 @@ GAMES.register({
         const g = U.el('div', { class: 'kl-ghost', style: `--cw:${r.width}px` });
         els.forEach(x => { const cl = x.cloneNode(true); cl.classList.remove('deal', 'hint', 'flipin'); cl.style.position = 'static'; cl.style.left = ''; g.append(cl); x.classList.add('hid'); });
         g.firstChild.style.marginTop = '0';
-        drag.ghost = g; drag.els = els; document.body.append(g);
+        drag.ghost = g; drag.els = els; (document.fullscreenElement || document.querySelector('.pseudo-fs') || document.body).append(g);
       }
       drag.ghost.style.left = (e.clientX - drag.ox) + 'px';
       drag.ghost.style.top = (e.clientY - drag.oy) + 'px';

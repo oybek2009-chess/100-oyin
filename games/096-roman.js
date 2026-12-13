@@ -195,6 +195,7 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
     function reset() { K.cancel(); qi = -1; score = 0; streak = 0; results = []; miss = []; finished = false; answered = true; cur = null; next(); }
     function next() {
       if (!answered || finished) return;
+      K.cancel(); // drop a pending auto-advance so it cannot skip the next question
       if (qi >= ROUNDS - 1) return finish();
       qi++; answered = false; typed = '';
       const n = U.randInt(Math.max(1, Math.floor(range(qi) / 8)), range(qi));

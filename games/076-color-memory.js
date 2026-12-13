@@ -119,7 +119,8 @@ GAMES.register({
         state = 'show'; hub('lu:check', "To'g'ri!"); ctx.sound('coin');
         if (best != null && seq.length > best && !recordToast) { recordToast = true; ctx.toast('Yangi rekord!'); }
         seq.push(U.rand(4)); board();
-        ctx.after(() => { if (state === 'show') playSeq(); }, 650);
+        const my = token; // a new game started meanwhile must not get a second replay
+        ctx.after(() => { if (my === token && state === 'show') playSeq(); }, 650);
       }
     }
     ctx.on(window, 'keydown', e => {

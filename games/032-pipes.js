@@ -159,6 +159,7 @@ Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam ayla
         done = true;
         const old = U.best('pipes-' + N), b = U.best('pipes-' + N, moves, false);
         ctx.after(() => {
+          if (!done) return; // a new puzzle was started in the meantime
           drawScore();
           ctx.win(`Hamma uylar suvga ulandi! ${moves} aylantirish, ${U.fmtTime(secs)}`);
           if (b === moves && old !== moves) ctx.toast('Yangi rekord!');

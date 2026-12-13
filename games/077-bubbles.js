@@ -42,14 +42,14 @@ GAMES.register({
     function randColor() { const p = colorsPresent(); return p.length ? U.pick(p) : U.rand(nColors); }
     function newRow(r) { const row = Array(COLS).fill(null); for (let c = 0; c < rowLen(r); c++) row[c] = U.rand(nColors); return row; }
     function buildLevel() {
-      nColors = Math.min(3 + Math.ceil(level / 2), PAL.length);
+      nColors = Math.min(3 + Math.floor(level / 2), PAL.length);
       shift = 0; grid = Array.from({ length: MAXR }, () => Array(COLS).fill(null));
-      const rows = Math.min(4 + level, 9);
+      const rows = Math.min(4 + Math.floor(level / 2), 8);
       for (let r = 0; r < rows; r++) for (let c = 0; c < rowLen(r); c++) {
         const nb = neighbors(r, c).filter(([a, b]) => grid[a][b] != null);
         grid[r][c] = nb.length && Math.random() < 0.45 ? grid[nb[0][0]][nb[0][1]] : U.rand(nColors);
       }
-      misses = 0; missLimit = Math.max(3, 7 - level);
+      misses = 0; missLimit = Math.max(4, 7 - Math.floor(level / 2));
       cur = randColor(); next = randColor(); shot = null; dropAnim = 1;
     }
     function board() {

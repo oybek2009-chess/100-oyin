@@ -16,7 +16,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
   start(root, ctx) {
     const CAP = 4;
     const COLORS = [['#ff9a9a', '#e03b4a'], ['#ffd08a', '#f08a1c'], ['#fff3a0', '#e3bd12'], ['#a4f2cf', '#1fa874'], ['#a9cdff', '#2f6fe0'], ['#dcc2ff', '#7d4ee0'], ['#ffc2ec', '#e0559e'], ['#d6b393', '#8a5f3a']];
-    let K = 5, tubes, startTubes, sel, hist, moves, done, busy = false, extra = false;
+    let K = 5, tubes, startTubes, sel, hist, moves, done, busy = false, extra = false, gen = 0;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}
       .ws{display:flex;flex-wrap:wrap;gap:14px 12px;justify-content:center;max-width:640px;touch-action:manipulation;padding:26px 6px 8px}
@@ -48,7 +48,8 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); }, title: 'Yangi' }, lbl(U.icon('lu:refresh-cw'), 'Yangi'))]));
     const sb = U.scoreboard(); sb.classList.add('ws-sb'); root.append(sb);
     const area = U.el('div', { class: 'ws' });
-    root.append(area);
+    const nextBig = U.el('button', { class: 'btn primary', style: 'display:none;margin-top:10px', onclick: () => { ctx.sound('click'); newGame(); } }, ['Keyingi boshqotirma ', U.icon('lu:arrow-right')]);
+    root.append(area, nextBig);
     let els = [];
 
     const topRun = t => { if (!t.length) return 0; let k = 1; while (k < t.length && t[t.length - 1 - k] === t[t.length - 1]) k++; return k; };
@@ -88,7 +89,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       restart(true);
     }
     function restart(silent) {
-      tubes = startTubes.map(t => t.slice()); hist = []; moves = 0; sel = -1; done = false; busy = false; extra = false;
+      tubes = startTubes.map(t => t.slice()); hist = []; moves = 0; sel = -1; done = false; busy = false; extra = false; gen++; nextBig.style.display = 'none';
       if (silent !== true) ctx.sound('click');
       build();
       ctx.status('Probirkani tanlang, so\'ng quyiladigan joyni bosing');
@@ -145,7 +146,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       animatePour(sel, i);
     }
     function animatePour(a, b) {
-      busy = true;
+      busy = true; const my = gen; // a restart/new game during the animation must not pour into the new puzzle
       const A = els[a], B = els[b];
       const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
       const left = rb.left < ra.left;
@@ -155,6 +156,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       A.style.transform = `translate(${dx}px,${dy}px) rotate(${left ? -62 : 62}deg)`;
       const color = COLORS[tubes[a][tubes[a].length - 1]];
       ctx.after(() => {
+        if (my !== gen) return;
         hist.push(tubes.map(t => t.slice()));
         const ar = area.getBoundingClientRect();
         const stream = U.el('div', { class: 'ws-stream', style: `background:linear-gradient(${color[0]},${color[1]});left:${rb.left - ar.left + rb.width / 2 - 3}px;top:${rb.top - ar.top - 8}px;height:${rb.height * 0.75}px` });
@@ -163,9 +165,9 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
         ctx.sound('pop');
         render(); A.classList.add('sel');
         ctx.after(() => {
-          stream.remove();
+          stream.remove(); if (my !== gen) return;
           A.style.transform = ''; A.classList.remove('sel');
-          ctx.after(() => { A.classList.remove('pour'); busy = false; afterMove(b); }, 280);
+          ctx.after(() => { A.classList.remove('pour'); if (my !== gen) return; busy = false; afterMove(b); }, 280);
         }, 380);
       }, 300);
     }
@@ -176,7 +178,8 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
         els.forEach((e, i) => { e.style.animationDelay = i * 70 + 'ms'; e.classList.add('win'); });
         const key = 'water-sort-' + K, old = U.best(key), best = extra ? old : U.best(key, moves, false);
         ctx.after(() => {
-          render();
+          if (!done) return;
+          render(); nextBig.style.display = '';
           ctx.win(`Hammasi saralandi! ${moves} yurishda` + (extra ? ' (qo\'shimcha probirka bilan)' : ''));
           if (!extra && best === moves && old !== moves) ctx.toast('Yangi rekord!');
         }, 700);

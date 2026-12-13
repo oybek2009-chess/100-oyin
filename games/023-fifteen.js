@@ -110,6 +110,7 @@ O'lcham: 3×3, 4×4 yoki 5×5. Aralashtirish har doim yechiladigan holat beradi.
         const old = U.best('fifteen-' + N);
         const b = U.best('fifteen-' + N, moves, false);
         ctx.after(() => {
+          if (!done) return; // reshuffled in the meantime
           drawScore();
           ctx.win(`Tartiblandi! ${moves} yurish, ${U.fmtTime(secs)}`);
           if (b === moves && old !== moves) ctx.toast('Yangi rekord!');

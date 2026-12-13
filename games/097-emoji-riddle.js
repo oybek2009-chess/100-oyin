@@ -203,6 +203,7 @@ GAMES.register({
     }
     function next() {
       if (!answered || finished) return;
+      K.cancel(); // drop a pending auto-advance so it cannot skip the next question
       if (qi >= ROUNDS - 1) return finish();
       qi++; answered = false; hintUsed = false;
       const [e, ans] = qs[qi];

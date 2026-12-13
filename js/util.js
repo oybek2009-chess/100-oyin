@@ -115,7 +115,7 @@ window.U = {
   // Canvas with crisp scaling. Returns {canvas, ctx, w, h}
   canvas(root, w, h) {
     const c = U.el('canvas'); const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.aspectRatio = w + '/' + h;
+    c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.aspectRatio = w + '/' + h; c.dataset.w = w; c.dataset.h = h;
     const g = c.getContext('2d'); g.scale(dpr, dpr); root.append(c);
     return { canvas: c, ctx: g, w, h };
   },

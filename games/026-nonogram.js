@@ -242,6 +242,7 @@ Har bir jumboq mantiqan yagona yechimga ega — taxmin qilish shart emas.`,
       const old = U.best('nonogram-' + N);
       const b = hints ? old : U.best('nonogram-' + N, secs, false);
       ctx.after(() => {
+        if (!done) return; // a new puzzle was started in the meantime
         drawScore();
         ctx.win(`Rasm topildi! Vaqt: ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam` : ''));
         if (!hints && b === secs && old !== secs) ctx.toast('Yangi rekord!');

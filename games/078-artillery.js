@@ -15,7 +15,7 @@ GAMES.register({
     const L = (n, txt) => U.el('span', { style: 'display:inline-flex;align-items:center;gap:4px' }, [U.icon(n), txt]);
     const W = 600, H = 400, GRAV = 260, DT = 1 / 60, EXR = 30;
     let lvl = 1;
-    let state = 'idle', hgt, tanks, wind = 0, proj, acc = 0, aiTurns = 0, streak = 0, msg = '', trail = [];
+    let gid = 0, state = 'idle', hgt, tanks, wind = 0, proj, acc = 0, aiTurns = 0, streak = 0, msg = '', trail = [];
     let parts = [], smoke = [], flashes = [], pops = [], shake = 0, t = 0, clouds = [], stars = [];
     let best = U.best('artillery');
 
@@ -57,6 +57,7 @@ GAMES.register({
     const groundAt = x => hgt[Math.max(0, Math.min(W, Math.round(x)))];
     function flatten(x) { const y = groundAt(x); for (let i = -16; i <= 16; i++) { const xi = Math.round(x) + i; if (xi >= 0 && xi <= W) hgt[xi] = y; } }
     function newGame() {
+      gid++; // invalidates turn timers left over from the previous battle
       genTerrain();
       const px = 50 + Math.random() * 70, ax = W - 50 - Math.random() * 70;
       flatten(px); flatten(ax);
@@ -118,7 +119,7 @@ GAMES.register({
     }
     function endTurn(shooter) {
       if (tanks[0].hp <= 0 || tanks[1].hp <= 0) {
-        state = 'over'; board();
+        state = 'over'; board(); const og = gid;
         const won = tanks[1].hp <= 0 && tanks[0].hp > 0, drawn = tanks[0].hp <= 0 && tanks[1].hp <= 0;
         const loser = tanks[won ? 1 : 0];
         for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 240; parts.push({ x: loser.x, y: loser.y - 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 1, max: 1.2, c: U.pick(['#ffd166', '#ff6b6b', '#555', loser.col]), r: 2 + Math.random() * 3, grav: 500 }); }
@@ -128,16 +129,16 @@ GAMES.register({
           const rec = old == null || streak > old;
           if (rec) ctx.toast('Yangi rekord!');
           ctx.win(`Siz yutdingiz! Ketma-ket: ${streak}`);
-          ctx.after(() => OV(wrap, { icon: 'gi:trophy-cup|#ffd166', title: 'G\'alaba!', big: streak, text: `Ketma-ket g'alabalar · Rekord: ${best}`, button: 'Keyingi jang', onClick: () => newGame() }), 900);
+          ctx.after(() => og === gid && OV(wrap, { icon: 'gi:trophy-cup|#ffd166', title: 'G\'alaba!', big: streak, text: `Ketma-ket g'alabalar · Rekord: ${best}`, button: 'Keyingi jang', onClick: () => newGame() }), 900);
         } else {
           const s = streak; streak = 0; board();
           if (drawn) ctx.draw('Durang!'); else ctx.lose('Yutqazdingiz. Tankingiz yo\'q qilindi.');
-          ctx.after(() => OV(wrap, { icon: drawn ? 'lu:handshake|#5ad1a6' : 'gi:bright-explosion|#ff6b6b', title: drawn ? 'Durang' : 'Yutqazdingiz', big: s, text: `Seriya tugadi · Rekord: ${best ?? 0}`, button: 'Qayta o\'ynash', onClick: () => newGame() }), 900);
+          ctx.after(() => og === gid && OV(wrap, { icon: drawn ? 'lu:handshake|#5ad1a6' : 'gi:bright-explosion|#ff6b6b', title: drawn ? 'Durang' : 'Yutqazdingiz', big: s, text: `Seriya tugadi · Rekord: ${best ?? 0}`, button: 'Qayta o\'ynash', onClick: () => newGame() }), 900);
         }
         return;
       }
       newWind();
-      if (shooter === 0) { state = 'ai'; msg = 'Kompyuter nishonga olmoqda…'; ctx.status('Kompyuter nishonga olmoqda…'); board(); ctx.after(aiShoot, 750); }
+      if (shooter === 0) { state = 'ai'; msg = 'Kompyuter nishonga olmoqda…'; ctx.status('Kompyuter nishonga olmoqda…'); board(); const my = gid; ctx.after(() => { if (my === gid) aiShoot(); }, 750); }
       else { state = 'aim'; msg = 'Sizning navbatingiz'; ctx.status('Sizning navbatingiz — shamolga e\'tibor bering!'); board(); }
     }
     function aiShoot() {
@@ -158,7 +159,7 @@ GAMES.register({
       const pow = Math.max(10, Math.min(100, bestS[1] + (Math.random() * 2 - 1) * err * 1.3));
       // animate barrel turning before firing
       const from = tk.ang; let k = 0;
-      const stop = ctx.loop(dt => { k = Math.min(1, k + dt * 2.2); tk.ang = from + (ang - from) * (1 - Math.pow(1 - k, 3)); if (k >= 1) { stop(); if (state === 'ai') fire(tk, ang, pow); } });
+      const stop = ctx.loop(dt => { k = Math.min(1, k + dt * 2.2); tk.ang = from + (ang - from) * (1 - Math.pow(1 - k, 3)); if (k >= 1) { stop(); if (state === 'ai' && tanks[1] === tk) fire(tk, ang, pow); } });
     }
     function update(dt) {
       if (state === 'fly' && proj) {
@@ -171,7 +172,7 @@ GAMES.register({
             const shooter = tanks.indexOf(proj.owner); proj = null;
             if (!r.off) explode(r.x, r.y, r.tank);
             else { msg = 'O\'tib ketdi!'; ctx.sound('error'); }
-            board(); ctx.after(() => endTurn(shooter), 800);
+            board(); const my = gid; ctx.after(() => { if (my === gid) endTurn(shooter); }, 800);
             state = 'wait';
           }
         }

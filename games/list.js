@@ -43,7 +43,7 @@ window.GAME_FILES = [
  "041-klondike.js",
  "042-freecell.js",
  "043-twenty-one.js",
- "044-war.js",
+ "044-blocks.js",
  "045-memory.js",
  "046-higher-lower.js",
  "047-eights.js",

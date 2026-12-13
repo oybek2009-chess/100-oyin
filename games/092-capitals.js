@@ -205,6 +205,7 @@ ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']
     }
     function next() {
       if (!answered || finished) return;
+      K.cancel(); // drop a pending auto-advance so it cannot skip the next question
       if (qi >= ROUNDS - 1) return finish();
       qi++; answered = false;
       const [country, cap] = qs[qi];
