@@ -24,6 +24,31 @@ window.U = {
   sleep: ms => new Promise(r => setTimeout(r, ms)),
   fmtTime(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); },
 
+  // ---------- Icons (no emoji anywhere) ----------
+  // Names: 'gi:<name>' game-icons.net, 'lu:<name>' Lucide, 'si:<name>' Simple Icons. Bundled by tools/gen-icons.js.
+  // U.icon('gi:chess-king', {size: 24, cls: 'x', color: '#ffb547', title: '...'}) → <span class="icon"><svg/></span>
+  iconSVG(name, o = {}) {
+    const ic = (window.ICONS || {})[name];
+    if (!ic) { console.warn('icon missing (run node tools/gen-icons.js):', name); return '<svg viewBox="0 0 24 24" width="1em" height="1em"></svg>'; }
+    const s = o.size ? `width="${o.size}" height="${o.size}"` : 'width="1em" height="1em"';
+    const st = o.color ? ` style="color:${o.color}"` : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ic.w} ${ic.h}" ${s}${st} aria-hidden="true">${o.title ? `<title>${o.title}</title>` : ''}${ic.b}</svg>`;
+  },
+  icon(name, o = {}) {
+    const e = document.createElement('span');
+    e.className = 'icon' + (o.cls ? ' ' + o.cls : ''); e.innerHTML = U.iconSVG(name, o);
+    if (o.title) e.setAttribute('title', o.title);
+    return e;
+  },
+  // For canvas: U.iconImage('gi:shiny-apple', '#ff6b6b') → HTMLImageElement (cached). Draw with ctx.drawImage(img, x, y, w, h) once img.complete.
+  _imgCache: {},
+  iconImage(name, color = '#fff') {
+    const k = name + color; if (U._imgCache[k]) return U._imgCache[k];
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(U.iconSVG(name, { size: 128, color }).replace(/currentColor/g, color));
+    return (U._imgCache[k] = img);
+  },
+
   // ---------- UI building blocks (see css "Shared game components") ----------
   // Segmented control. opts: [[value,label],...]. Returns element with .value getter/setter.
   seg(opts, value, onChange) {
@@ -33,10 +58,10 @@ window.U = {
     Object.defineProperty(wrap, 'value', { get: () => value, set: v => { value = v; draw(); } });
     return wrap;
   },
-  // Scoreboard: items [{label, value, cls:'p1'|'p2'|..., active:bool}]. Call .set(items) to update.
+  // Scoreboard: items [{label, value, icon:'lu:trophy', cls:'p1'|'p2'|..., active:bool}]. label may be text, a node or an array. Call .set(items) to update.
   scoreboard(items) {
     const wrap = U.el('div', { class: 'scoreboard' });
-    wrap.set = list => { wrap.innerHTML = ''; for (const it of list) wrap.append(U.el('div', { class: 'score ' + (it.cls || '') + (it.active ? ' active' : '') }, [U.el('small', {}, [it.cls ? U.el('i') : null, it.label]), U.el('b', { text: it.value })])); };
+    wrap.set = list => { wrap.innerHTML = ''; for (const it of list) wrap.append(U.el('div', { class: 'score ' + (it.cls || '') + (it.active ? ' active' : '') }, [U.el('small', {}, [it.cls ? U.el('i') : null, it.icon ? U.icon(it.icon) : null, ...[].concat(it.label)]), U.el('b', { text: it.value })])); };
     if (items) wrap.set(items);
     return wrap;
   },
@@ -45,7 +70,7 @@ window.U = {
   overlay(parent, o = {}) {
     parent.querySelectorAll(':scope > .overlay').forEach(x => x.remove());
     const ov = U.el('div', { class: 'overlay' }, [
-      o.icon ? U.el('div', { style: 'font-size:46px;line-height:1', text: o.icon }) : null,
+      o.icon ? U.el('div', { class: 'ov-icon' }, typeof o.icon === 'string' && /^(gi|lu|si):/.test(o.icon) ? U.icon(o.icon) : o.icon instanceof Node ? o.icon : String(o.icon)) : null,
       o.title ? U.el('h2', { text: o.title }) : null,
       o.big != null ? U.el('div', { class: 'big', text: o.big }) : null,
       o.text ? U.el('p', { text: o.text }) : null,
@@ -67,9 +92,9 @@ window.U = {
   cardEl(c, faceUp = true, attrs = {}) {
     if (!faceUp || !c) return U.el('div', Object.assign({ class: 'pcard back' }, attrs));
     const t = U.RANKS[c.rank] + U.SUITS[c.suit];
-    const face = c.rank > 10 ? ['', '', '', '', '', '', '', '', '', '', '', '♝', '♛', '♚'][c.rank] : U.SUITS[c.suit];
+    const mid = c.rank > 10 ? U.el('span', { class: 'face' }, U.icon(['', '', '', '', '', '', '', '', '', '', '', 'gi:jester-hat', 'gi:queen-crown', 'gi:crown'][c.rank])) : U.el('span', { text: U.SUITS[c.suit] });
     return U.el('div', Object.assign({ class: 'pcard' + (U.isRed(c) ? ' red' : '') }, attrs), [
-      U.el('span', { text: t }), U.el('span', { text: face }), U.el('span', { class: 'b', text: t })]);
+      U.el('span', { text: t }), mid, U.el('span', { class: 'b', text: t })]);
   },
 
   // ---------- Dice with real pips ----------
@@ -140,9 +165,10 @@ window.U = {
   setMuted(m) { U.muted = m; localStorage.setItem('muted', m ? '1' : '0'); },
 
   // ---------- Effects ----------
-  toast(msg, ms = 2000) {
+  toast(msg, ms = 2000, icon) {
     let box = document.querySelector('.toasts'); if (!box) { box = U.el('div', { class: 'toasts' }); document.body.append(box); }
-    const t = U.el('div', { class: 'toast', text: msg }); box.append(t);
+    if (icon == null && /rekord/i.test(msg)) icon = 'lu:trophy';
+    const t = U.el('div', { class: 'toast' }, [icon ? U.icon(icon) : null, msg]); box.append(t);
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, ms);
   },
   confetti(n = 140) {

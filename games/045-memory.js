@@ -1,70 +1,109 @@
-// Juftini top — memory pairs with emoji
+// Juftini top — memory pairs with game-icons
 GAMES.register({
-  n: 45, id: 'memory', name: 'Juftini top', cat: 'karta', icon: '🧠', players: '1 kishi',
+  n: 45, id: 'memory', name: 'Juftini top', cat: 'karta', icon: 'gi:brain', players: '1 kishi',
   desc: 'Yopiq kartalarni ochib, bir xil rasmli juftlarni toping.',
+  cover: (() => {
+    const P = 'memory-';
+    let s = `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${P}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1b5e"/><stop offset="1" stop-color="#0d1430"/></linearGradient><linearGradient id="${P}k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5cff"/><stop offset="1" stop-color="#3b2a9e"/></linearGradient><pattern id="${P}p" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#fff" opacity=".08"/></pattern><filter id="${P}s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dy="3" stdDeviation="2.5" flood-opacity=".5"/></filter><filter id="${P}g" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow stdDeviation="5" flood-color="#5ad1a6" flood-opacity=".9"/></filter></defs><rect width="320" height="200" fill="url(#${P}bg)"/>`;
+    const E = { 1: ['gi:fox-head', '#ff6a1a'], 4: ['gi:cherry', '#e0203a'], 6: ['gi:fox-head', '#ff6a1a'], 9: ['gi:moon', '#e0a800'], 11: ['gi:cherry', '#e0203a'] };
+    const ic = (n, col, x, y, sz) => { const d = (typeof window !== 'undefined' && window.ICONS || {})[n]; return d ? `<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 ${d.w} ${d.h}" style="color:${col}" fill="${col}">${d.b}</svg>` : `<circle cx="${x + sz / 2}" cy="${y + sz / 2}" r="${sz / 3}" fill="${col}"/>`; };
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      const i = r * 5 + c, x = 22 + c * 57, y = 14 + r * 60, e = E[i], m = i === 1 || i === 6;
+      s += e ? `<g filter="url(#${m ? P + 'g' : P + 's'})"><rect x="${x}" y="${y}" width="48" height="52" rx="9" fill="${m ? '#d8f7ea' : '#f3f4fb'}"/>${ic(e[0], e[1], x + 8, y + 10, 32)}</g>`
+        : `<g filter="url(#${P}s)"><rect x="${x}" y="${y}" width="48" height="52" rx="9" fill="url(#${P}k)"/><rect x="${x}" y="${y}" width="48" height="52" rx="9" fill="url(#${P}p)" stroke="#a996ff" stroke-width="1.5"/><text x="${x + 24}" y="${y + 34}" font-size="18" font-weight="900" font-family="Arial" text-anchor="middle" fill="#fff" opacity=".55">?</text></g>`;
+    }
+    return s + `</svg>`;
+  })(),
   rules: 'Barcha kartalar yopiq. Bir yurishda ikkita kartani ochasiz.\n' +
     'Rasmlari bir xil bo\'lsa — ular ochiq qoladi. Aks holda bir zumda yana yopiladi.\n' +
-    'Barcha juftlarni iloji boricha kam yurishda va tez toping.\n' +
-    'O\'lcham: 4×4 (8 juft) yoki 6×6 (18 juft). Har bir o\'lcham uchun eng kam yurish saqlanadi.\n' +
+    'Barcha juftlarni iloji boricha kam yurishda va tez toping. Ketma-ket topilgan juftlar — «kombo».\n' +
+    'O\'lcham: 4×4 (8 juft), 5×4 (10 juft) yoki 6×6 (18 juft). Mavzu: aralash, mevalar yoki hayvonlar.\n' +
+    'Har bir o\'lcham uchun eng kam yurishlar soni rekord sifatida saqlanadi.\n' +
     'Boshqaruv: kartani bosing yoki barmoq bilan teging.',
   start(root, ctx) {
     root.append(U.el('style', { text: `
-.mem{display:grid;gap:8px;justify-content:center}
-.mem .t{perspective:600px;cursor:pointer}
-.mem .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.mem{display:grid;gap:min(10px,2vw);justify-content:center;padding:min(16px,3vw);border-radius:20px;background:radial-gradient(ellipse at 50% 20%,#2c2466,#181540 70%,#120f30);border:1px solid #3a3378;box-shadow:inset 0 2px 30px rgba(0,0,0,.45),var(--sh-2)}
+.mem .t{perspective:700px;cursor:pointer;aspect-ratio:1/1.12}
+.mem .t.deal{animation:pop .35s var(--ease) both}
+.mem .in{position:relative;width:100%;height:100%;transition:transform .4s var(--ease);transform-style:preserve-3d}
 .mem .t.open .in{transform:rotateY(180deg)}
-.mem .f,.mem .bk{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.mem .bk{background:repeating-linear-gradient(45deg,#3b4a9e 0 6px,#2c387d 6px 12px);border:2px solid #5866b8}
-.mem .f{background:#f3f4fb;transform:rotateY(180deg)}
-.mem .t.done .f{background:#c9f2e2}
+.mem .t:not(.open):hover .in{transform:translateY(-3px)}
+.mem .f,.mem .bk{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mem .bk{background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 5px,transparent 5px 10px),linear-gradient(145deg,#7a5cff,#3b2a9e);border:2px solid #a996ff;box-shadow:0 3px 0 #2a1d75,0 6px 12px rgba(0,0,0,.45);color:rgba(255,255,255,.5);font-weight:900;font-size:40%}
+.mem .f{background:linear-gradient(160deg,#ffffff,#eceef7);transform:rotateY(180deg);box-shadow:0 3px 0 #c9ccd9,0 6px 12px rgba(0,0,0,.45)}
+.mem .t.done .f{background:linear-gradient(160deg,#e3fbf1,#b9efd9);box-shadow:0 0 0 3px var(--accent2),0 0 16px rgba(90,209,166,.6)}
+.mem .t.done .f .icon{animation:pop .4s var(--ease) both}
+.mem .t.bad .f{background:linear-gradient(160deg,#ffe4e4,#ffc4c4);box-shadow:0 0 0 3px var(--bad)}
+.mem .t.bad{animation:shake .35s ease}
+@media (max-width:640px){.mem-sb{gap:6px}.mem-sb .score{min-width:70px;padding:6px 8px}.mem-sb .score b{font-size:20px}}
 ` }));
-    const EMO = ['🍎', '🍌', '🍇', '🍉', '🍒', '🍋', '🥝', '🍑', '🐱', '🐶', '🦊', '🐼', '🐸', '🦁', '🐵', '🐧', '🚗', '⚽', '🎈', '🌙', '⭐', '🌵', '🍄', '🎵'];
-    let size = 4, tiles, open, moves, found, secs, started, lock, over;
-    const sel = U.el('select', { onchange: e => { size = +e.target.value; reset(); } }, [
-      U.el('option', { value: '4', text: '4 × 4' }), U.el('option', { value: '6', text: '6 × 6' })]);
+    const FRUIT = [['shiny-apple', '#ff4d5e'], ['banana', '#ffd23f'], ['grapes', '#9b5cff'], ['watermelon', '#3fbf6a'], ['cherry', '#e0203a'], ['lemon', '#f5d000'], ['kiwi-fruit', '#7cb83a'], ['peach', '#ff9a6b'], ['pear', '#a8c93a'], ['pineapple', '#e8a820'], ['strawberry', '#ff3b5c'], ['orange', '#ff8c1a'], ['coconuts', '#8a5a3a'], ['carrot', '#ff7a1a'], ['corn', '#f0c020'], ['avocado', '#4e8a2a'], ['tomato', '#e83a2a'], ['plum', '#7a3aa8'], ['raspberry', '#d81e5b'], ['pumpkin', '#ff8a1a']];
+    const ANIMAL = [['cat', '#ff9a3c'], ['sitting-dog', '#a0683a'], ['fox-head', '#ff6a1a'], ['panda', '#2a2d3a'], ['frog', '#3fbf4a'], ['lion', '#e0a020'], ['monkey', '#8a5a2a'], ['penguin', '#1e2a4a'], ['tiger-head', '#ff8a00'], ['koala', '#7a8aa0'], ['rabbit', '#c07ad0'], ['bear-face', '#7a4a2a'], ['cow', '#4a4a5a'], ['pig-face', '#ff7aa8'], ['chicken', '#e04a2a'], ['owl', '#9a6a3a'], ['turtle', '#2a9a5a'], ['octopus', '#e0408a'], ['butterfly', '#3a8aff'], ['elephant-head', '#6a7a9a']];
+    const MIX = [['shiny-apple', '#ff4d5e'], ['banana', '#ffd23f'], ['grapes', '#9b5cff'], ['cherry', '#e0203a'], ['cat', '#ff9a3c'], ['fox-head', '#ff6a1a'], ['panda', '#2a2d3a'], ['frog', '#3fbf4a'], ['penguin', '#1e2a4a'], ['soccer-ball', '#2a2d3a'], ['balloons', '#ff3b7a'], ['moon', '#e0a800'], ['cactus', '#2a9a4a'], ['mushroom', '#d83a3a'], ['musical-notes', '#5a4aff'], ['rocket', '#3a6aff'], ['anchor', '#1e5a9a'], ['crown', '#e0a020'], ['key', '#c08a10'], ['umbrella', '#e03a8a'], ['guitar', '#b0602a'], ['sailboat', '#2a7ad0'], ['paper-plane', '#3aa0e0'], ['snail', '#a06a3a']];
+    const THEMES = { mix: MIX, fruit: FRUIT, animal: ANIMAL };
+    let size = '4x4', theme = 'mix', tiles, open, moves, found, secs, started, lock, over, combo;
+    const dims = () => size.split('x').map(Number);
+    const sb = U.scoreboard(); sb.classList.add('mem-sb');
     const board = U.el('div', { class: 'mem' });
-    root.append(U.el('div', { class: 'row' }, [sel, U.el('button', { class: 'btn primary', onclick: reset }, 'Yangi o\'yin')]), board);
+    root.append(U.el('div', { class: 'toolbar' }, [
+      U.seg([['4x4', '4×4'], ['5x4', '5×4'], ['6x6', '6×6']], size, v => { size = v; reset(); }),
+      U.seg([['mix', U.icon('gi:perspective-dice-six-faces-random', { size: 18, title: 'Aralash' })], ['fruit', U.icon('gi:shiny-apple', { size: 18, title: 'Mevalar' })], ['animal', U.icon('gi:panda', { size: 18, title: 'Hayvonlar' })]], theme, v => { theme = v; reset(); }),
+      U.el('button', { class: 'btn sm primary', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:rotate-ccw'), ' Yangi']),
+    ]), sb, board, U.el('div', { class: 'hint-text' }, 'Ikkita kartani oching — bir xil bo\'lsa, ular ochiq qoladi'));
     ctx.every(() => { if (started && !over) { secs++; info(); } }, 1000);
 
     function reset() {
-      const n = size * size / 2;
-      const pick = U.shuffle(EMO.slice()).slice(0, n);
+      const [cols, rows] = dims(), n = cols * rows / 2;
+      const pick = U.shuffle(THEMES[theme].slice()).slice(0, n);
       tiles = U.shuffle([...pick, ...pick]).map(e => ({ e, open: false, done: false, el: null }));
-      open = []; moves = 0; found = 0; secs = 0; started = false; lock = false; over = false;
-      const px = size === 4 ? 'min(80px,calc((100vw - 60px)/4))' : 'min(64px,calc((100vw - 70px)/6))';
-      board.style.gridTemplateColumns = `repeat(${size},${px})`;
+      open = []; moves = 0; found = 0; secs = 0; started = false; lock = false; over = false; combo = 0;
+      const px = cols === 6 ? 'min(70px,calc((100vw - 100px)/6))' : cols === 5 ? 'min(84px,calc((100vw - 96px)/5))' : 'min(96px,calc((100vw - 90px)/4))';
+      board.style.gridTemplateColumns = `repeat(${cols},${px})`;
       board.innerHTML = '';
       tiles.forEach((t, i) => {
-        t.el = U.el('div', { class: 't', style: `height:${px};font-size:calc(${px}*.55)`, onclick: () => flip(i) },
-          [U.el('div', { class: 'in' }, [U.el('div', { class: 'bk' }), U.el('div', { class: 'f', text: t.e })])]);
+        t.el = U.el('div', { class: 't deal', style: `font-size:calc(${px}*.56);animation-delay:${i * 18}ms`, onclick: () => flip(i), 'aria-label': 'yopiq karta' },
+          [U.el('div', { class: 'in' }, [U.el('div', { class: 'bk' }, '?'), U.el('div', { class: 'f' }, [U.icon('gi:' + t.e[0], { color: t.e[1] })])])]);
         board.append(t.el);
       });
+      const my = tiles; ctx.after(() => my.forEach(t => t.el.classList.remove('deal')), 1300);
+      ctx.sound('flip');
+      ctx.status('Ikkita kartani oching. Omad!');
       info();
     }
     function info() {
-      const b = U.best('memory-' + size, null);
-      ctx.status(over ? '' : `Yurishlar: ${moves} · Vaqt: ${secs} s · Juftlar: ${found}/${tiles.length / 2}` + (b != null ? ` · Rekord: ${b}` : ''));
+      const b = U.best('memory-' + size);
+      sb.set([
+        { label: 'Yurishlar', value: moves, cls: 'p1', active: !over },
+        { label: 'Vaqt', value: U.fmtTime(secs) },
+        { label: 'Juftlar', value: found + '/' + tiles.length / 2, cls: 'p2' },
+        { label: 'Rekord', value: b == null ? '—' : b, cls: 'best' },
+      ]);
     }
     function flip(i) {
       const t = tiles[i];
       if (lock || over || t.open || t.done) return;
       started = true;
-      t.open = true; t.el.classList.add('open'); open.push(i);
+      t.open = true; t.el.classList.add('open'); open.push(i); ctx.sound('flip');
       if (open.length < 2) return;
       moves++;
       const [a, b] = open.map(k => tiles[k]);
-      if (a.e === b.e) {
-        a.done = b.done = true; open = []; found++;
-        ctx.after(() => { a.el.classList.add('done'); b.el.classList.add('done'); }, 300);
+      if (a.e[0] === b.e[0]) {
+        a.done = b.done = true; open = []; found++; combo++;
+        ctx.after(() => { a.el.classList.add('done'); b.el.classList.add('done'); ctx.sound('coin'); }, 300);
+        if (combo >= 2) ctx.status(`Kombo ×${combo}!`); else ctx.status('Juft topildi!');
         if (found === tiles.length / 2) {
           over = true;
-          const best = U.best('memory-' + size, moves, false);
-          ctx.status(`Siz yutdingiz! 🎉 ${moves} yurish, ${secs} soniya. Rekord: ${best} yurish`);
+          const old = U.best('memory-' + size), best = U.best('memory-' + size, moves, false);
+          if (old == null || moves < old) ctx.toast('Yangi rekord!');
+          info();
+          ctx.after(() => ctx.win(`Barcha juftlar topildi! ${moves} yurish, ${U.fmtTime(secs)}. Rekord: ${best}`), 450);
           return;
         }
       } else {
-        lock = true;
-        ctx.after(() => { a.open = b.open = false; a.el.classList.remove('open'); b.el.classList.remove('open'); open = []; lock = false; }, 800);
+        lock = true; combo = 0;
+        ctx.after(() => { a.el.classList.add('bad'); b.el.classList.add('bad'); ctx.sound('error'); }, 380);
+        ctx.after(() => { a.open = b.open = false; for (const x of [a, b]) x.el.classList.remove('open', 'bad'); open = []; lock = false; }, 950);
+        ctx.status('Juft emas — eslab qoling!');
       }
       info();
     }

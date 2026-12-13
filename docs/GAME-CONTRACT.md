@@ -14,6 +14,19 @@ GAMES.register({
 });
 ```
 
+## NO EMOJI — icons only
+The user forbids emoji anywhere in the UI (titles, buttons, status, toasts, overlays, rules, cards, canvas, quiz content). Use real icons from open icon sets bundled from the internet:
+- `gi:<name>` — game-icons.net (4000+ game icons: chess pieces, dice, cards, fruits, animals, weapons, vehicles, objects…). CC BY 3.0, credited in CREDITS.md.
+- `lu:<name>` — Lucide UI icons (arrows, play/pause, rotate-ccw, undo-2, lightbulb, flag, timer, trophy, heart, volume…). ISC.
+- `si:<name>` — brand logos (only for contacts).
+- Find names: `node tools/find-icon.js <word> [gi|lu]` (e.g. `node tools/find-icon.js apple gi`).
+- DOM: `U.icon('gi:chess-king', {size: 28, color: '#ffb547', cls: 'x', title: 'Shoh'})` → `<span class="icon">` (inline SVG, `currentColor` by default; size defaults to 1em). As HTML string: `U.iconSVG(name, opts)`.
+- Canvas: `const img = U.iconImage('gi:shiny-apple', '#ff6b6b')` then `g.drawImage(img, x, y, w, h)` (check `img.complete`; images are cached).
+- Buttons: `U.el('button', {class:'btn'}, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])`.
+- The `icon` field of GAMES.register must be an icon name like `'gi:chess-knight'` (unique per game; the home page and the game title render it).
+- **After adding/changing icon names run `node tools/gen-icons.js`** — it scans all files and rebuilds js/icons.js; it prints MISSING names (fix those). Several agents run it; that's fine, it always rebuilds from all files.
+- Text symbols that are not emoji are fine: ♠♥♦♣ card suits, ×, −, →, digits, letters. Unicode chess glyphs ♔♕♖ should be replaced by `gi:chess-*` icons.
+
 ## ctx (from js/registry.js)
 - `ctx.status(text)` — status pill above the game (turn, score, hint).
 - `ctx.win(text)`, `ctx.lose(text)`, `ctx.draw(text)` — **use for every end state**: coloured status + sound (+ confetti on win). Call once per game end.

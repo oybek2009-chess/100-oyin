@@ -14,13 +14,13 @@
 </head>
 <body>
 <header class="top">
-  <a href="#/" class="logo" aria-label="Bosh sahifa"><span class="mark">🎲</span><b>100 <span>O'yin</span></b></a>
+  <a href="#/" class="logo" aria-label="Bosh sahifa"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a>
   <label class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <i data-icon="lu:search"></i>
     <input id="search" type="search" placeholder="O'yin qidirish..." autocomplete="off" aria-label="O'yin qidirish">
     <kbd>/</kbd>
   </label>
-  <button id="random" class="btn" title="Tasodifiy o'yin"><span class="ic">🎯</span><span class="lbl">Tasodifiy</span></button>
+  <button id="random" class="btn" title="Tasodifiy o'yin"><span class="ic"><i data-icon="lu:shuffle"></i></span><span class="lbl">Tasodifiy</span></button>
   <button id="mute" class="btn icon" title="Ovoz"></button>
 </header>
 
@@ -30,25 +30,25 @@
       <h1>100 ta o'yin.<br><em>Bitta joyda.</em></h1>
       <p>Shaxmatdan sudokugacha, kosinkadan ilongacha — hammasi brauzerda. Yuklab olish ham, ro'yxatdan o'tish ham shart emas.</p>
       <div class="stats">
-        <div class="stat"><b>100</b><span>o'yin</span></div>
-        <div class="stat"><b>5</b><span>toifa</span></div>
-        <div class="stat"><b id="st-fav">0</b><span>sevimli</span></div>
-        <div class="stat"><b id="st-played">0</b><span>o'ynalgan</span></div>
+        <div class="stat"><i data-icon="lu:gamepad-2"></i><div><b>100</b><span>o'yin</span></div></div>
+        <div class="stat"><i data-icon="lu:layout-grid"></i><div><b>5</b><span>toifa</span></div></div>
+        <div class="stat"><i data-icon="lu:star"></i><div><b id="st-fav">0</b><span>sevimli</span></div></div>
+        <div class="stat"><i data-icon="lu:history"></i><div><b id="st-played">0</b><span>o'ynalgan</span></div></div>
       </div>
       <div class="cta">
-        <button id="hero-random" class="btn primary lg">🎯 Tasodifiy o'yin</button>
-        <a href="#all" class="btn lg">Barcha o'yinlar ↓</a>
+        <button id="hero-random" class="btn primary lg"><i data-icon="lu:shuffle"></i> Tasodifiy o'yin</button>
+        <a href="#all" class="btn lg"><i data-icon="lu:layout-grid"></i> Barcha o'yinlar</a>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true"><span>♟️</span><span>🃏</span><span>🧩</span><span>🎲</span><span>🕹️</span><span>🧠</span></div>
+    <div class="hero-art" aria-hidden="true"><span class="ha0"><i data-icon="gi:chess-knight"></i></span><span class="ha1"><i data-icon="gi:card-ace-spades"></i></span><span class="ha2"><i data-icon="gi:puzzle"></i></span><span class="ha3"><i data-icon="gi:rolling-dices"></i></span><span class="ha4"><i data-icon="gi:joystick"></i></span><span class="ha5"><i data-icon="gi:brain"></i></span></div>
   </section>
 
   <section id="recent-sec" hidden>
-    <div class="sec-h"><h2>Davom ettirish</h2><button id="clear-recent" class="btn ghost sm">Tozalash</button></div>
+    <div class="sec-h"><h2><i data-icon="lu:history"></i> Davom ettirish</h2><button id="clear-recent" class="btn ghost sm"><i data-icon="lu:trash-2"></i> Tozalash</button></div>
     <div id="recent" class="recent"></div>
   </section>
 
-  <div class="sec-h" id="all"><h2>Barcha o'yinlar</h2></div>
+  <div class="sec-h" id="all"><h2><i data-icon="lu:layout-grid"></i> Barcha o'yinlar</h2></div>
   <div class="filters">
     <nav id="cats" class="cats" aria-label="Toifalar"></nav>
     <label class="sort">Saralash:
@@ -68,11 +68,11 @@
   <div class="playbar">
     <div class="ptitle"><div class="gi" id="g-icon"></div><div><h1 id="g-title"></h1><p id="g-sub"></p></div></div>
     <div class="pactions">
-      <a href="#/" class="btn" title="Orqaga (Esc)"><span class="ic">←</span><span class="lbl">Orqaga</span></a>
-      <button id="g-fav" class="btn" title="Sevimli"><span class="ic">☆</span><span class="lbl">Sevimli</span></button>
-      <button id="g-rules-btn" class="btn" title="Qoidalar"><span class="ic">📖</span><span class="lbl">Qoidalar</span></button>
-      <button id="g-full" class="btn" title="To'liq ekran"><span class="ic">⛶</span><span class="lbl">To'liq ekran</span></button>
-      <button id="g-restart" class="btn primary" title="Qayta boshlash"><span class="ic">↻</span><span class="lbl">Qayta</span></button>
+      <a href="#/" class="btn" title="Orqaga (Esc)"><span class="ic"><i data-icon="lu:arrow-left"></i></span><span class="lbl">Orqaga</span></a>
+      <button id="g-fav" class="btn" title="Sevimli"><span class="ic"><i data-icon="lu:star"></i></span><span class="lbl">Sevimli</span></button>
+      <button id="g-rules-btn" class="btn" title="Qoidalar"><span class="ic"><i data-icon="lu:book-open"></i></span><span class="lbl">Qoidalar</span></button>
+      <button id="g-full" class="btn" title="To'liq ekran"><span class="ic"><i data-icon="lu:maximize"></i></span><span class="lbl">To'liq ekran</span></button>
+      <button id="g-restart" class="btn primary" title="Qayta boshlash"><span class="ic"><i data-icon="lu:rotate-ccw"></i></span><span class="lbl">Qayta</span></button>
     </div>
   </div>
   <div id="stage" class="stage">
@@ -83,21 +83,27 @@
 </main>
 
 <aside id="drawer" class="drawer" aria-label="Qoidalar">
-  <header><span id="d-icon" style="font-size:26px"></span><h2 id="d-title">Qoidalar</h2><button id="d-close" class="btn icon ghost" title="Yopish">✕</button></header>
-  <div class="content"><ol id="d-rules"></ol><div class="tips">💡 Maslahat: <kbd>Esc</kbd> — bosh sahifaga qaytish. O'yin holati yuqoridagi yashil satrda ko'rsatiladi.</div></div>
+  <header><span id="d-icon" style="font-size:26px"></span><h2 id="d-title">Qoidalar</h2><button id="d-close" class="btn icon ghost" title="Yopish"><i data-icon="lu:x"></i></button></header>
+  <div class="content"><ol id="d-rules"></ol><div class="tips"><i data-icon="lu:lightbulb"></i> Maslahat: <kbd>Esc</kbd> — bosh sahifaga qaytish. O'yin holati yuqoridagi yashil satrda ko'rsatiladi.</div></div>
 </aside>
 <div id="drawer-bg" class="drawer-bg"></div>
 
 <footer class="foot">
-  <div>© <span id="year">2026</span> 100 O'yin · Muallif: <a href="https://t.me/x3_stone" target="_blank" rel="noopener">@x3_stone</a> · Barcha huquqlar himoyalangan.</div>
-  <div class="contacts">
-    Aloqa:
-    <a href="https://t.me/x3_stone" target="_blank" rel="noopener">✈️ Telegram @x3_stone</a> ·
-    <a href="tel:+998932838133">📞 +998 93 283 81 33</a> ·
-    <a href="mailto:pb8074485@gmail.com">✉️ pb8074485@gmail.com</a>
+  <div class="foot-brand">
+    <a href="#/" class="logo"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a>
+    <p>Brauzerda o'ynaladigan 100 ta o'yin. O'rnatish va ro'yxatdan o'tish shart emas.</p>
+    <p class="copy">© <span id="year">2026</span> 100 O'yin · Muallif: <a href="https://t.me/x3_stone" target="_blank" rel="noopener">@x3_stone</a>. Barcha huquqlar himoyalangan.</p>
   </div>
+  <div class="foot-contact">
+    <h3>Aloqa</h3>
+    <a class="contact tg" href="https://t.me/x3_stone" target="_blank" rel="noopener"><i data-icon="si:telegram"></i><span><small>Telegram</small>@x3_stone</span></a>
+    <a class="contact ph" href="tel:+998932838133"><i data-icon="lu:phone"></i><span><small>Telefon</small>+998 93 283 81 33</span></a>
+    <a class="contact gm" href="mailto:pb8074485@gmail.com"><i data-icon="si:gmail"></i><span><small>Gmail</small>pb8074485@gmail.com</span></a>
+  </div>
+  <p class="credits">Ikonkalar: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0, mualliflar: Lorc, Delapouite va boshqalar) · <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC) · <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> (CC0)</p>
 </footer>
 
+<script src="js/icons.js"></script>
 <script src="js/util.js"></script>
 <script src="js/registry.js"></script>
 <script src="games/list.js"></script>

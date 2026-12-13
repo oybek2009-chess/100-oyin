@@ -6,7 +6,7 @@ window.CATEGORIES = {
   arkada: 'Arkada',
   aql: 'So\'z va aql',
 };
-window.CAT_ICONS = { stol: '♟️', boshqotirma: '🧩', karta: '🃏', arkada: '🕹️', aql: '🧠' };
+window.CAT_ICONS = { stol: 'gi:chess-knight', boshqotirma: 'gi:puzzle', karta: 'gi:card-random', arkada: 'gi:joystick', aql: 'gi:brain' };
 window.GAMES = {
   list: [],
   register(g) {
@@ -32,11 +32,11 @@ window.makeCtx = function (statusEl, restart) {
       statusEl.className = 'status'; statusEl.textContent = t; void statusEl.offsetWidth; statusEl.classList.add('flash');
     },
     // End states: highlighted status + sound (+ confetti on win). Use these instead of status() when the game ends.
-    win(t = 'Siz yutdingiz! 🎉') { if (!alive) return; this.status(t); statusEl.classList.add('win'); U.sound('win'); U.confetti(); },
-    lose(t = 'Yutqazdingiz') { if (!alive) return; this.status(t); statusEl.classList.add('lose'); U.sound('lose'); },
-    draw(t = 'Durang 🤝') { if (!alive) return; this.status(t); statusEl.classList.add('win'); U.sound('place'); },
+    win(t = 'Siz yutdingiz!') { if (!alive) return; this.status(t); statusEl.classList.add('win'); statusEl.prepend(U.icon('lu:trophy')); U.sound('win'); U.confetti(); },
+    lose(t = 'Yutqazdingiz') { if (!alive) return; this.status(t); statusEl.classList.add('lose'); statusEl.prepend(U.icon('lu:circle-x')); U.sound('lose'); },
+    draw(t = 'Durang') { if (!alive) return; this.status(t); statusEl.classList.add('win'); statusEl.prepend(U.icon('lu:handshake')); U.sound('place'); },
     sound: n => U.sound(n),
-    toast: (m, ms) => U.toast(m, ms),
+    toast: (m, ms, icon) => U.toast(m, ms, icon),
     on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); subs.push(() => target.removeEventListener(ev, fn, opt)); },
     every(fn, ms) { const id = setInterval(fn, ms); timers.push(() => clearInterval(id)); return id; },
     after(fn, ms) { const id = setTimeout(() => alive && fn(), ms); timers.push(() => clearTimeout(id)); return id; },

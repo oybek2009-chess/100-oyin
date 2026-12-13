@@ -143,4 +143,12 @@ node tools/serve.js 8080
 - `tools/gen-list.js` — yangi o'yin qo'shgach `games/list.js` ni yangilaydi
 - `tests/smoke.html` — barcha o'yinlarni avtomatik sinovdan o'tkazadi
 
+## Mualliflik huquqi
+© 2026 @x3_stone. Barcha huquqlar himoyalangan. Batafsil: [LICENSE](LICENSE).
+
 Hamma o'yinlar an'anaviy o'yinlar yoki umumiy janrlarning original talqini.
+
+## Aloqa
+- ✈️ Telegram: [@x3_stone](https://t.me/x3_stone)
+- 📞 Telefon: [+998 93 283 81 33](tel:+998932838133)
+- ✉️ Email: [pb8074485@gmail.com](mailto:pb8074485@gmail.com)
