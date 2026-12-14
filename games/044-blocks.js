@@ -28,7 +28,7 @@ GAMES.register({
     s += `<path d="M300 150 l10 -6 l-2 11 z" fill="#ffd166"/>`;
     return s + '</svg>';
   })(),
-  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang. Blokni burish shart emas.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'paytma: 2 qator ×2, 3 qator ×3, 4 va undan ko'p ×5.\nKetma-ket portlatsangiz ochko ko'paytmasi oshadi: 1-portlashdan keyin ×2, 3-dan keyin ×3, 5-dan keyin ×5. 3 yurish portlatmasangiz ko'paytma ×1 ga qaytadi (yuqoridagi 3 nuqta). Kombo va ko'p qator ko'paytmalaridan kattasi olinadi.\nMaydon butunlay bo'shasa +300 bonus.\nMagnit: blokni taxminan qo'ysangiz ham, u eng yaqin bo'sh joyga o'zi tortiladi.\nHar 3 talik to'plam qandaydir tartibda albatta sig'adi. Maydon to'la boshlasa, o'yin yordam beradi: kichik, oddiy bloklar va qatorni darhol portlatadigan «yordamchi» bloklar chiqadi.\nJoy qolmasa — 2 marta «Yangi bloklar» bilan qutqarilish mumkin.\n«Bekor» — oxirgi yurishni qaytaradi (3 marta), «Maslahat» — eng yaxshi joyni ko'rsatadi.\n6 ta mavzu ochko oshgani sari navbat bilan ochiladi va «Avto» rejimda o'zi almashadi: Klassik (0), Yog'och (400), Konfet (1000), Neon (2000), Kristall (3500), Oltin (5500). Ochilgan mavzuni qo'lda ham tanlash mumkin.\nKlaviatura: H — maslahat, Z — bekor, T — keyingi ochilgan mavzu, Enter — yangi o'yin.",
+  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang. Blokni burish shart emas.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'paytma: 2 qator ×2, 3 qator ×3, 4 va undan ko'p ×5.\nKetma-ket portlatsangiz ochko ko'paytmasi oshadi: 1-portlashdan keyin ×2, 3-dan keyin ×3, 5-dan keyin ×5. 3 yurish portlatmasangiz ko'paytma ×1 ga qaytadi (yuqoridagi 3 nuqta). Kombo va ko'p qator ko'paytmalaridan kattasi olinadi.\nMaydon butunlay bo'shasa +300 bonus.\nMagnit: blokni taxminan qo'ysangiz ham, u eng yaqin bo'sh joyga o'zi tortiladi.\nHar 3 talik to'plam qandaydir tartibda albatta sig'adi. Maydon to'la boshlasa, o'yin yordam beradi: kichik, oddiy bloklar va qatorni darhol portlatadigan «yordamchi» bloklar chiqadi.\nJoy qolmasa — 2 marta «Yangi bloklar» bilan qutqarilish mumkin.\n«Bekor» — oxirgi yurishni qaytaradi (3 marta), «Maslahat» — eng yaxshi joyni ko'rsatadi.\n6 ta mavzu ochko oshgani sari navbat bilan ochiladi va o'yin davomida o'zi almashadi: Klassik (0), Yog'och (400), Konfet (1000), Neon (2000), Kristall (3500), Oltin (5500). Har yangi o'yin Klassikdan boshlanadi.\nKlaviatura: H — maslahat, Z — bekor, Enter — yangi o'yin.",
   start(root, ctx) {
     // ---------------- layout ----------------
     const N = 8, W = 480, H = 720, C = 52, X0 = (W - N * C) / 2, Y0 = 82, BOT = Y0 + N * C, TRAY_Y = BOT + 24, SLOT_W = W / 3, TS = 30, CS = C - 4;
@@ -52,11 +52,11 @@ GAMES.register({
     ];
     const STEPS = { classic: 0, wood: 400, candy: 1000, neon: 2000, crystal: 3500, gold: 5500 };
     THEMES.sort((a, b) => STEPS[a.id] - STEPS[b.id]);
-    let auto = localStorage.getItem('blocks:auto') !== '0';
+    const auto = true; // the theme always follows the score
     let reach = Math.max(+localStorage.getItem('blocks:reach') || 0, U.best('blocks') || 0);
     const unlocked = th => STEPS[th.id] <= reach;
     const themeFor = sc => THEMES.filter(th => STEPS[th.id] <= sc).pop();
-    let theme = auto ? THEMES[0] : (THEMES.find(x => x.id === localStorage.getItem('blocks:theme') && unlocked(x)) || THEMES[0]);
+    let theme = THEMES[0];
     let fade = null;
     // multiplier coins: ×2 / ×3 / ×5
     const MC = { 2: ['#eaf4ff', '#7fb2ff', '#24509e'], 3: ['#fff6d0', '#ffc93a', '#a35f00'], 5: ['#ffe3f5', '#ff4fb0', '#7d0a50'] };
@@ -178,31 +178,34 @@ GAMES.register({
 
     // ---------------- DOM ----------------
     root.append(U.el('style', { text: `
-.bp-themes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:480px}
-.bp-th{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;border:1px solid var(--line2);background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--muted);font:600 12.5px/1 inherit;cursor:pointer;transition:border-color .15s,color .15s,transform .15s,box-shadow .15s}
-.bp-th:hover{color:var(--text);transform:translateY(-1px)}
-.bp-th .sw{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.35)}
-.bp-th.on{color:var(--text);border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,181,71,.18)}
-.bp-th .lk{display:none;width:13px;height:13px}
-.bp-th.lock{opacity:.5}.bp-th.lock .lk{display:inline-block}.bp-th.lock .sw{filter:grayscale(.85)}
-.bp-th.cur{color:var(--text);border-style:dashed;border-color:var(--accent)}
-.bp-th.auto{padding:4px 12px 4px 6px}.bp-th.auto .sw{display:grid;place-items:center;background:linear-gradient(135deg,#ffd166,#ff4fb0 50%,#22d3ff);color:#fff}
+.bp-road{position:relative;display:grid;grid-template-columns:repeat(6,1fr);width:100%;max-width:480px;padding:4px 0 2px}
+.bp-rl{position:absolute;left:8.33%;right:8.33%;top:17px;height:4px;border-radius:4px;background:var(--panel3);overflow:hidden}
+.bp-rf{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent-2),var(--accent));box-shadow:0 0 10px rgba(255,181,71,.6);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bp-st{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;color:var(--muted)}
+.bp-st .sw{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px var(--bg2),inset 0 0 0 2px rgba(255,255,255,.3),0 3px 8px rgba(0,0,0,.4);filter:grayscale(.9) brightness(.65);transition:filter .4s,transform .4s,box-shadow .4s}
+.bp-st .sw svg{width:14px;height:14px;color:#fff;opacity:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.bp-st b{font-size:11.5px;font-weight:700;line-height:1.1}
+.bp-st small{margin-top:-5px;font:600 10px var(--mono);opacity:.75}
+.bp-st.seen .sw{filter:grayscale(.35) brightness(.85)}
+.bp-st.done .sw{filter:none}.bp-st.done .sw svg{opacity:1}.bp-st.done{color:var(--text)}
+.bp-st.cur{color:var(--text)}.bp-st.cur .sw{filter:none;transform:scale(1.12);box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--accent),0 0 18px rgba(255,181,71,.55)}
+.bp-st.cur b{color:var(--accent)}
+.bp-st.next .sw{animation:bpNext 1.6s ease-in-out infinite}
+@keyframes bpNext{50%{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px rgba(255,255,255,.25),0 0 14px rgba(255,255,255,.25)}}
+@media (max-width:640px){.bp-st b{font-size:10.5px}.bp-st .sw{width:26px;height:26px}.bp-rl{top:15px}}
 .bp-tip{text-align:center;margin:0;font-size:13px;color:var(--muted)}
 .bp-ov-extra{margin-top:2px}
-@media (max-width:640px){.bp-th{padding:3px 9px 3px 3px;font-size:12px}.bp-th .sw{width:20px;height:20px}}` }));
+.bp-tip{text-wrap:balance}` }));
     const hintBtn = U.el('button', { class: 'btn sm', onclick: () => showHint(), title: 'Eng yaxshi joy (H)' }, [U.icon('lu:lightbulb'), ' Maslahat']);
     const undoBtn = U.el('button', { class: 'btn sm', onclick: () => undo(), title: 'Oxirgi yurishni bekor qilish (Z)' }, [U.icon('lu:undo-2'), ' Bekor']);
     const newBtn = U.el('button', { class: 'btn sm primary', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), " Yangi o'yin"]);
-    const pickTheme = th => {
-      if (!unlocked(th)) { ctx.sound('error'); ctx.toast(`${th.name} mavzusi ${STEPS[th.id]} ochkoga yetganda ochiladi`, 1800, 'lu:lock'); return; }
-      auto = false; localStorage.setItem('blocks:auto', '0'); setTheme(th); ui();
-    };
-    const autoBtn = U.el('button', { class: 'bp-th auto', title: "Ochko oshgani sari mavzu o'zi almashadi", onclick: () => {
-      auto = true; localStorage.setItem('blocks:auto', '1'); setTheme(themeFor(state === 'play' ? score : 0), true); ctx.status('Avto: mavzu ochkoga qarab almashadi'); ui();
-    } }, [U.el('span', { class: 'sw' }, U.icon('lu:sparkles')), 'Avto']);
-    const themeBtns = THEMES.map(th => U.el('button', { class: 'bp-th', onclick: () => pickTheme(th) },
-      [U.el('span', { class: 'sw', style: `background:conic-gradient(${th.pal[0][0]} 0 25%,${th.pal[1][0]} 0 50%,${th.pal[2][0]} 0 75%,${th.pal[3][0]} 0)` }), th.name, U.el('span', { class: 'lk' }, U.icon('lu:lock'))]));
-    root.append(U.el('div', { class: 'toolbar' }, [newBtn, undoBtn, hintBtn]), U.el('div', { class: 'bp-themes' }, [autoBtn, ...themeBtns]));
+    // theme road: shows the path of themes; it follows the score, it cannot be chosen
+    const road = THEMES.map(th => U.el('div', { class: 'bp-st' }, [
+      U.el('span', { class: 'sw', style: `background:conic-gradient(${th.pal[0][0]} 0 25%,${th.pal[1][0]} 0 50%,${th.pal[2][0]} 0 75%,${th.pal[3][0]} 0)` }, U.icon('lu:check')),
+      U.el('b', { text: th.name }), U.el('small', { text: STEPS[th.id] ? STEPS[th.id].toLocaleString('ru-RU') : 'start' }),
+    ]));
+    const roadFill = U.el('i', { class: 'bp-rf' });
+    root.append(U.el('div', { class: 'toolbar' }, [newBtn, undoBtn, hintBtn]), U.el('div', { class: 'bp-road', title: "Mavzu ochko oshgani sari o'zi almashadi" }, [U.el('div', { class: 'bp-rl' }, roadFill), ...road]));
     const cv = U.canvas(root, W, H), g = cv.ctx, wrap = U.wrapCanvas(cv);
     root.append(U.el('p', { class: 'bp-tip', text: "Blokni pastdan sudrab maydonga qo'ying · magnit uni eng yaqin joyga tortadi" }));
 
@@ -210,12 +213,15 @@ GAMES.register({
       undoBtn.disabled = !(state === 'play' && undoSnap && undoLeft > 0);
       undoBtn.lastChild.textContent = ' Bekor (' + undoLeft + ')';
       hintBtn.disabled = state !== 'play';
-      autoBtn.classList.toggle('on', auto);
-      themeBtns.forEach((b, i) => {
-        const th = THEMES[i], ok = unlocked(th);
-        b.classList.toggle('on', !auto && th === theme); b.classList.toggle('cur', auto && th === theme); b.classList.toggle('lock', !ok);
-        b.title = ok ? th.name + ' mavzusi' : `${STEPS[th.id]} ochkoda ochiladi`;
+      const sc = state === 'play' || state === 'rescue' || state === 'over' ? score : 0;
+      let fr = 0;
+      road.forEach((el, i) => {
+        const th = THEMES[i], nx = THEMES[i + 1];
+        el.classList.toggle('done', STEPS[th.id] <= sc && th !== theme); el.classList.toggle('cur', th === theme); el.classList.toggle('next', !!(nx && theme === THEMES[i - 1]));
+        el.classList.toggle('seen', STEPS[th.id] <= reach);
+        if (th === theme) fr = i + (nx ? Math.min(1, (sc - STEPS[th.id]) / (STEPS[nx.id] - STEPS[th.id])) : 0);
       });
+      roadFill.style.width = (fr / (THEMES.length - 1) * 100) + '%';
     }
 
     // ---------------- crisp rendering (follows the displayed size, incl. fullscreen) ----------------
@@ -377,7 +383,7 @@ GAMES.register({
     // ---------------- game flow ----------------
     function setTheme(th, viaAuto) {
       if (th === theme) return;
-      if (cv.canvas.width) { const c = document.createElement('canvas'); c.width = cv.canvas.width; c.height = cv.canvas.height; c.getContext('2d').drawImage(cv.canvas, 0, 0); fade = { c, a: 1 }; }
+      if (cv.canvas.width) { const c = document.createElement('canvas'); c.width = cv.canvas.width; c.height = cv.canvas.height; c.getContext('2d').drawImage(cv.canvas, 0, 0); fade = { c, a: 1, hex: th.accent }; }
       theme = th; if (!viaAuto) localStorage.setItem('blocks:theme', th.id); sprites.clear(); bgc = null;
       ctx.sound('flip'); if (!viaAuto) ctx.status(`Mavzu: ${th.name}`); ui();
     }
@@ -395,7 +401,6 @@ GAMES.register({
       if (score > reach) {
         const before = THEMES.filter(unlocked).length; reach = score; localStorage.setItem('blocks:reach', reach);
         const now = THEMES.filter(unlocked);
-        if (now.length > before && !auto) ctx.toast(`Yangi mavzu ochildi: ${now[now.length - 1].name}`, 2000, 'lu:palette');
       }
       if (auto) {
         const th = themeFor(score);
@@ -503,7 +508,7 @@ GAMES.register({
       const old = best; if (score > 0) best = U.best('blocks', score);
       const first = old == null && score > 0, rec = old != null && score > old; ui();
       const secs = (performance.now() - t0) / 1000, my = gameNo;
-      const summary = `${stats.pieces} blok · ${stats.lines} qator · eng katta kombo ×${Math.max(1, stats.maxCombo)}` + (stats.clears ? ` · ${stats.clears} marta toza maydon` : '') + (stats.multi ? ` · eng katta ko'paytma ×${stats.multi}` : '') + ` · ${U.fmtTime(secs)}`;
+      const summary = `${stats.pieces} blok · ${stats.lines} qator · eng katta kombo ×${Math.max(1, stats.maxCombo)}` + (stats.clears ? ` · ${stats.clears} marta toza maydon` : '') + (stats.multi ? ` · eng katta ko'paytma ×${stats.multi}` : '') + ` · mavzu: ${theme.name}` + ` · ${U.fmtTime(secs)}`;
       ctx.after(() => {
         if (my !== gameNo) return;
         if (rec) ctx.win(`Yangi rekord: ${score} ochko! (oldingi: ${old})`);
@@ -553,7 +558,6 @@ GAMES.register({
       if ((e.key === 'Enter' || e.key === ' ') && (state === 'idle' || state === 'over')) { e.preventDefault(); newGame(); }
       else if (e.key === 'h' || e.key === 'H') showHint();
       else if (e.key === 'z' || e.key === 'Z') undo();
-      else if (e.key === 't' || e.key === 'T') { const ok = THEMES.filter(unlocked); pickTheme(ok[(ok.indexOf(theme) + 1) % ok.length]); }
     });
 
     // ---------------- drawing ----------------
@@ -642,6 +646,15 @@ GAMES.register({
         if (pl) { g.fillStyle = `rgba(255,255,255,${pl.life * 1.2})`; rr(g, cellX(c) + off, cellY(r) + off, s, s, 8); g.fill(); }
         if (state === 'over') { const rowT = Math.max(0, Math.min(1, endT * 2.2 - (N - 1 - r) * .12)); if (rowT > 0) { g.fillStyle = `rgba(20,22,35,${rowT * .62})`; rr(g, cellX(c), cellY(r), CS, CS, 8); g.fill(); } }
       }
+      // glint: a soft light band sweeps over the blocks every few seconds
+      const gp = (t % 5.5) / 1.4;
+      if (gp < 1 && state === 'play') {
+        const gx = X0 - 120 + gp * (N * C + 240), gl = g.createLinearGradient(gx - 60, Y0, gx + 60, Y0 + 120);
+        gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.5, theme.id === 'candy' ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.22)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        g.save(); g.fillStyle = gl; if (theme.add) g.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < N * N; i++) if (board[i] >= 0) { rr(g, cellX(i % N), cellY(i / N | 0), CS, CS, 8); g.fill(); }
+        g.restore();
+      }
       if (prev) {
         const pmx = tray[drag.i].mx;
         prev.sh.cells.forEach(([dr, dc], i) => { block(cellX(prev.c + dc), cellY(prev.r + dr), CS, prev.col, .45); if (pmx && pmx.k === i) coin(cellX(prev.c + dc), cellY(prev.r + dr), CS, pmx.v, .6); });
@@ -727,11 +740,18 @@ GAMES.register({
       }
       if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * .35})`; g.fillRect(0, 0, W, H); }
       g.restore();
-      if (fade) { g.globalAlpha = Math.max(0, fade.a); g.drawImage(fade.c, 0, 0, W, H); g.globalAlpha = 1; }
+      if (fade) {
+        // the new theme opens as a growing circle from the board centre
+        const q = 1 - Math.max(0, fade.a), e = 1 - Math.pow(1 - q, 3), cx = W / 2, cy = Y0 + N * C / 2, R = Math.hypot(W, H) * .62 * e;
+        g.save(); g.beginPath(); g.rect(0, 0, W, H); g.arc(cx, cy, R, 0, Math.PI * 2, true); g.clip('evenodd');
+        g.drawImage(fade.c, 0, 0, W, H); g.restore();
+        g.save(); g.strokeStyle = rgba(fade.hex, .85 * (1 - q)); g.lineWidth = 10 * (1 - q) + 2; g.shadowColor = fade.hex; g.shadowBlur = 24;
+        g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke(); g.restore();
+      }
     }
     function anim(dt) {
       t += dt; bump = Math.max(0, bump - dt * 4);
-      if (fade) { fade.a -= dt * 1.4; if (fade.a <= 0) fade = null; }
+      if (fade) { fade.a -= dt * 1.1; if (fade.a <= 0) fade = null; }
       shown += (score - shown) * Math.min(1, dt * 9); if (Math.abs(score - shown) < .5) shown = score;
       if (drag) drag.grow = Math.min(1, drag.grow + dt * 9);
       for (const p of tray) { if (p.delay > 0) p.delay -= dt; else p.pop = Math.min(1, p.pop + dt * 3.2); }
@@ -749,7 +769,7 @@ GAMES.register({
     }
 
     tray = trayFrom(makeSet(board)); ui();
-    U.overlay(wrap, { icon: 'gi:stone-block', title: 'Blok Pazl', text: "Bloklarni maydonga sudrang. To'lgan qator va ustunlar portlaydi. Yuqorida mavzuni tanlang.", big: best != null ? 'Rekord: ' + best : null, button: 'Boshlash', onClick: () => newGame() });
+    U.overlay(wrap, { icon: 'gi:stone-block', title: 'Blok Pazl', text: "Bloklarni maydonga sudrang. To'lgan qator va ustunlar portlaydi. Ochko oshgani sari mavzu o'zi almashadi.", big: best != null ? 'Rekord: ' + best : null, button: 'Boshlash', onClick: () => newGame() });
     ctx.status('Boshlash uchun «Boshlash» ni bosing');
     ctx.loop(dt => { anim(dt); draw(); });
   },
