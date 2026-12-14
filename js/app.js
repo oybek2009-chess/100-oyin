@@ -469,7 +469,7 @@
   $('search').addEventListener('input', () => { if (location.hash.startsWith('#/o/')) location.hash = '#/'; renderGrid(); });
   $('search').addEventListener('keydown', e => { if (e.key === 'Enter') { const a = document.querySelector('#grid .card'); if (a) location.hash = a.getAttribute('href'); } if (e.key === 'Escape') { e.target.value = ''; renderGrid(); e.target.blur(); } });
   $('sort').onchange = renderGrid;
-  $('random').onclick = goRandom; $('hero-random').onclick = goRandom;
+  $('random').onclick = goRandom; $('hero-random').onclick = () => spinRing();
   $('clear-recent').onclick = () => { recent = []; store.set('recent', recent); renderRecent(); renderStats(); };
   $('g-restart').onclick = () => { if (current) { U.sound('click'); startGame(current.g); } };
   $('g-fav').onclick = () => { if (!current) return; toggleFav(current.g.id); setFavBtn(current.g.id); };
@@ -696,11 +696,99 @@
     catch (e) { U.toast(url, 3000, 'lu:link'); }
   };
 
+  /* ---------------- hero: 3D game carousel, spin to pick, rotating headline ---------------- */
+  const RING_N = 10, STEP = 360 / RING_N;
+  let ringGames = [], ringCards = [], ringAng = 0, ringSpeed = 14, ringHover = false, spin = null, ringR = 220, ringHold = 0;
+  function buildRing() {
+    const box = $('ring'); if (!box) return; box.innerHTML = '';
+    const byCat = Object.keys(CATEGORIES).map(k => GAMES.list.filter(g => g.cat === k && g.cover));
+    const pick = []; let r = dayNo() * 7;
+    for (let i = 0; i < RING_N; i++) { const arr = byCat[i % byCat.length]; pick.push(arr[(r + i * 13) % arr.length]); r += 3; }
+    ringGames = [...new Map(pick.map(g => [g.id, g])).values()];
+    while (ringGames.length < RING_N) { const g = U.pick(GAMES.list.filter(x => x.cover && !ringGames.includes(x))); ringGames.push(g); }
+    ringCards = ringGames.map((g, i) => {
+      const c = U.el('a', { class: 'rc', href: '#/o/' + g.id, style: '--cc:' + catColor(g.cat), title: g.name }, [
+        U.el('div', { class: 'rc-cover', html: g.cover }), U.el('span', { class: 'rc-n' }, [U.el('i', {}, gIcon(g)), g.name]),
+      ]);
+      box.append(c); return c;
+    });
+    box.onmouseenter = () => ringHover = true; box.onmouseleave = () => ringHover = false;
+  }
+  function layoutRing() {
+    if (!$('ring') || !$('ring').offsetParent) return;
+    const cw = ringCards[0] ? ringCards[0].offsetWidth : 130;
+    ringR = Math.round(cw / (2 * Math.tan(Math.PI / RING_N)) + 8);
+    ringCards.forEach((c, i) => {
+      let d = ((i * STEP - ringAng) % 360 + 540) % 360 - 180;           // -180..180, 0 = front
+      const f = Math.cos(d * Math.PI / 180);
+      c.style.transform = `rotateY(${i * STEP}deg) translateZ(${ringR}px)`;
+      c.style.opacity = (.25 + .75 * Math.max(0, f)).toFixed(3);
+      c.style.filter = `brightness(${(.45 + .55 * Math.max(0, f)).toFixed(3)})`;
+      c.style.zIndex = Math.round(50 + f * 50);
+      c.classList.toggle('front', Math.abs(d) < STEP / 2);
+    });
+    $('ring').style.transform = `translateZ(${-ringR}px) rotateY(${-ringAng}deg)`;
+  }
+  let lastT = 0, lastTick = 0;
+  function ringLoop(t) {
+    const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+    if (!$('home').hidden && document.visibilityState === 'visible' && ringCards.length) {
+      if (spin) {
+        const q = Math.min(1, (t - spin.t0) / spin.dur), e = 1 - Math.pow(1 - q, 4);
+        ringAng = spin.from + (spin.to - spin.from) * e;
+        const idx = Math.round(ringAng / STEP); if (idx !== lastTick) { lastTick = idx; U.sound('tick'); }
+        if (q >= 1) { const s = spin; spin = null; ringSpeed = 0; ringHold = t + 7000; landed(s.i); }
+      } else if (!U.calm) {
+        ringSpeed += ((ringHover || t < ringHold ? 0 : 14) - ringSpeed) * Math.min(1, dt * 4);
+        ringAng += ringSpeed * dt;
+      }
+      layoutRing();
+    }
+    requestAnimationFrame(ringLoop);
+  }
+  function spinRing() {
+    if (spin || !ringCards.length || !$('ring').offsetParent) return goRandom();
+    $('ring-pick').innerHTML = ''; ringCards.forEach(c => c.classList.remove('won'));
+    const i = U.rand(ringCards.length), base = Math.ceil(ringAng / 360) * 360;
+    spin = { i, from: ringAng, to: base + 360 * 3 + i * STEP, t0: performance.now(), dur: 3200 };
+    $('hero-random').disabled = true; U.sound('roll');
+  }
+  function landed(i) {
+    const g = ringGames[i], c = ringCards[i]; c.classList.add('won'); U.sound('win'); U.confetti(50);
+    $('hero-random').disabled = false;
+    const box = $('ring-pick'); box.innerHTML = ''; box.style.setProperty('--cc', catColor(g.cat));
+    box.append(U.el('span', { class: 'rp-t' }, [U.icon('lu:sparkles'), ' Baraban tanladi:']), U.el('b', { text: g.name }),
+      U.el('a', { class: 'btn primary sm', href: '#/o/' + g.id }, [U.icon('lu:play'), " O'ynash"]),
+      U.el('button', { class: 'btn sm ghost', onclick: () => spinRing() }, [U.icon('lu:rotate-ccw'), ' Yana']));
+  }
+  // rotating headline word (typewriter)
+  (function heroWord() {
+    const el = $('hero-word'); if (!el) return;
+    const words = ['Bitta joyda.', 'Shaxmat.', 'Sudoku.', 'Nardi.', 'Kosinka.', 'Blok Pazl.', 'Ilon.', "So'z top."];
+    let wi = 0, ch = words[0].length, dir = 0, wait = 2600;
+    const step = () => {
+      if (U.calm || $('home').hidden) return setTimeout(step, 800);
+      const w = words[wi];
+      if (dir === 0) { dir = -1; return setTimeout(step, wait); }
+      if (dir < 0) { ch--; if (ch <= 0) { wi = (wi + 1) % words.length; dir = 1; } }
+      else { ch++; if (ch >= words[wi].length) { dir = 0; wait = wi === 0 ? 3200 : 1700; } }
+      el.textContent = words[wi].slice(0, Math.max(0, ch)) || '\u200b';
+      setTimeout(step, dir < 0 ? 45 : 85);
+    };
+    setTimeout(step, 1200);
+  })();
+  // background icons follow the mouse a little
+  document.querySelector('.hero').addEventListener('pointermove', e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--hx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+    e.currentTarget.style.setProperty('--hy', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  });
+
   hydrate();
   $('year').textContent = Math.max(2026, new Date().getFullYear());
   window.addEventListener('hashchange', route);
   loadAll().then(() => {
-    checkAch(true); buildMenus(); route(); onScroll();
+    checkAch(true); buildMenus(); buildRing(); route(); onScroll(); requestAnimationFrame(ringLoop);
     const ld = $('loader'); if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 450); }
   });
 })();

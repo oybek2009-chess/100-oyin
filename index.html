@@ -50,7 +50,7 @@
   <section class="hero">
     <div>
       <p id="greet" class="greet"></p>
-      <h1>100 ta o'yin.<br><em>Bitta joyda.</em></h1>
+      <h1>100 ta o'yin.<br><em id="hero-word">Bitta joyda.</em><span class="caret" aria-hidden="true"></span></h1>
       <p>Shaxmatdan sudokugacha, kosinkadan ilongacha — hammasi brauzerda. Yuklab olish ham, ro'yxatdan o'tish ham shart emas.</p>
       <div class="stats">
         <div class="stat"><i data-icon="lu:gamepad-2"></i><div><b>100</b><span>o'yin</span></div></div>
@@ -59,11 +59,16 @@
         <div class="stat"><i data-icon="lu:history"></i><div><b id="st-played">0</b><span>o'ynalgan</span></div></div>
       </div>
       <div class="cta">
-        <button id="hero-random" class="btn primary lg"><i data-icon="lu:shuffle"></i> Tasodifiy o'yin</button>
+        <button id="hero-random" class="btn primary lg"><i data-icon="lu:dices"></i> Barabanni aylantirish</button>
         <a href="#all" class="btn lg"><i data-icon="lu:layout-grid"></i> Barcha o'yinlar</a>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true"><span class="ha0"><i data-icon="gi:chess-knight"></i></span><span class="ha1"><i data-icon="gi:card-ace-spades"></i></span><span class="ha2"><i data-icon="gi:puzzle"></i></span><span class="ha3"><i data-icon="gi:rolling-dices"></i></span><span class="ha4"><i data-icon="gi:joystick"></i></span><span class="ha5"><i data-icon="gi:brain"></i></span></div>
+    <div class="hero-bg" aria-hidden="true"><i data-icon="gi:chess-knight"></i><i data-icon="gi:card-ace-spades"></i><i data-icon="gi:puzzle"></i><i data-icon="gi:rolling-dices"></i><i data-icon="gi:joystick"></i><i data-icon="gi:brain"></i><i data-icon="gi:chess-queen"></i><i data-icon="gi:card-joker"></i><i data-icon="gi:abstract-066"></i><i data-icon="gi:spade"></i></div>
+    <div class="hero-art">
+      <div class="ring-stage"><div id="ring" class="ring"></div></div>
+      <div class="ring-floor" aria-hidden="true"></div>
+      <div id="ring-pick" class="ring-pick" aria-live="polite"></div>
+    </div>
   </section>
 
   <section class="dash">
