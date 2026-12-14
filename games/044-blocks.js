@@ -28,7 +28,7 @@ GAMES.register({
     s += `<path d="M300 150 l10 -6 l-2 11 z" fill="#ffd166"/>`;
     return s + '</svg>';
   })(),
-  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang. Blokni burish shart emas.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'proq ochko (1 qator 10, 2 qator 30, 3 qator 60...).\nKetma-ket portlatsangiz kombo oshadi; 3 yurish portlatmasangiz kombo tugaydi (yuqoridagi 3 nuqta).\nMaydon butunlay bo'shasa +300 bonus.\nMagnit: blokni taxminan qo'ysangiz ham, u eng yaqin bo'sh joyga o'zi tortiladi.\nHar 3 talik to'plam qandaydir tartibda albatta sig'adi; maydon to'lganda kichikroq bloklar ko'proq chiqadi.\nJoy qolmasa — bir marta «Yangi bloklar» bilan qutqarilish mumkin.\n«Bekor» — oxirgi yurishni qaytaradi (3 marta), «Maslahat» — eng yaxshi joyni ko'rsatadi.\n6 ta mavzu: Klassik, Kristall, Neon, Yog'och, Konfet, Oltin — o'yin davomida ham almashtirsa bo'ladi.\nKlaviatura: H — maslahat, Z — bekor, T — keyingi mavzu, Enter — yangi o'yin.",
+  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang. Blokni burish shart emas.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'proq ochko (1 qator 10, 2 qator 30, 3 qator 60...).\nKetma-ket portlatsangiz kombo oshadi; 3 yurish portlatmasangiz kombo tugaydi (yuqoridagi 3 nuqta).\nMaydon butunlay bo'shasa +300 bonus.\nMagnit: blokni taxminan qo'ysangiz ham, u eng yaqin bo'sh joyga o'zi tortiladi.\nHar 3 talik to'plam qandaydir tartibda albatta sig'adi; maydon to'lganda kichikroq bloklar ko'proq chiqadi.\nJoy qolmasa — bir marta «Yangi bloklar» bilan qutqarilish mumkin.\nBa'zi bloklarda ×2, ×3 yoki ×5 tangasi bo'ladi: shu katak bor qator portlasa, ochko shuncha barobar ko'payadi. Bir nechta tanga birga portlasa, ular o'zaro ko'paytiriladi (eng ko'pi ×30).\n«Bekor» — oxirgi yurishni qaytaradi (3 marta), «Maslahat» — eng yaxshi joyni ko'rsatadi.\n6 ta mavzu ochko oshgani sari navbat bilan ochiladi va «Avto» rejimda o'zi almashadi: Klassik (0), Yog'och (400), Konfet (1000), Neon (2000), Kristall (3500), Oltin (5500). Ochilgan mavzuni qo'lda ham tanlash mumkin.\nKlaviatura: H — maslahat, Z — bekor, T — keyingi ochilgan mavzu, Enter — yangi o'yin.",
   start(root, ctx) {
     // ---------------- layout ----------------
     const N = 8, W = 480, H = 720, C = 52, X0 = (W - N * C) / 2, Y0 = 82, BOT = Y0 + N * C, TRAY_Y = BOT + 24, SLOT_W = W / 3, TS = 30, CS = C - 4;
@@ -50,7 +50,17 @@ GAMES.register({
       { id: 'gold', name: 'Oltin', style: 'gold', bg: ['#1c1914', '#040404'], board: '#0b0a09', frame: ['#f6d77a', '#7a5a14'], cell: ['#16130f', '#13110e'], ink: '#fbe7b0', sub: '#bfa76a', accent: '#f6d77a', amb: 'star', ambCol: '#f6d77a', add: true,
         pal: [['#c8102e', '#ff8a9c', '#5a0010'], ['#0f9d58', '#86e8b5', '#034a26'], ['#1e4fd8', '#a3bbff', '#0a2066'], ['#7b2cbf', '#d2adf2', '#36095e'], ['#e0a800', '#ffe58a', '#6a4d00'], ['#d9480f', '#ffb38f', '#661d00'], ['#0aa1a1', '#9cecec', '#034a4a']] },
     ];
-    let theme = THEMES.find(x => x.id === localStorage.getItem('blocks:theme')) || THEMES[1];
+    const STEPS = { classic: 0, wood: 400, candy: 1000, neon: 2000, crystal: 3500, gold: 5500 };
+    THEMES.sort((a, b) => STEPS[a.id] - STEPS[b.id]);
+    let auto = localStorage.getItem('blocks:auto') !== '0';
+    let reach = Math.max(+localStorage.getItem('blocks:reach') || 0, U.best('blocks') || 0);
+    const unlocked = th => STEPS[th.id] <= reach;
+    const themeFor = sc => THEMES.filter(th => STEPS[th.id] <= sc).pop();
+    let theme = auto ? THEMES[0] : (THEMES.find(x => x.id === localStorage.getItem('blocks:theme') && unlocked(x)) || THEMES[0]);
+    let fade = null;
+    // multiplier coins: ×2 / ×3 / ×5
+    const MC = { 2: ['#eaf4ff', '#7fb2ff', '#24509e'], 3: ['#fff6d0', '#ffc93a', '#a35f00'], 5: ['#ffe3f5', '#ff4fb0', '#7d0a50'] };
+    const rollMult = () => { const x = Math.random(); return x < .55 ? 2 : x < .87 ? 3 : 5; };
 
     // ---------------- shapes ----------------
     const DEFS = [
@@ -139,10 +149,10 @@ GAMES.register({
       const ok = SHAPES.filter(s => fits(b, s)).map(s => ({ s, m: bestMove(b, s) })).sort((p, q) => q.m.v - p.m.v + (Math.random() - .5) * 20);
       return ok.length ? [0, 1, 2].map(i => ok[Math.min(i, ok.length - 1)].s) : [SHAPES[0], SHAPES[0], SHAPES[0]];
     }
-    const trayFrom = set => set.map((sh, i) => ({ sh, col: U.rand(7), used: false, pop: 0, delay: i * .08 }));
+    const trayFrom = set => set.map((sh, i) => ({ sh, col: U.rand(7), used: false, pop: 0, delay: i * .08, mx: Math.random() < .24 ? { k: U.rand(sh.n), v: rollMult() } : null }));
 
     // ---------------- state ----------------
-    let board = new Int8Array(N * N).fill(-1), tray = [], score = 0, shown = 0, bump = 0, combo = 0, dry = 0, best = U.best('blocks'), recordBeaten = false;
+    let mult = new Int8Array(N * N), board = new Int8Array(N * N).fill(-1), tray = [], score = 0, shown = 0, bump = 0, combo = 0, dry = 0, best = U.best('blocks'), recordBeaten = false;
     let state = 'idle', drag = null, hint = null, gameNo = 0, rescueLeft = 1, undoSnap = null, undoLeft = 3, t0 = 0, endT = 0;
     let stats = { pieces: 0, lines: 0, maxCombo: 0, clears: 0 };
     let clearing = [], parts = [], pops = [], placed = [], sweeps = [], banners = [], rings = [], shake = 0, flash = 0, t = 0;
@@ -154,15 +164,26 @@ GAMES.register({
 .bp-th:hover{color:var(--text);transform:translateY(-1px)}
 .bp-th .sw{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.35)}
 .bp-th.on{color:var(--text);border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,181,71,.18)}
+.bp-th .lk{display:none;width:13px;height:13px}
+.bp-th.lock{opacity:.5}.bp-th.lock .lk{display:inline-block}.bp-th.lock .sw{filter:grayscale(.85)}
+.bp-th.cur{color:var(--text);border-style:dashed;border-color:var(--accent)}
+.bp-th.auto{padding:4px 12px 4px 6px}.bp-th.auto .sw{display:grid;place-items:center;background:linear-gradient(135deg,#ffd166,#ff4fb0 50%,#22d3ff);color:#fff}
 .bp-tip{text-align:center;margin:0;font-size:13px;color:var(--muted)}
 .bp-ov-extra{margin-top:2px}
 @media (max-width:640px){.bp-th{padding:3px 9px 3px 3px;font-size:12px}.bp-th .sw{width:20px;height:20px}}` }));
     const hintBtn = U.el('button', { class: 'btn sm', onclick: () => showHint(), title: 'Eng yaxshi joy (H)' }, [U.icon('lu:lightbulb'), ' Maslahat']);
     const undoBtn = U.el('button', { class: 'btn sm', onclick: () => undo(), title: 'Oxirgi yurishni bekor qilish (Z)' }, [U.icon('lu:undo-2'), ' Bekor']);
     const newBtn = U.el('button', { class: 'btn sm primary', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), " Yangi o'yin"]);
-    const themeBtns = THEMES.map(th => U.el('button', { class: 'bp-th', title: th.name + ' mavzusi', onclick: () => setTheme(th) },
-      [U.el('span', { class: 'sw', style: `background:conic-gradient(${th.pal[0][0]} 0 25%,${th.pal[1][0]} 0 50%,${th.pal[2][0]} 0 75%,${th.pal[3][0]} 0)` }), th.name]));
-    root.append(U.el('div', { class: 'toolbar' }, [newBtn, undoBtn, hintBtn]), U.el('div', { class: 'bp-themes' }, themeBtns));
+    const pickTheme = th => {
+      if (!unlocked(th)) { ctx.sound('error'); ctx.toast(`${th.name} mavzusi ${STEPS[th.id]} ochkoga yetganda ochiladi`, 1800, 'lu:lock'); return; }
+      auto = false; localStorage.setItem('blocks:auto', '0'); setTheme(th); ui();
+    };
+    const autoBtn = U.el('button', { class: 'bp-th auto', title: "Ochko oshgani sari mavzu o'zi almashadi", onclick: () => {
+      auto = true; localStorage.setItem('blocks:auto', '1'); setTheme(themeFor(state === 'play' ? score : 0), true); ctx.status('Avto: mavzu ochkoga qarab almashadi'); ui();
+    } }, [U.el('span', { class: 'sw' }, U.icon('lu:sparkles')), 'Avto']);
+    const themeBtns = THEMES.map(th => U.el('button', { class: 'bp-th', onclick: () => pickTheme(th) },
+      [U.el('span', { class: 'sw', style: `background:conic-gradient(${th.pal[0][0]} 0 25%,${th.pal[1][0]} 0 50%,${th.pal[2][0]} 0 75%,${th.pal[3][0]} 0)` }), th.name, U.el('span', { class: 'lk' }, U.icon('lu:lock'))]));
+    root.append(U.el('div', { class: 'toolbar' }, [newBtn, undoBtn, hintBtn]), U.el('div', { class: 'bp-themes' }, [autoBtn, ...themeBtns]));
     const cv = U.canvas(root, W, H), g = cv.ctx, wrap = U.wrapCanvas(cv);
     root.append(U.el('p', { class: 'bp-tip', text: "Blokni pastdan sudrab maydonga qo'ying · magnit uni eng yaqin joyga tortadi" }));
 
@@ -170,7 +191,12 @@ GAMES.register({
       undoBtn.disabled = !(state === 'play' && undoSnap && undoLeft > 0);
       undoBtn.lastChild.textContent = ' Bekor (' + undoLeft + ')';
       hintBtn.disabled = state !== 'play';
-      themeBtns.forEach((b, i) => b.classList.toggle('on', THEMES[i] === theme));
+      autoBtn.classList.toggle('on', auto);
+      themeBtns.forEach((b, i) => {
+        const th = THEMES[i], ok = unlocked(th);
+        b.classList.toggle('on', !auto && th === theme); b.classList.toggle('cur', auto && th === theme); b.classList.toggle('lock', !ok);
+        b.title = ok ? th.name + ' mavzusi' : `${STEPS[th.id]} ochkoda ochiladi`;
+      });
     }
 
     // ---------------- crisp rendering (follows the displayed size, incl. fullscreen) ----------------
@@ -268,7 +294,23 @@ GAMES.register({
       const sp = sprite(ci), sc = s / CS, ext = sp.c.width / k * sc;
       g.globalAlpha = alpha; g.drawImage(sp.c, x - sp.pad * sc, y - sp.pad * sc, ext, ext); g.globalAlpha = 1;
     }
-    function drawPiece(sh, ci, x, y, s, alpha = 1) { for (const [dr, dc] of sh.cells) block(x + dc * s + 1, y + dr * s + 1, s - 2, ci, alpha); }
+    function coin(x, y, s, v, alpha = 1) {
+      const [lt, base, dk] = MC[v], cx = x + s / 2, cy = y + s / 2, r = s * .34, pulse = .5 + .5 * Math.sin(t * 5 + x * .1);
+      g.save(); g.globalAlpha = alpha;
+      g.shadowColor = base; g.shadowBlur = s * (.25 + .2 * pulse);
+      const gr = g.createRadialGradient(cx - r * .35, cy - r * .4, r * .1, cx, cy, r * 1.05); gr.addColorStop(0, lt); gr.addColorStop(.55, base); gr.addColorStop(1, dk);
+      g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.shadowBlur = 0;
+      g.strokeStyle = rgba(lt, .9); g.lineWidth = Math.max(1, s * .035); g.beginPath(); g.arc(cx, cy, r * .82, 0, 7); g.stroke();
+      g.strokeStyle = rgba(dk, .9); g.lineWidth = Math.max(1, s * .03); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+      g.font = `900 ${s * .3}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = Math.max(1.5, s * .06); g.lineJoin = 'round'; g.strokeStyle = dk; g.strokeText('×' + v, cx, cy + s * .015);
+      g.fillStyle = '#fff'; g.fillText('×' + v, cx, cy + s * .015);
+      g.fillStyle = `rgba(255,255,255,${.35 + .3 * pulse})`; g.beginPath(); g.ellipse(cx - r * .3, cy - r * .5, r * .32, r * .14, -.5, 0, 7); g.fill();
+      g.restore();
+    }
+    function drawPiece(sh, ci, x, y, s, alpha = 1, mx = null) {
+      sh.cells.forEach(([dr, dc], i) => { block(x + dc * s + 1, y + dr * s + 1, s - 2, ci, alpha); if (mx && mx.k === i) coin(x + dc * s + 1, y + dr * s + 1, s - 2, mx.v, alpha); });
+    }
 
     // ---------------- background per theme ----------------
     function buildBg() {
@@ -314,14 +356,16 @@ GAMES.register({
     const amb = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 6 + Math.random() * 14, ph: Math.random() * 6.28, s: .6 + Math.random() * 1.6 }));
 
     // ---------------- game flow ----------------
-    function setTheme(th) {
+    function setTheme(th, viaAuto) {
       if (th === theme) return;
-      theme = th; localStorage.setItem('blocks:theme', th.id); sprites.clear(); bgc = null;
-      ctx.sound('flip'); ctx.status(`Mavzu: ${th.name}`); ui();
+      if (cv.canvas.width) { const c = document.createElement('canvas'); c.width = cv.canvas.width; c.height = cv.canvas.height; c.getContext('2d').drawImage(cv.canvas, 0, 0); fade = { c, a: 1 }; }
+      theme = th; if (!viaAuto) localStorage.setItem('blocks:theme', th.id); sprites.clear(); bgc = null;
+      ctx.sound('flip'); if (!viaAuto) ctx.status(`Mavzu: ${th.name}`); ui();
     }
     function newGame() {
       gameNo++; best = U.best('blocks');
-      board = new Int8Array(N * N).fill(-1); score = 0; shown = 0; combo = 0; dry = 0; recordBeaten = false; rescueLeft = 1;
+      board = new Int8Array(N * N).fill(-1); mult = new Int8Array(N * N); score = 0;
+      if (auto) setTheme(THEMES[0], true); shown = 0; combo = 0; dry = 0; recordBeaten = false; rescueLeft = 1;
       stats = { pieces: 0, lines: 0, maxCombo: 0, clears: 0 }; t0 = performance.now(); undoSnap = null; undoLeft = 3; shake = 0; flash = 0;
       clearing = []; parts = []; pops = []; placed = []; sweeps = []; banners = []; rings = []; drag = null; hint = null;
       tray = trayFrom(makeSet(board)); state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -329,6 +373,20 @@ GAMES.register({
     }
     function addScore(n) {
       score += n; bump = 1;
+      if (score > reach) {
+        const before = THEMES.filter(unlocked).length; reach = score; localStorage.setItem('blocks:reach', reach);
+        const now = THEMES.filter(unlocked);
+        if (now.length > before && !auto) ctx.toast(`Yangi mavzu ochildi: ${now[now.length - 1].name}`, 2000, 'lu:palette');
+      }
+      if (auto) {
+        const th = themeFor(score);
+        if (th !== theme && STEPS[th.id] > STEPS[theme.id]) {
+          setTheme(th, true); U.confetti(40);
+          banners.push({ txt: th.name, sub: 'Yangi mavzu', life: 2, max: 2, size: 46, gold: true });
+          ctx.status(`${STEPS[th.id]} ochko! Mavzu: ${th.name}`);
+        }
+      }
+      ui();
       if (best != null && score > best && !recordBeaten) { recordBeaten = true; ctx.toast('Yangi rekord!', 1600, 'lu:trophy'); banners.push({ txt: 'Yangi rekord!', life: 1.6, max: 1.6, size: 34, gold: true }); }
     }
     function showHint() {
@@ -342,7 +400,7 @@ GAMES.register({
     function undo() {
       if (state !== 'play' || !undoSnap || undoLeft <= 0) { ctx.sound('error'); return; }
       const u = undoSnap; undoSnap = null; undoLeft--;
-      board = u.board; tray = u.tray; score = u.score; combo = u.combo; dry = u.dry; stats = u.stats; recordBeaten = u.recordBeaten;
+      board = u.board; mult = u.mult; tray = u.tray; score = u.score; combo = u.combo; dry = u.dry; stats = u.stats; recordBeaten = u.recordBeaten;
       clearing = []; sweeps = []; placed = []; hint = null; drag = null;
       ctx.sound('move'); ctx.status(`Yurish bekor qilindi · yana ${undoLeft} marta mumkin`); ui();
     }
@@ -355,22 +413,30 @@ GAMES.register({
       }
     }
     function commit(i, r, c) {
-      undoSnap = { board: Int8Array.from(board), tray: tray.map(x => Object.assign({}, x, { pop: 1, delay: 0 })), score, combo, dry, stats: Object.assign({}, stats), recordBeaten };
+      undoSnap = { mult: Int8Array.from(mult), board: Int8Array.from(board), tray: tray.map(x => Object.assign({}, x, { pop: 1, delay: 0 })), score, combo, dry, stats: Object.assign({}, stats), recordBeaten };
       const p = tray[i], res = placeOn(board, p.sh, r, c, p.col), before = board;
       board = res.board; p.used = true; hint = null; stats.pieces++;
+      if (p.mx) { const [dr, dc] = p.sh.cells[p.mx.k]; mult[(r + dr) * N + c + dc] = p.mx.v; }
       for (const [dr, dc] of p.sh.cells) placed.push({ r: r + dr, c: c + dc, life: .32 });
       rings.push({ x: X0 + (c + p.sh.w / 2) * C, y: Y0 + (r + p.sh.h / 2) * C, life: .4, col: p.col });
       let pts = p.sh.n;
       const lines = res.rows.length + res.cols.length;
       if (lines) {
         const merged = Int8Array.from(before); for (const [dr, dc] of p.sh.cells) merged[(r + dr) * N + c + dc] = p.col;
-        const seen = new Set();
-        const take = (R, Cc, d) => { const kk = R * N + Cc; if (seen.has(kk)) return; seen.add(kk); clearing.push({ r: R, c: Cc, col: merged[kk], life: .5, delay: d }); };
+        const seen = new Set(); let m = 1; const coinsHit = [];
+        const take = (R, Cc, d) => { const kk = R * N + Cc; if (seen.has(kk)) return; seen.add(kk); clearing.push({ r: R, c: Cc, col: merged[kk], life: .5, delay: d, mv: mult[kk] }); if (mult[kk]) { m *= mult[kk]; coinsHit.push([R, Cc, mult[kk]]); mult[kk] = 0; } };
         for (const R of res.rows) for (let j = 0; j < N; j++) take(R, j, j * .03);
         for (const Cc of res.cols) for (let j = 0; j < N; j++) take(j, Cc, j * .03);
         for (const q of clearing) burst(cellX(q.c) + CS / 2, cellY(q.r) + CS / 2, q.col, 5, 240);
         sweeps.push(...res.rows.map(x => ({ row: x, life: .45 })), ...res.cols.map(x => ({ col: x, life: .45 })));
-        const gained = 10 * lines * (lines + 1) / 2 * (combo + 1);
+        m = Math.min(m, 30);
+        const gained = 10 * lines * (lines + 1) / 2 * (combo + 1) * m;
+        if (m > 1) {
+          stats.multi = Math.max(stats.multi || 0, m);
+          for (const [R, Cc, v] of coinsHit) { const x = cellX(Cc) + CS / 2, y = cellY(R) + CS / 2; rings.push({ x, y, life: .55, hex: MC[v][1] }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; parts.push({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 60, life: .8, max: .8, c: MC[v][0], s: 5, rot: 0, star: true }); } pops.push({ x, y: y - 6, txt: '×' + v, life: 1.1, size: 28, col: MC[v][1] }); }
+          banners.push({ txt: '×' + m + ' ochko!', sub: m >= 5 ? 'Katta ko\'paytma' : 'Ko\'paytma', life: 1.6, max: 1.6, size: m >= 5 ? 54 : 46, gold: true });
+          ctx.sound('win');
+        }
         pts += gained; combo++; dry = 0; stats.lines += lines; stats.maxCombo = Math.max(stats.maxCombo, combo);
         let cx = 0, cy = 0; for (const [dr, dc] of p.sh.cells) { cx += X0 + (c + dc + .5) * C; cy += Y0 + (r + dr + .5) * C; }
         pops.push({ x: cx / p.sh.n, y: cy / p.sh.n, txt: '+' + gained, life: 1.3, size: 26 + Math.min(lines, 4) * 4 });
@@ -416,7 +482,7 @@ GAMES.register({
       const old = best; if (score > 0) best = U.best('blocks', score);
       const first = old == null && score > 0, rec = old != null && score > old; ui();
       const secs = (performance.now() - t0) / 1000, my = gameNo;
-      const summary = `${stats.pieces} blok · ${stats.lines} qator · eng katta kombo ×${Math.max(1, stats.maxCombo)}` + (stats.clears ? ` · ${stats.clears} marta toza maydon` : '') + ` · ${U.fmtTime(secs)}`;
+      const summary = `${stats.pieces} blok · ${stats.lines} qator · eng katta kombo ×${Math.max(1, stats.maxCombo)}` + (stats.clears ? ` · ${stats.clears} marta toza maydon` : '') + (stats.multi ? ` · eng katta ko'paytma ×${stats.multi}` : '') + ` · ${U.fmtTime(secs)}`;
       ctx.after(() => {
         if (my !== gameNo) return;
         if (rec) ctx.win(`Yangi rekord: ${score} ochko! (oldingi: ${old})`);
@@ -466,7 +532,7 @@ GAMES.register({
       if ((e.key === 'Enter' || e.key === ' ') && (state === 'idle' || state === 'over')) { e.preventDefault(); newGame(); }
       else if (e.key === 'h' || e.key === 'H') showHint();
       else if (e.key === 'z' || e.key === 'Z') undo();
-      else if (e.key === 't' || e.key === 'T') setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
+      else if (e.key === 't' || e.key === 'T') { const ok = THEMES.filter(unlocked); pickTheme(ok[(ok.indexOf(theme) + 1) % ok.length]); }
     });
 
     // ---------------- drawing ----------------
@@ -474,11 +540,20 @@ GAMES.register({
       const th = theme;
       // score
       const sc = 1 + bump * .18;
-      g.save(); g.translate(W / 2, 36); g.scale(sc, sc);
+      g.save(); g.translate(W / 2, 30); g.scale(sc, sc);
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 40px system-ui,sans-serif';
       if (th.id !== 'candy') { g.shadowColor = th.id === 'neon' ? th.accent : 'rgba(0,0,0,.5)'; g.shadowBlur = th.id === 'neon' ? 18 : 8; }
       const sg = g.createLinearGradient(0, -20, 0, 20); sg.addColorStop(0, recordBeaten ? '#fff6d0' : th.ink); sg.addColorStop(1, recordBeaten ? '#ffc23a' : th.ink);
       g.fillStyle = sg; g.fillText(Math.round(shown).toLocaleString('ru-RU'), 0, 0); g.restore();
+      // progress to the next theme
+      const nx = THEMES.find(x => STEPS[x.id] > score), cur = themeFor(score);
+      const bx = W / 2 - 74, bw = 96, by = 55;
+      g.fillStyle = th.id === 'candy' ? 'rgba(90,33,73,.15)' : 'rgba(255,255,255,.1)'; rr(g, bx, by, bw, 5, 2.5); g.fill();
+      const fr = nx ? (score - STEPS[cur.id]) / (STEPS[nx.id] - STEPS[cur.id]) : 1;
+      const pg = g.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, th.accent); pg.addColorStop(1, nx ? nx.pal[0][0] : '#ffd166');
+      g.fillStyle = pg; rr(g, bx, by, Math.max(5, bw * Math.min(1, fr)), 5, 2.5); g.fill();
+      g.font = '700 10.5px system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = th.sub;
+      g.fillText(nx ? `${nx.name} · ${STEPS[nx.id]}` : 'Barcha mavzular', bx + bw + 7, by + 3);
       // record
       const tr = U.iconImage('lu:trophy', th.accent);
       g.font = '700 15px system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = th.sub;
@@ -542,11 +617,15 @@ GAMES.register({
         if (wc) { g.save(); g.shadowColor = theme.pal[prev.col][0]; g.shadowBlur = 16; }
         block(cellX(c) + off, cellY(r) + off, s, wc ? prev.col : v);
         if (wc) g.restore();
+        if (mult[r * N + c]) coin(cellX(c) + off, cellY(r) + off, s, mult[r * N + c]);
         if (pl) { g.fillStyle = `rgba(255,255,255,${pl.life * 1.2})`; rr(g, cellX(c) + off, cellY(r) + off, s, s, 8); g.fill(); }
         if (state === 'over') { const rowT = Math.max(0, Math.min(1, endT * 2.2 - (N - 1 - r) * .12)); if (rowT > 0) { g.fillStyle = `rgba(20,22,35,${rowT * .62})`; rr(g, cellX(c), cellY(r), CS, CS, 8); g.fill(); } }
       }
       if (prev) {
-        for (const [dr, dc] of prev.sh.cells) block(cellX(prev.c + dc), cellY(prev.r + dr), CS, prev.col, .45);
+        const pmx = tray[drag.i].mx;
+        prev.sh.cells.forEach(([dr, dc], i) => { block(cellX(prev.c + dc), cellY(prev.r + dr), CS, prev.col, .45); if (pmx && pmx.k === i) coin(cellX(prev.c + dc), cellY(prev.r + dr), CS, pmx.v, .6); });
+        let pm = 1; for (const kk of willClear) { if (mult[kk]) pm *= mult[kk]; } if (pmx && willClear.size) { const [dr, dc] = prev.sh.cells[pmx.k]; if (willClear.has((prev.r + dr) * N + prev.c + dc)) pm *= pmx.v; }
+        if (pm > 1) { const tx = X0 + (prev.c + prev.sh.w / 2) * C, ty = Y0 + prev.r * C - 14; g.save(); g.font = '900 22px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = 'rgba(10,8,25,.85)'; g.strokeText('×' + Math.min(pm, 30), tx, ty); g.fillStyle = '#ffd166'; g.fillText('×' + Math.min(pm, 30), tx, ty); g.restore(); }
         g.strokeStyle = theme.id === 'candy' ? 'rgba(90,33,73,.45)' : 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([6, 5]);
         rr(g, X0 + prev.c * C, Y0 + prev.r * C, prev.sh.w * C, prev.sh.h * C, 10); g.stroke(); g.setLineDash([]);
       }
@@ -568,7 +647,7 @@ GAMES.register({
       }
       // clearing pop
       for (const q of clearing) {
-        if (q.delay > 0) { block(cellX(q.c), cellY(q.r), CS, q.col); continue; }
+        if (q.delay > 0) { block(cellX(q.c), cellY(q.r), CS, q.col); if (q.mv) coin(cellX(q.c), cellY(q.r), CS, q.mv); continue; }
         const f = 1 - q.life / .5, s = CS * (f < .3 ? 1 + f * .5 : Math.max(0, 1.15 - (f - .3) * 1.6)), off = (CS - s) / 2;
         g.save(); g.translate(cellX(q.c) + CS / 2, cellY(q.r) + CS / 2); g.rotate(f * .6 * (q.c % 2 ? 1 : -1)); g.translate(-CS / 2, -CS / 2);
         block(off, off, s, q.col, Math.min(1, 1.4 - f));
@@ -576,7 +655,7 @@ GAMES.register({
         g.restore();
       }
       // placement rings
-      for (const rg of rings) { const f = 1 - rg.life / .4; g.strokeStyle = rgba(theme.pal[rg.col][1], (1 - f) * .7); g.lineWidth = 3 * (1 - f) + .5; g.beginPath(); g.arc(rg.x, rg.y, 20 + f * 60, 0, 7); g.stroke(); }
+      for (const rg of rings) { const f = 1 - rg.life / .4; g.strokeStyle = rgba(rg.hex || theme.pal[rg.col][1], (1 - f) * .7); g.lineWidth = 3 * (1 - f) + .5; g.beginPath(); g.arc(rg.x, rg.y, 20 + f * 60, 0, 7); g.stroke(); }
       // tray
       tray.forEach((p, i) => {
         if (p.used || (drag && drag.i === i)) return;
@@ -585,7 +664,7 @@ GAMES.register({
         const s = TS * (.55 + .45 * e), bob = ok && state === 'play' ? Math.sin(t * 2.2 + i * 1.7) * 2.2 : 0;
         const x = i * SLOT_W + (SLOT_W - p.sh.w * s) / 2, y = TRAY_Y + (H - TRAY_Y - 18 - p.sh.h * s) / 2 + bob;
         if (ok && theme.id !== 'candy') { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(i * SLOT_W + SLOT_W / 2, TRAY_Y + (H - TRAY_Y - 18 + p.sh.h * s) / 2 + 8, p.sh.w * s * .42, 5, 0, 0, 7); g.fill(); }
-        drawPiece(p.sh, p.col, x, y, s, ok ? pop : .25 * pop);
+        drawPiece(p.sh, p.col, x, y, s, ok ? pop : .25 * pop, p.mx);
         if (!ok && state === 'play') { const lk = U.iconImage('lu:lock', theme.id === 'candy' ? '#9a5f86' : '#ff8a9c'); if (lk.complete) g.drawImage(lk, i * SLOT_W + SLOT_W / 2 - 10, y + p.sh.h * s / 2 - 10, 20, 20); }
       });
       // dragged piece
@@ -593,7 +672,7 @@ GAMES.register({
         const p = tray[drag.i], s = TS + (C - TS) * drag.grow;
         const x = drag.x - p.sh.w * s / 2, y = drag.y - drag.lift * drag.grow - p.sh.h * s / 2;
         g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.shadowOffsetY = 12;
-        drawPiece(p.sh, p.col, x, y, s, drag.ok || drag.grow < .9 ? 1 : .8);
+        drawPiece(p.sh, p.col, x, y, s, drag.ok || drag.grow < .9 ? 1 : .8, p.mx);
         g.restore();
       }
       // particles
@@ -609,7 +688,7 @@ GAMES.register({
       for (const q of pops) {
         g.globalAlpha = Math.min(1, q.life * 1.6); g.font = `900 ${q.size}px system-ui,sans-serif`; g.lineWidth = 5; g.lineJoin = 'round';
         g.strokeStyle = theme.id === 'candy' ? 'rgba(255,255,255,.9)' : 'rgba(10,12,30,.85)'; g.strokeText(q.txt, q.x, q.y);
-        g.fillStyle = theme.id === 'candy' ? theme.accent : '#ffd166'; g.fillText(q.txt, q.x, q.y);
+        g.fillStyle = q.col || (theme.id === 'candy' ? theme.accent : '#ffd166'); g.fillText(q.txt, q.x, q.y);
       }
       g.globalAlpha = 1;
       // banners
@@ -622,13 +701,16 @@ GAMES.register({
         if (bn.gold) { gg.addColorStop(0, '#fff6d0'); gg.addColorStop(.5, '#ffcf4a'); gg.addColorStop(1, '#e08a00'); }
         else { gg.addColorStop(0, '#ffffff'); gg.addColorStop(1, theme.id === 'candy' ? theme.accent : theme.accent); }
         g.fillStyle = gg; if (theme.add) { g.shadowColor = theme.accent; g.shadowBlur = 20; } g.fillText(bn.txt, 0, 0);
+        if (bn.sub) { g.shadowBlur = 0; g.font = '800 15px system-ui,sans-serif'; g.lineWidth = 5; g.strokeText(bn.sub.toUpperCase(), 0, -bn.size * .72); g.fillStyle = theme.id === 'candy' ? theme.ink : '#fff'; g.fillText(bn.sub.toUpperCase(), 0, -bn.size * .72); }
         g.restore();
       }
       if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * .35})`; g.fillRect(0, 0, W, H); }
       g.restore();
+      if (fade) { g.globalAlpha = Math.max(0, fade.a); g.drawImage(fade.c, 0, 0, W, H); g.globalAlpha = 1; }
     }
     function anim(dt) {
       t += dt; bump = Math.max(0, bump - dt * 4);
+      if (fade) { fade.a -= dt * 1.4; if (fade.a <= 0) fade = null; }
       shown += (score - shown) * Math.min(1, dt * 9); if (Math.abs(score - shown) < .5) shown = score;
       if (drag) drag.grow = Math.min(1, drag.grow + dt * 9);
       for (const p of tray) { if (p.delay > 0) p.delay -= dt; else p.pop = Math.min(1, p.pop + dt * 3.2); }
