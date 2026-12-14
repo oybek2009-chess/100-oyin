@@ -439,7 +439,7 @@
         U.el('a', { class: 'btn', href: '#/o/' + daily.id, onclick: closeMenus }, [U.icon('lu:calendar-days'), ' Bugungi']),
       ]),
       U.el('h4', { text: 'Bo\'limlar' }),
-      ...[['lu:house', 'Bosh sahifa', () => { closeMenus(); location.hash = '#/'; window.scrollTo({ top: 0 }); }], ['lu:star', 'Sevimlilar', () => goSection('fav')], ['lu:history', 'Davom ettirish', () => goSection('recent-sec')], ['lu:award', 'Yutuqlar', () => goSection('ach-sec')], ['lu:user', 'Profil', () => goSection('profile')]]
+      ...[['lu:house', 'Bosh sahifa', () => { closeMenus(); location.hash = '#/'; window.scrollTo({ top: 0 }); }], ['lu:star', 'Sevimlilar', () => goSection('fav')], ['lu:history', 'Davom ettirish', () => goSection('recent-sec')], ['lu:award', 'Yutuqlar', () => goSection('ach-sec')], ['lu:user', 'Profil', () => goSection('profile')], ['lu:settings', 'Sozlamalar', () => { closeMenus(); openSettings(); }]]
         .map(([ic, t, fn]) => U.el('button', { class: 'mn-l', onclick: fn }, [U.icon(ic), t, U.icon('lu:chevron-right')])),
       U.el('h4', { text: 'Toifalar' }),
       ...Object.entries(CATEGORIES).map(([k, v]) => U.el('button', { class: 'mn-l cat', style: '--cc:' + catColor(k), onclick: () => goCat(k) }, [U.el('span', { class: 'pi' }, U.icon(CAT_ICONS[k])), v, U.el('small', { text: catCount(k) })])),
@@ -566,6 +566,57 @@
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if (e.key === '?' && !typing) { e.preventDefault(); $('keys').hidden ? openKeys() : closeKeys(); }
   }, true);
+
+  /* ---------------- settings ---------------- */
+  const applyPrefs = () => {
+    document.documentElement.classList.toggle('calm', U.calm);
+    document.documentElement.dataset.cards = localStorage.getItem('cards') || 'normal';
+  };
+  applyPrefs();
+  function openSettings() {
+    const body = $('set-body'); body.innerHTML = '';
+    const sec = (ic, t, d, ctrl) => U.el('div', { class: 'set-row' }, [U.el('span', { class: 'set-ic' }, U.icon(ic)), U.el('div', { class: 'set-t' }, [U.el('b', { text: t }), U.el('small', { text: d })]), ctrl]);
+    const tgl = (on, fn) => { const b = U.el('button', { class: 'tgl' + (on ? ' on' : ''), role: 'switch', 'aria-checked': String(on), onclick: () => { on = !on; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); fn(on); } }, U.el('i')); return b; };
+    const vol = U.el('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(U.volume * 100), class: 'rng', 'aria-label': 'Ovoz balandligi' });
+    const volTxt = U.el('span', { class: 'rng-v', text: Math.round(U.volume * 100) + '%' });
+    vol.oninput = () => { U.volume = vol.value / 100; localStorage.setItem('volume', U.volume); volTxt.textContent = vol.value + '%'; vol.style.setProperty('--v', vol.value + '%'); };
+    vol.onchange = () => U.sound('coin'); vol.style.setProperty('--v', vol.value + '%');
+    const cards = U.seg([['small', 'Ixcham'], ['normal', 'Odatiy'], ['big', 'Katta']], localStorage.getItem('cards') || 'normal', v => { localStorage.setItem('cards', v); applyPrefs(); });
+    const nRec = GAMES.list.filter(g => bestOf(g.id) != null).length, nPlay = Object.keys(pstats).length;
+    const danger = (label, ic, fn) => { let armed = false, tm; const b = U.el('button', { class: 'btn sm danger-btn' }, [U.icon(ic), ' ' + label]); b.onclick = () => {
+      if (!armed) { armed = true; b.classList.add('armed'); b.lastChild.textContent = ' Ishonchingiz komilmi? Yana bosing'; clearTimeout(tm); tm = setTimeout(() => { armed = false; b.classList.remove('armed'); b.lastChild.textContent = ' ' + label; }, 3000); return; }
+      fn(); U.toast('Tozalandi', 1400, 'lu:trash-2'); U.sound('click'); openSettings(); route();
+    }; return b; };
+    body.append(
+      U.el('h3', { text: 'Ovoz' }),
+      sec('lu:volume-2', 'Ovoz effektlari', "O'yinlardagi tovushlar", tgl(!U.muted, on => { U.setMuted(!on); drawMute(); if (on) U.sound('click'); })),
+      sec('lu:sliders-horizontal', 'Balandlik', 'Barcha tovushlar uchun', U.el('div', { class: 'rng-w' }, [vol, volTxt])),
+      U.el('h3', { text: "Ko'rinish" }),
+      sec('lu:sparkles', 'Animatsiyalar', "O'chirilsa — harakatlar va konfetti kamayadi", tgl(!U.calm, on => { U.calm = !on; localStorage.setItem('calm', U.calm ? '1' : '0'); applyPrefs(); })),
+      sec('lu:layout-grid', 'Kartochkalar', "Bosh sahifadagi o'yin kartochkalari o'lchami", cards),
+      U.el('h3', { text: "Ma'lumotlar" }),
+      U.el('p', { class: 'set-note' }, [U.icon('lu:hard-drive'), ` Hammasi faqat shu brauzerda saqlanadi: ${nPlay} ta o'yin statistikasi, ${nRec} ta rekord, ${favs.size} ta sevimli.`]),
+      U.el('div', { class: 'set-danger' }, [
+        danger('Statistikani tozalash', 'lu:chart-no-axes-column', () => { for (const k in pstats) delete pstats[k]; store.set('pstats', pstats); recent = []; store.set('recent', recent); seenAch.clear(); store.set('ach', []); }),
+        danger('Rekordlarni tozalash', 'lu:trophy', () => { Object.keys(localStorage).filter(k => k.startsWith('best:')).forEach(k => localStorage.removeItem(k)); }),
+      ]),
+    );
+    $('settings').hidden = false; $('keys-bg').classList.add('open'); $('set-x').focus();
+  }
+  const closeSettings = () => { $('settings').hidden = true; $('keys-bg').classList.remove('open'); };
+  $('settings-btn').onclick = () => { U.sound('click'); openSettings(); };
+  $('set-x').onclick = closeSettings;
+  $('keys-bg').addEventListener('click', closeSettings);
+  document.addEventListener('keydown', e => { if (!$('settings').hidden && e.key === 'Escape') { e.stopImmediatePropagation(); closeSettings(); } }, true);
+
+  /* ---------------- share ---------------- */
+  $('g-share').onclick = async () => {
+    if (!current) return;
+    const url = location.href.split('#')[0].split('?')[0] + '#/o/' + current.g.id, title = current.g.name + " · 100 O'yin";
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title, text: current.g.desc, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); U.toast('Havola nusxalandi — do\'stingizga yuboring', 1800, 'lu:link'); U.sound('coin'); }
+    catch (e) { U.toast(url, 3000, 'lu:link'); }
+  };
 
   hydrate();
   $('year').textContent = Math.max(2026, new Date().getFullYear());

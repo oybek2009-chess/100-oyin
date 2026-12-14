@@ -35,6 +35,7 @@
   </label>
   <button id="random" class="btn" title="Tasodifiy o'yin"><span class="ic"><i data-icon="lu:shuffle"></i></span><span class="lbl">Tasodifiy</span></button>
   <button id="mute" class="btn icon" title="Ovoz"></button>
+  <button id="settings-btn" class="btn icon" title="Sozlamalar" aria-label="Sozlamalar"><i data-icon="lu:settings"></i></button>
   <button id="menu-btn" class="btn icon menu-btn" title="Menyu" aria-label="Menyu" aria-controls="mnav"><i data-icon="lu:menu"></i></button>
   <div id="mega" class="mega" hidden></div>
   <i id="scrollbar" class="scrollbar" aria-hidden="true"></i>
@@ -101,6 +102,7 @@
     <div class="pactions">
       <a href="#/" class="btn" title="Orqaga (Esc)"><span class="ic"><i data-icon="lu:arrow-left"></i></span><span class="lbl">Orqaga</span></a>
       <button id="g-fav" class="btn" title="Sevimli"><span class="ic"><i data-icon="lu:star"></i></span><span class="lbl">Sevimli</span></button>
+      <button id="g-share" class="btn" title="Havolani ulashish"><span class="ic"><i data-icon="lu:share-2"></i></span><span class="lbl">Ulashish</span></button>
       <button id="g-rules-btn" class="btn" title="Qoidalar"><span class="ic"><i data-icon="lu:book-open"></i></span><span class="lbl">Qoidalar</span></button>
       <button id="g-full" class="btn" title="To'liq ekran"><span class="ic"><i data-icon="lu:maximize"></i></span><span class="lbl">To'liq ekran</span></button>
       <button id="g-restart" class="btn primary" title="Qayta boshlash"><span class="ic"><i data-icon="lu:rotate-ccw"></i></span><span class="lbl">Qayta</span></button>
@@ -165,6 +167,10 @@
 <div id="keys" class="keys-modal" role="dialog" aria-modal="true" aria-labelledby="keys-t" hidden>
   <header><h2 id="keys-t"><i data-icon="lu:keyboard"></i> Tezkor tugmalar</h2><button id="keys-x" class="btn icon ghost" title="Yopish"><i data-icon="lu:x"></i></button></header>
   <div id="keys-body" class="keys-body"></div>
+</div>
+<div id="settings" class="keys-modal settings" role="dialog" aria-modal="true" aria-labelledby="set-t" hidden>
+  <header><h2 id="set-t"><i data-icon="lu:settings"></i> Sozlamalar</h2><button id="set-x" class="btn icon ghost" title="Yopish"><i data-icon="lu:x"></i></button></header>
+  <div id="set-body" class="keys-body"></div>
 </div>
 <button id="fab-top" class="fab-top" title="Yuqoriga" aria-label="Yuqoriga"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="fab-ring" cx="22" cy="22" r="19"/></svg><i data-icon="lu:arrow-up"></i></button>
 

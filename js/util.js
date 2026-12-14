@@ -132,6 +132,8 @@ window.U = {
 
   // ---------- Sound (WebAudio, no files). U.sound('click'|'move'|'place'|'capture'|'win'|'lose'|'error'|'tick'|'coin'|'flip'|'roll'|'pop') ----------
   muted: localStorage.getItem('muted') === '1',
+  volume: localStorage.getItem('volume') == null ? 1 : +localStorage.getItem('volume'),
+  calm: localStorage.getItem('calm') === '1',
   _ac: null,
   sound(name) {
     if (U.muted) return;
@@ -142,7 +144,7 @@ window.U = {
       const tone = (f, d, type = 'sine', v = .12, at = 0, f2) => {
         const o = ac.createOscillator(), g = ac.createGain();
         o.type = type; o.frequency.setValueAtTime(f, t + at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + at + d);
-        g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(v, t + at + .01); g.gain.exponentialRampToValueAtTime(.0001, t + at + d);
+        g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(Math.max(.0002, v * U.volume), t + at + .01); g.gain.exponentialRampToValueAtTime(.0001, t + at + d);
         o.connect(g); g.connect(ac.destination); o.start(t + at); o.stop(t + at + d + .02);
       };
       const S = {
@@ -172,6 +174,7 @@ window.U = {
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, ms);
   },
   confetti(n = 140) {
+    if (U.calm) return;
     let c = document.getElementById('confetti');
     if (!c) { c = U.el('canvas', { id: 'confetti' }); document.body.append(c); }
     const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
