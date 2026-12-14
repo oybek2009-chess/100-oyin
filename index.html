@@ -15,6 +15,11 @@
 <body>
 <header class="top">
   <a href="#/" class="logo" aria-label="Bosh sahifa"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a>
+  <nav class="mainnav" aria-label="Menyu">
+    <button id="nav-games" class="nl" aria-expanded="false" aria-controls="mega"><i data-icon="lu:layout-grid"></i> O'yinlar <i data-icon="lu:chevron-down"></i></button>
+    <a class="nl" href="#/" data-go="fav"><i data-icon="lu:star"></i> Sevimlilar</a>
+    <a class="nl" href="#/" data-go="ach-sec"><i data-icon="lu:award"></i> Yutuqlar</a>
+  </nav>
   <label class="search">
     <i data-icon="lu:search"></i>
     <input id="search" type="search" placeholder="O'yin qidirish..." autocomplete="off" aria-label="O'yin qidirish">
@@ -22,7 +27,15 @@
   </label>
   <button id="random" class="btn" title="Tasodifiy o'yin"><span class="ic"><i data-icon="lu:shuffle"></i></span><span class="lbl">Tasodifiy</span></button>
   <button id="mute" class="btn icon" title="Ovoz"></button>
+  <button id="menu-btn" class="btn icon menu-btn" title="Menyu" aria-label="Menyu" aria-controls="mnav"><i data-icon="lu:menu"></i></button>
+  <div id="mega" class="mega" hidden></div>
+  <i id="scrollbar" class="scrollbar" aria-hidden="true"></i>
 </header>
+<aside id="mnav" class="mnav" aria-label="Menyu">
+  <div class="mn-head"><a href="#/" class="logo"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a><button id="mn-close" class="btn icon ghost" title="Yopish"><i data-icon="lu:x"></i></button></div>
+  <div id="mn-body" class="mn-body"></div>
+</aside>
+<div id="mnav-bg" class="drawer-bg"></div>
 
 <main id="home">
   <section class="hero">
@@ -101,18 +114,43 @@
 <div id="drawer-bg" class="drawer-bg"></div>
 
 <footer class="foot">
-  <div class="foot-brand">
-    <a href="#/" class="logo"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a>
-    <p>Brauzerda o'ynaladigan 100 ta o'yin. O'rnatish va ro'yxatdan o'tish shart emas.</p>
+  <div class="ft-cta">
+    <span class="ft-cta-ic"><i data-icon="gi:rolling-dices"></i></span>
+    <div class="ft-cta-t"><b>Bugun nima o'ynaymiz?</b><span>Tasodifiy o'yinni tanlang yoki bugungi o'yinni sinab ko'ring.</span></div>
+    <div class="ft-cta-b"><button id="ft-random" class="btn primary"><i data-icon="lu:shuffle"></i> Tasodifiy o'yin</button><a id="ft-daily" href="#/" class="btn"><i data-icon="lu:calendar-days"></i> Bugungi o'yin</a></div>
+  </div>
+  <div class="ft-grid">
+    <div class="ft-brand">
+      <a href="#/" class="logo"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a>
+      <p>Brauzerda o'ynaladigan 100 ta o'yin: stol o'yinlari, boshqotirmalar, karta va zar, arkada, so'z o'yinlari.</p>
+      <ul class="ft-feats">
+        <li><i data-icon="lu:gamepad-2"></i> 100 ta o'yin</li>
+        <li><i data-icon="lu:badge-check"></i> Bepul</li>
+        <li><i data-icon="lu:user-x"></i> Ro'yxatdan o'tishsiz</li>
+        <li><i data-icon="lu:smartphone"></i> Telefon va kompyuterda</li>
+      </ul>
+      <div class="ft-social">
+        <a href="https://t.me/x3_stone" target="_blank" rel="noopener" title="Telegram" style="--ic:#229ED9"><i data-icon="si:telegram"></i></a>
+        <a href="tel:+998932838133" title="Telefon" style="--ic:#2fa37d"><i data-icon="lu:phone"></i></a>
+        <a href="mailto:pb8074485@gmail.com" title="Gmail" style="--ic:#EA4335"><i data-icon="si:gmail"></i></a>
+      </div>
+    </div>
+    <div class="ft-col"><h3><i data-icon="lu:shapes"></i> Toifalar</h3><ul id="ft-cats"></ul></div>
+    <div class="ft-col"><h3><i data-icon="lu:flame"></i> Mashhur o'yinlar</h3><ul id="ft-pop"></ul></div>
+    <div class="ft-col ft-contact">
+      <h3><i data-icon="lu:message-circle"></i> Aloqa</h3>
+      <div class="crow"><a class="contact tg" href="https://t.me/x3_stone" target="_blank" rel="noopener"><i data-icon="si:telegram"></i><span><small>Telegram</small>@x3_stone</span></a><button class="cp" data-copy="@x3_stone" title="Nusxa olish"><i data-icon="lu:copy"></i></button></div>
+      <div class="crow"><a class="contact ph" href="tel:+998932838133"><i data-icon="lu:phone"></i><span><small>Telefon</small>+998 93 283 81 33</span></a><button class="cp" data-copy="+998932838133" title="Nusxa olish"><i data-icon="lu:copy"></i></button></div>
+      <div class="crow"><a class="contact gm" href="mailto:pb8074485@gmail.com"><i data-icon="si:gmail"></i><span><small>Gmail</small>pb8074485@gmail.com</span></a><button class="cp" data-copy="pb8074485@gmail.com" title="Nusxa olish"><i data-icon="lu:copy"></i></button></div>
+      <p class="ft-note"><i data-icon="lu:lightbulb"></i> Taklif yoki xato topsangiz — yozing.</p>
+    </div>
+  </div>
+  <div class="ft-keys"><span><kbd>/</kbd> qidiruv</span><span><kbd>Esc</kbd> orqaga</span><span><i data-icon="lu:maximize"></i> To'liq ekran — o'yin sahifasida</span><span><i data-icon="lu:shuffle"></i> Tasodifiy o'yin — yuqorida</span></div>
+  <div class="ft-bottom">
     <p class="copy">© <span id="year">2026</span> 100 O'yin · Muallif: <a href="https://t.me/x3_stone" target="_blank" rel="noopener">@x3_stone</a>. Barcha huquqlar himoyalangan.</p>
+    <button id="to-top" class="btn sm ghost"><i data-icon="lu:arrow-up"></i> Yuqoriga</button>
+    <p class="credits">Ikonkalar: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0, mualliflar: Lorc, Delapouite va boshqalar) · <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC) · <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> (CC0)</p>
   </div>
-  <div class="foot-contact">
-    <h3>Aloqa</h3>
-    <a class="contact tg" href="https://t.me/x3_stone" target="_blank" rel="noopener"><i data-icon="si:telegram"></i><span><small>Telegram</small>@x3_stone</span></a>
-    <a class="contact ph" href="tel:+998932838133"><i data-icon="lu:phone"></i><span><small>Telefon</small>+998 93 283 81 33</span></a>
-    <a class="contact gm" href="mailto:pb8074485@gmail.com"><i data-icon="si:gmail"></i><span><small>Gmail</small>pb8074485@gmail.com</span></a>
-  </div>
-  <p class="credits">Ikonkalar: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (CC BY 3.0, mualliflar: Lorc, Delapouite va boshqalar) · <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC) · <a href="https://simpleicons.org" target="_blank" rel="noopener">Simple Icons</a> (CC0)</p>
 </footer>
 
 <script src="js/icons.js"></script>

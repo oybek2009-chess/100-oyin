@@ -249,6 +249,7 @@
     $('g-time').lastChild.textContent = '0:00';
     renderInfo(g, lastBefore);
     checkAch();
+    closeMenus();
   }
 
   // info panel under the game: personal stats, how to play, similar games
@@ -385,8 +386,85 @@
       else if (!$('play').hidden && !document.fullscreenElement) location.hash = '#/';
     }
   });
+  /* ---------------- menu, mobile menu, footer ---------------- */
+  const toHome = fn => { if ($('home').hidden) { location.hash = '#/'; setTimeout(fn, 150); } else fn(); };
+  const scrollToId = id => { const el = $(id); if (!el) return; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: 'smooth' }); };
+  function goCat(k) { closeMenus(); toHome(() => { cat = k; renderCats(); renderGrid(); scrollToId('all'); }); }
+  function goSection(id) { closeMenus(); if (id === 'fav') return goCat('fav'); toHome(() => scrollToId(id)); }
+  const catCount = k => GAMES.list.filter(g => g.cat === k).length;
+  function popular() {
+    const def = ['chess', 'blocks', 'sudoku', 'klondike', 'snake', 'checkers', 'backgammon', 'minesweeper'];
+    const mine = Object.keys(pstats).filter(id => GAMES.get(id) && pstats[id].plays).sort((x, y) => pstats[y].plays - pstats[x].plays);
+    return [...new Set([...mine, ...def])].map(id => GAMES.get(id)).filter(Boolean).slice(0, 6);
+  }
+  const gameLink = (g, cls) => U.el('a', { class: cls, href: '#/o/' + g.id, style: '--cc:' + catColor(g.cat), onclick: closeMenus }, [U.el('span', { class: 'pi' }, gIcon(g)), U.el('span', { class: 'nm', text: g.name })]);
+  function buildMenus() {
+    // desktop mega menu: one column per category
+    const mega = $('mega'); mega.innerHTML = '';
+    const cols = Object.entries(CATEGORIES).map(([k, v]) => U.el('div', { class: 'mg-col', style: '--cc:' + catColor(k) }, [
+      U.el('button', { class: 'mg-h', onclick: () => goCat(k) }, [U.el('span', { class: 'pi' }, U.icon(CAT_ICONS[k])), U.el('span', {}, [v, U.el('small', { text: catCount(k) + " ta o'yin" })])]),
+      ...GAMES.list.filter(g => g.cat === k).slice(0, 5).map(g => gameLink(g, 'mg-g')),
+      U.el('button', { class: 'mg-all', onclick: () => goCat(k) }, ['Hammasi', U.icon('lu:arrow-right')]),
+    ]));
+    const daily = dailyGame();
+    mega.append(U.el('div', { class: 'mg-cols' }, cols), U.el('div', { class: 'mg-foot' }, [
+      U.el('a', { class: 'mg-day', href: '#/o/' + daily.id, onclick: closeMenus, style: '--cc:' + catColor(daily.cat) }, [U.icon('lu:calendar-days'), U.el('span', {}, ['Bugungi o\'yin: ', U.el('b', { text: daily.name })])]),
+      U.el('button', { class: 'btn sm', onclick: () => { closeMenus(); goRandom(); } }, [U.icon('lu:shuffle'), ' Tasodifiy']),
+      U.el('button', { class: 'btn sm ghost', onclick: () => goCat('all') }, [U.icon('lu:layout-grid'), " Barcha 100 o'yin"]),
+    ]));
+    // mobile menu
+    const mb = $('mn-body'); mb.innerHTML = '';
+    mb.append(
+      U.el('div', { class: 'mn-quick' }, [
+        U.el('button', { class: 'btn primary', onclick: () => { closeMenus(); goRandom(); } }, [U.icon('lu:shuffle'), ' Tasodifiy']),
+        U.el('a', { class: 'btn', href: '#/o/' + daily.id, onclick: closeMenus }, [U.icon('lu:calendar-days'), ' Bugungi']),
+      ]),
+      U.el('h4', { text: 'Bo\'limlar' }),
+      ...[['lu:house', 'Bosh sahifa', () => { closeMenus(); location.hash = '#/'; window.scrollTo({ top: 0 }); }], ['lu:star', 'Sevimlilar', () => goSection('fav')], ['lu:history', 'Davom ettirish', () => goSection('recent-sec')], ['lu:award', 'Yutuqlar', () => goSection('ach-sec')], ['lu:user', 'Profil', () => goSection('profile')]]
+        .map(([ic, t, fn]) => U.el('button', { class: 'mn-l', onclick: fn }, [U.icon(ic), t, U.icon('lu:chevron-right')])),
+      U.el('h4', { text: 'Toifalar' }),
+      ...Object.entries(CATEGORIES).map(([k, v]) => U.el('button', { class: 'mn-l cat', style: '--cc:' + catColor(k), onclick: () => goCat(k) }, [U.el('span', { class: 'pi' }, U.icon(CAT_ICONS[k])), v, U.el('small', { text: catCount(k) })])),
+      U.el('h4', { text: 'Aloqa' }),
+      U.el('div', { class: 'mn-contact' }, [
+        U.el('a', { href: 'https://t.me/x3_stone', target: '_blank', rel: 'noopener', style: '--ic:#229ED9' }, [U.icon('si:telegram'), '@x3_stone']),
+        U.el('a', { href: 'tel:+998932838133', style: '--ic:#2fa37d' }, [U.icon('lu:phone'), '+998 93 283 81 33']),
+        U.el('a', { href: 'mailto:pb8074485@gmail.com', style: '--ic:#EA4335' }, [U.icon('si:gmail'), 'pb8074485@gmail.com']),
+      ]),
+    );
+    // footer lists
+    const fc = $('ft-cats'); fc.innerHTML = '';
+    Object.entries(CATEGORIES).forEach(([k, v]) => fc.append(U.el('li', {}, U.el('button', { class: 'ft-l', style: '--cc:' + catColor(k), onclick: () => goCat(k) }, [U.icon(CAT_ICONS[k]), v, U.el('small', { text: catCount(k) })]))));
+    const fp = $('ft-pop'); fp.innerHTML = '';
+    popular().forEach(g => fp.append(U.el('li', {}, gameLink(g, 'ft-g'))));
+    $('ft-daily').href = '#/o/' + daily.id; $('ft-daily').title = daily.name;
+  }
+  const megaOpen = () => !$('mega').hidden;
+  function closeMenus() {
+    $('mega').hidden = true; $('nav-games').setAttribute('aria-expanded', 'false'); $('nav-games').classList.remove('on');
+    $('mnav').classList.remove('open'); $('mnav-bg').classList.remove('open'); document.documentElement.classList.remove('menu-open');
+  }
+  $('nav-games').onclick = e => { e.stopPropagation(); const o = !megaOpen(); closeMenus(); if (o) { buildMenus(); $('mega').hidden = false; $('nav-games').setAttribute('aria-expanded', 'true'); $('nav-games').classList.add('on'); } };
+  document.querySelectorAll('.mainnav [data-go]').forEach(el => el.onclick = e => { e.preventDefault(); goSection(el.dataset.go); });
+  document.addEventListener('click', e => { if (megaOpen() && !$('mega').contains(e.target)) closeMenus(); });
+  $('menu-btn').onclick = () => { buildMenus(); $('mnav').classList.add('open'); $('mnav-bg').classList.add('open'); document.documentElement.classList.add('menu-open'); };
+  $('mn-close').onclick = closeMenus; $('mnav-bg').onclick = closeMenus;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && (megaOpen() || $('mnav').classList.contains('open'))) { e.stopImmediatePropagation(); closeMenus(); } }, true);
+  $('ft-random').onclick = goRandom;
+  $('to-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelectorAll('.cp').forEach(b => b.onclick = () => {
+    const txt = b.dataset.copy, done = () => { U.toast('Nusxa olindi: ' + txt, 1500, 'lu:copy-check'); U.sound('click'); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => U.toast(txt, 2500, 'lu:copy'));
+    else U.toast(txt, 2500, 'lu:copy');
+  });
+  const onScroll = () => {
+    const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    document.querySelector('.top').classList.toggle('scrolled', y > 8);
+    $('scrollbar').style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', () => { if (window.innerWidth > 1000) closeMenus(); });
+
   hydrate();
   $('year').textContent = Math.max(2026, new Date().getFullYear());
   window.addEventListener('hashchange', route);
-  loadAll().then(() => { checkAch(true); route(); });
+  loadAll().then(() => { checkAch(true); buildMenus(); route(); onScroll(); });
 })();
