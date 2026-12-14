@@ -43,9 +43,19 @@
     <div class="hero-art" aria-hidden="true"><span class="ha0"><i data-icon="gi:chess-knight"></i></span><span class="ha1"><i data-icon="gi:card-ace-spades"></i></span><span class="ha2"><i data-icon="gi:puzzle"></i></span><span class="ha3"><i data-icon="gi:rolling-dices"></i></span><span class="ha4"><i data-icon="gi:joystick"></i></span><span class="ha5"><i data-icon="gi:brain"></i></span></div>
   </section>
 
+  <section class="dash">
+    <div id="daily" class="daily"></div>
+    <div id="profile" class="profile"></div>
+  </section>
+
   <section id="recent-sec" hidden>
     <div class="sec-h"><h2><i data-icon="lu:history"></i> Davom ettirish</h2><button id="clear-recent" class="btn ghost sm"><i data-icon="lu:trash-2"></i> Tozalash</button></div>
     <div id="recent" class="recent"></div>
+  </section>
+
+  <section id="ach-sec">
+    <div class="sec-h"><h2><i data-icon="lu:award"></i> Yutuqlar</h2><span id="ach-count" class="muted"></span></div>
+    <div id="ach" class="ach"></div>
   </section>
 
   <div class="sec-h" id="all"><h2><i data-icon="lu:layout-grid"></i> Barcha o'yinlar</h2></div>
@@ -66,7 +76,7 @@
 <main id="play" hidden>
   <div class="crumbs"><a href="#/">Bosh sahifa</a><span>›</span><a id="g-cat" href="#/"></a><span>›</span><span id="g-crumb"></span></div>
   <div class="playbar">
-    <div class="ptitle"><div class="gi" id="g-icon"></div><div><h1 id="g-title"></h1><p id="g-sub"></p></div></div>
+    <div class="ptitle"><div class="gi" id="g-icon"></div><div><h1 id="g-title"></h1><p id="g-sub"></p><span id="g-time" class="gtime" title="Bu safar o'ynalgan vaqt"><i data-icon="lu:timer"></i><b>0:00</b></span></div></div>
     <div class="pactions">
       <a href="#/" class="btn" title="Orqaga (Esc)"><span class="ic"><i data-icon="lu:arrow-left"></i></span><span class="lbl">Orqaga</span></a>
       <button id="g-fav" class="btn" title="Sevimli"><span class="ic"><i data-icon="lu:star"></i></span><span class="lbl">Sevimli</span></button>

@@ -100,6 +100,100 @@
     return on;
   }
 
+
+  /* ---------------- daily game, profile, achievements ---------------- */
+  const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const dailyGame = () => GAMES.list[(dayNo() * 37 + 11) % GAMES.list.length];
+  function totals() {
+    const ids = Object.keys(pstats).filter(id => pstats[id].plays && GAMES.get(id));
+    const plays = ids.reduce((s, id) => s + pstats[id].plays, 0);
+    const ms = ids.reduce((s, id) => s + pstats[id].ms, 0) + (current && sessionAt ? Date.now() - sessionAt : 0);
+    const recs = GAMES.list.filter(g => bestOf(g.id) != null).length;
+    const byCat = {}; for (const k in CATEGORIES) byCat[k] = { n: 0, of: GAMES.list.filter(g => g.cat === k).length };
+    ids.forEach(id => byCat[GAMES.get(id).cat].n++);
+    const maxOne = ids.reduce((m, id) => Math.max(m, pstats[id].plays), 0);
+    const xp = plays * 10 + Math.floor(ms / 60000) * 2 + recs * 25 + ids.length * 15;
+    const lvl = Math.floor(Math.sqrt(xp / 60)) + 1, lo = (lvl - 1) ** 2 * 60, hi = lvl ** 2 * 60;
+    return { distinct: ids.length, plays, ms, recs, byCat, maxOne, xp, lvl, lo, hi };
+  }
+  const RANKS = ['Yangi o\'yinchi', 'Havaskor', 'Ishqiboz', 'Tajribali', 'Usta', 'Ekspert', 'Grossmeyster', 'Afsona'];
+  const ACH = [
+    ['first', 'lu:footprints', 'Birinchi qadam', "Birinchi o'yinni oching", T => T.distinct, 1],
+    ['exp10', 'lu:compass', 'Kashfiyotchi', "10 xil o'yin o'ynang", T => T.distinct, 10],
+    ['exp25', 'lu:map', 'Sayyoh', "25 xil o'yin o'ynang", T => T.distinct, 25],
+    ['exp50', 'lu:milestone', 'Yarim yo\'l', "50 xil o'yin o'ynang", T => T.distinct, 50],
+    ['all', 'lu:crown', 'Hammasini ko\'rgan', "100 ta o'yinning barchasini oching", T => T.distinct, 100],
+    ['cats', 'lu:shapes', 'Har tomonlama', "5 toifaning har biridan o'ynang", T => Object.values(T.byCat).filter(c => c.n).length, 5],
+    ['plays50', 'lu:flame', 'Ishqiboz', "Jami 50 marta o'ynang", T => T.plays, 50],
+    ['loyal', 'lu:heart', 'Sodiq', "Bitta o'yinni 10 marta o'ynang", T => T.maxOne, 10],
+    ['hour', 'lu:hourglass', 'Bir soat', "Jami 60 daqiqa o'ynang", T => Math.floor(T.ms / 60000), 60],
+    ['marathon', 'lu:timer', 'Marafon', "Jami 5 soat o'ynang", T => Math.floor(T.ms / 60000), 300],
+    ['rec5', 'lu:trophy', 'Rekordchi', "5 ta o'yinda natija qo'ying", T => T.recs, 5],
+    ['rec20', 'lu:medal', 'Chempion', "20 ta o'yinda natija qo'ying", T => T.recs, 20],
+    ['fav5', 'lu:star', 'Kolleksioner', "5 ta o'yinni sevimlilarga qo'shing", () => favs.size, 5],
+  ];
+  const seenAch = new Set(store.get('ach', []));
+  function checkAch(silent) {
+    const T = totals(); let fresh = [];
+    for (const [id, , name, , f, need] of ACH) if (f(T) >= need && !seenAch.has(id)) { seenAch.add(id); fresh.push(name); }
+    if (fresh.length) { store.set('ach', [...seenAch]); if (!silent) { U.toast('Yangi yutuq: ' + fresh.join(', '), 2800, 'lu:award'); U.sound('coin'); } }
+  }
+  function renderDaily() {
+    const g = dailyGame(), box = $('daily'); box.innerHTML = ''; box.style.setProperty('--cc', catColor(g.cat));
+    const played = pstats[g.id] && pstats[g.id].last && dayNo() === Math.floor((pstats[g.id].last - new Date().getTimezoneOffset() * 60000) / 86400000);
+    const art = U.el('a', { class: 'd-art', href: '#/o/' + g.id, 'aria-label': g.name }, g.cover ? U.el('div', { class: 'cover', html: g.cover }) : U.el('span', { class: 'ic' }, gIcon(g)));
+    box.append(art, U.el('div', { class: 'd-body' }, [
+      U.el('span', { class: 'd-tag' }, [U.icon('lu:calendar-days'), ' Bugungi o\'yin', played ? U.el('em', {}, [U.icon('lu:check'), ' o\'ynaldi']) : null]),
+      U.el('h3', {}, [U.el('span', { class: 'pi' }, gIcon(g)), g.name]),
+      U.el('p', { text: g.desc }),
+      U.el('div', { class: 'meta' }, [U.el('span', { class: 'chip cat' }, [U.icon(CAT_ICONS[g.cat]), CATEGORIES[g.cat]]), g.players ? U.el('span', { class: 'chip' }, [U.icon('lu:users'), g.players]) : null,
+        bestOf(g.id) != null ? U.el('span', { class: 'chip rec' }, [U.icon('lu:trophy'), String(bestOf(g.id))]) : null]),
+      U.el('div', { class: 'd-foot' }, [U.el('a', { class: 'btn primary', href: '#/o/' + g.id }, [U.icon('lu:play'), ' O\'ynash']), U.el('small', { class: 'd-left', id: 'd-left' })]),
+    ]));
+    tickDaily();
+  }
+  function tickDaily() {
+    const el = $('d-left'); if (!el) return;
+    const now = new Date(), end = new Date(now); end.setHours(24, 0, 0, 0);
+    const s = Math.max(0, Math.floor((end - now) / 1000)), p = n => String(n).padStart(2, '0');
+    el.textContent = 'Keyingisi ' + p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60) + ' dan keyin';
+  }
+  function renderProfile() {
+    const T = totals(), box = $('profile'); box.innerHTML = '';
+    const pct = Math.round((T.xp - T.lo) / (T.hi - T.lo) * 100);
+    box.append(
+      U.el('div', { class: 'p-head' }, [
+        U.el('div', { class: 'p-ring', style: '--p:' + pct }, [U.el('b', { text: T.lvl }), U.el('small', { text: 'daraja' })]),
+        U.el('div', { class: 'p-who' }, [U.el('small', { text: 'Sizning profilingiz' }), U.el('b', { text: RANKS[Math.min(T.lvl - 1, RANKS.length - 1)] }),
+          U.el('div', { class: 'p-xp' }, [U.el('i', { style: 'width:' + pct + '%' })]), U.el('small', { text: `${T.xp} / ${T.hi} tajriba ochkosi` })]),
+      ]),
+      U.el('div', { class: 'p-stats' }, [
+        ['lu:gamepad-2', T.distinct + ' / ' + GAMES.list.length, 'xil o\'yin'], ['lu:play', T.plays, 'jami o\'yin'],
+        ['lu:clock', fmtDur(T.ms), 'umumiy vaqt'], ['lu:trophy', T.recs, 'natija'],
+      ].map(([ic, v, l]) => U.el('div', {}, [U.icon(ic), U.el('b', { text: v }), U.el('small', { text: l })]))),
+      U.el('div', { class: 'p-cats' }, Object.entries(T.byCat).map(([k, c]) => U.el('div', { class: 'p-cat', style: '--cc:' + catColor(k), title: CATEGORIES[k] + `: ${c.n} / ${c.of}` }, [
+        U.el('span', {}, [U.icon(CAT_ICONS[k]), CATEGORIES[k]]), U.el('div', { class: 'bar' }, [U.el('i', { style: `width:${c.of ? c.n / c.of * 100 : 0}%` })]), U.el('small', { text: c.n + '/' + c.of }),
+      ]))),
+    );
+  }
+  function renderAch() {
+    const T = totals(), box = $('ach'); box.innerHTML = ''; let got = 0;
+    for (const [id, ic, name, how, f, need] of ACH) {
+      const v = Math.min(need, f(T)), ok = v >= need; if (ok) got++;
+      box.append(U.el('div', { class: 'ab' + (ok ? ' ok' : ''), title: how }, [
+        U.el('span', { class: 'ab-ic' }, U.icon(ok ? ic : ic)),
+        U.el('div', {}, [U.el('b', { text: name }), U.el('small', { text: how }),
+          ok ? U.el('em', {}, [U.icon('lu:check'), ' Olindi']) : U.el('div', { class: 'bar' }, [U.el('i', { style: `width:${v / need * 100}%` })]),
+          ok ? null : U.el('small', { class: 'ab-n', text: v + ' / ' + need })]),
+      ]));
+    }
+    $('ach-count').textContent = got + ' / ' + ACH.length + ' ochildi';
+  }
+  setInterval(() => {
+    if (!$('home').hidden) tickDaily();
+    if (current && sessionAt) { const s = Math.floor((Date.now() - sessionAt) / 1000); $('g-time').lastChild.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); }
+  }, 1000);
+
   /* ---------------- game page ---------------- */
   function stopGame() {
     if (!current) return;
@@ -152,7 +246,9 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
     startGame(g);
     const s = pst(id), lastBefore = s.last; s.plays++; s.last = Date.now(); store.set('pstats', pstats); sessionAt = Date.now();
+    $('g-time').lastChild.textContent = '0:00';
     renderInfo(g, lastBefore);
+    checkAch();
   }
 
   // info panel under the game: personal stats, how to play, similar games
@@ -190,7 +286,7 @@
     stopGame(); closeDrawer();
     $('home').hidden = false; $('play').hidden = true;
     document.title = '100 O\'yin — brauzerda 100 ta o\'yin';
-    renderStats(); renderRecent(); renderCats(); renderGrid();
+    checkAch(); renderStats(); renderDaily(); renderProfile(); renderRecent(); renderAch(); renderCats(); renderGrid();
   }
 
   /* ---------------- drawer, mute, fullscreen ---------------- */
@@ -292,5 +388,5 @@
   hydrate();
   $('year').textContent = Math.max(2026, new Date().getFullYear());
   window.addEventListener('hashchange', route);
-  loadAll().then(route);
+  loadAll().then(() => { checkAch(true); route(); });
 })();
