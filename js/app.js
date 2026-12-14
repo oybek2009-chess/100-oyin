@@ -531,10 +531,10 @@
     $('grid').addEventListener('pointermove', e => {
       const c = e.target.closest('.card'); if (!c) return;
       const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      c.style.setProperty('--rx', ((.5 - y) * 7).toFixed(2) + 'deg'); c.style.setProperty('--ry', ((x - .5) * 9).toFixed(2) + 'deg');
+      c.style.setProperty('--px', ((x - .5) * -10).toFixed(1) + 'px'); c.style.setProperty('--py', ((y - .5) * -6).toFixed(1) + 'px');
       c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
     });
-    $('grid').addEventListener('pointerout', e => { const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
+    $('grid').addEventListener('pointerout', e => { const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--px'); c.style.removeProperty('--py'); } });
   }
   $('fab-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   window.addEventListener('scroll', () => {
