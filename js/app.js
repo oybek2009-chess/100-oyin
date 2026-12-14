@@ -7,6 +7,15 @@
   const favs = new Set(store.get('favorites', []));
   let recent = store.get('recent', []);            // [{id, t}] newest first
   const saveFavs = () => store.set('favorites', [...favs]);
+  // per-game play stats: {id: {plays, ms, last}}
+  const pstats = store.get('pstats', {});
+  const pst = id => pstats[id] || (pstats[id] = { plays: 0, ms: 0, last: 0 });
+  let sessionAt = 0;
+  const bestOf = id => { const v = localStorage.getItem('best:' + id); return v == null ? null : +v; };
+  const fmtDur = ms => { const m = Math.round(ms / 60000); return m < 1 ? '< 1 daq' : m < 60 ? m + ' daq' : Math.floor(m / 60) + ' soat ' + (m % 60) + ' daq'; };
+  const fmtAgo = t => { if (!t) return '—'; const d = (Date.now() - t) / 1000; if (d < 90) return 'hozirgina'; if (d < 3600) return Math.round(d / 60) + ' daqiqa oldin'; if (d < 86400) return Math.round(d / 3600) + ' soat oldin'; const n = Math.round(d / 86400); return n === 1 ? 'kecha' : n + ' kun oldin'; };
+  function closeSession() { if (current && sessionAt) { pst(current.g.id).ms += Date.now() - sessionAt; store.set('pstats', pstats); } sessionAt = 0; }
+  window.addEventListener('pagehide', closeSession);
   let cat = 'all', current = null;
   const catColor = k => `var(--c-${k})`;
   const gIcon = (g, o) => U.icon(g.icon, o);
@@ -59,6 +68,8 @@
         U.el('div', { class: 'meta' }, [
           U.el('span', { class: 'chip cat' }, [U.icon(CAT_ICONS[g.cat]), CATEGORIES[g.cat]]),
           g.players ? U.el('span', { class: 'chip' }, [U.icon('lu:users'), g.players]) : null,
+          bestOf(g.id) != null ? U.el('span', { class: 'chip rec', title: 'Rekordingiz' }, [U.icon('lu:trophy'), String(bestOf(g.id))]) : null,
+          pstats[g.id] && pstats[g.id].plays ? U.el('span', { class: 'chip', title: "Necha marta o'ynalgan" }, [U.icon('lu:play'), pstats[g.id].plays + ' marta']) : null,
         ]),
       ]),
     ]);
@@ -92,6 +103,7 @@
   /* ---------------- game page ---------------- */
   function stopGame() {
     if (!current) return;
+    closeSession();
     try { current.cleanup && current.cleanup(); } catch (e) { console.error(e); }
     current.ctx._dispose();
     current = null;
@@ -139,6 +151,36 @@
     recent = [{ id, t: Date.now() }, ...recent.filter(r => r.id !== id)].slice(0, 30); store.set('recent', recent);
     window.scrollTo({ top: 0, behavior: 'instant' });
     startGame(g);
+    const s = pst(id), lastBefore = s.last; s.plays++; s.last = Date.now(); store.set('pstats', pstats); sessionAt = Date.now();
+    renderInfo(g, lastBefore);
+  }
+
+  // info panel under the game: personal stats, how to play, similar games
+  function renderInfo(g, lastBefore) {
+    const box = $('g-info'); box.innerHTML = '';
+    const s = pst(g.id), best = bestOf(g.id);
+    const tile = (ic, label, value, cls = '') => U.el('div', { class: 'gi-tile ' + cls }, [U.el('span', { class: 'gi-ic' }, U.icon(ic)), U.el('div', {}, [U.el('small', { text: label }), U.el('b', { text: value })])]);
+    const tiles = U.el('div', { class: 'gi-tiles' }, [
+      tile('lu:play', "O'ynalgan", s.plays + ' marta'),
+      tile('lu:clock', 'Umumiy vaqt', fmtDur(s.ms)),
+      tile('lu:trophy', 'Rekordingiz', best == null ? 'hali yo\'q' : String(best), best == null ? '' : 'rec'),
+      tile('lu:history', 'Oldingi safar', fmtAgo(lastBefore)),
+    ]);
+    const rules = String(g.rules).split('\n').map(x => x.trim()).filter(Boolean);
+    const ctrl = rules.slice(3).filter(r => /klaviatura|sichqoncha|telefon|barmoq|tugma|bosing|enter|space|strelka|←|→|↑|↓/i.test(r)).slice(0, 3);
+    const how = U.el('div', { class: 'gi-card' }, [
+      U.el('h3', {}, [U.icon('lu:book-open'), " Qanday o'ynaladi"]),
+      U.el('ol', {}, rules.slice(0, 3).map(r => U.el('li', { text: r }))),
+      rules.length > 3 ? U.el('button', { class: 'btn sm ghost', onclick: () => openDrawer() }, [U.icon('lu:list'), ` Barcha qoidalar (${rules.length})`]) : null,
+    ]);
+    const kb = ctrl.length ? U.el('div', { class: 'gi-card' }, [U.el('h3', {}, [U.icon('lu:keyboard'), ' Boshqaruv']), U.el('ul', {}, ctrl.map(r => U.el('li', { text: r })))]) : null;
+    const same = GAMES.list.filter(x => x.cat === g.cat && x.id !== g.id);
+    const pickSim = same.slice().sort((a, b) => ((pstats[b.id] || {}).plays || 0) - ((pstats[a.id] || {}).plays || 0) || Math.abs(a.n - g.n) - Math.abs(b.n - g.n)).slice(0, 6);
+    const sim = U.el('div', { class: 'gi-card gi-sim' }, [
+      U.el('h3', {}, [U.icon(CAT_ICONS[g.cat]), ' ' + CATEGORIES[g.cat] + ' — yana']),
+      U.el('div', { class: 'gi-simlist' }, pickSim.map(x => U.el('a', { href: '#/o/' + x.id, title: x.desc }, [U.el('span', { class: 'pi' }, gIcon(x)), U.el('span', {}, [x.name, U.el('small', { text: x.players || '' })])]))),
+    ]);
+    box.append(tiles, U.el('div', { class: 'gi-grid' }, [how, kb, sim]));
   }
 
   function route() {
