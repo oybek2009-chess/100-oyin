@@ -28,7 +28,7 @@ GAMES.register({
     s += `<path d="M300 150 l10 -6 l-2 11 z" fill="#ffd166"/>`;
     return s + '</svg>';
   })(),
-  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang. Blokni burish shart emas.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'proq ochko (1 qator 10, 2 qator 30, 3 qator 60...).\nKetma-ket portlatsangiz kombo oshadi; 3 yurish portlatmasangiz kombo tugaydi (yuqoridagi 3 nuqta).\nMaydon butunlay bo'shasa +300 bonus.\nMagnit: blokni taxminan qo'ysangiz ham, u eng yaqin bo'sh joyga o'zi tortiladi.\nHar 3 talik to'plam qandaydir tartibda albatta sig'adi; maydon to'lganda kichikroq bloklar ko'proq chiqadi.\nJoy qolmasa — bir marta «Yangi bloklar» bilan qutqarilish mumkin.\nBa'zi bloklarda ×2, ×3 yoki ×5 tangasi bo'ladi: shu katak bor qator portlasa, ochko shuncha barobar ko'payadi. Bir nechta tanga birga portlasa, ular o'zaro ko'paytiriladi (eng ko'pi ×30).\n«Bekor» — oxirgi yurishni qaytaradi (3 marta), «Maslahat» — eng yaxshi joyni ko'rsatadi.\n6 ta mavzu ochko oshgani sari navbat bilan ochiladi va «Avto» rejimda o'zi almashadi: Klassik (0), Yog'och (400), Konfet (1000), Neon (2000), Kristall (3500), Oltin (5500). Ochilgan mavzuni qo'lda ham tanlash mumkin.\nKlaviatura: H — maslahat, Z — bekor, T — keyingi ochilgan mavzu, Enter — yangi o'yin.",
+  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang. Blokni burish shart emas.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'paytma: 2 qator ×2, 3 qator ×3, 4 va undan ko'p ×5.\nKetma-ket portlatsangiz ochko ko'paytmasi oshadi: 1-portlashdan keyin ×2, 3-dan keyin ×3, 5-dan keyin ×5. 3 yurish portlatmasangiz ko'paytma ×1 ga qaytadi (yuqoridagi 3 nuqta). Kombo va ko'p qator ko'paytmalaridan kattasi olinadi.\nMaydon butunlay bo'shasa +300 bonus.\nMagnit: blokni taxminan qo'ysangiz ham, u eng yaqin bo'sh joyga o'zi tortiladi.\nHar 3 talik to'plam qandaydir tartibda albatta sig'adi. Maydon to'la boshlasa, o'yin yordam beradi: kichik, oddiy bloklar va qatorni darhol portlatadigan «yordamchi» bloklar chiqadi.\nJoy qolmasa — 2 marta «Yangi bloklar» bilan qutqarilish mumkin.\n«Bekor» — oxirgi yurishni qaytaradi (3 marta), «Maslahat» — eng yaxshi joyni ko'rsatadi.\n6 ta mavzu ochko oshgani sari navbat bilan ochiladi va «Avto» rejimda o'zi almashadi: Klassik (0), Yog'och (400), Konfet (1000), Neon (2000), Kristall (3500), Oltin (5500). Ochilgan mavzuni qo'lda ham tanlash mumkin.\nKlaviatura: H — maslahat, Z — bekor, T — keyingi ochilgan mavzu, Enter — yangi o'yin.",
   start(root, ctx) {
     // ---------------- layout ----------------
     const N = 8, W = 480, H = 720, C = 52, X0 = (W - N * C) / 2, Y0 = 82, BOT = Y0 + N * C, TRAY_Y = BOT + 24, SLOT_W = W / 3, TS = 30, CS = C - 4;
@@ -60,17 +60,18 @@ GAMES.register({
     let fade = null;
     // multiplier coins: ×2 / ×3 / ×5
     const MC = { 2: ['#eaf4ff', '#7fb2ff', '#24509e'], 3: ['#fff6d0', '#ffc93a', '#a35f00'], 5: ['#ffe3f5', '#ff4fb0', '#7d0a50'] };
-    const rollMult = () => { const x = Math.random(); return x < .55 ? 2 : x < .87 ? 3 : 5; };
+    // combo multiplier tiers: streak of clearing moves → ×1, ×2, ×3, ×5
+    const tierOf = c => c >= 5 ? 5 : c >= 3 ? 3 : c >= 1 ? 2 : 1;
 
     // ---------------- shapes ----------------
     const DEFS = [
-      ['#', 1.8], ['##', 2.4], ['#/#', 2.4], ['###', 2.4], ['#/#/#', 2.4], ['####', 1.5], ['#/#/#/#', 1.5], ['#####', .7], ['#/#/#/#/#', .7],
-      ['##/##', 2.6], ['###/###/###', .55], ['###/###', 1], ['##/##/##', 1],
+      ['#', 1.8], ['##', 2.4], ['#/#', 2.4], ['###', 2.4], ['#/#/#', 2.4], ['####', 1.5], ['#/#/#/#', 1.5], ['#####', .45], ['#/#/#/#/#', .45],
+      ['##/##', 2.6], ['###/###/###', .3], ['###/###', 1], ['##/##/##', 1],
       ['##/#.', 1.7], ['##/.#', 1.7], ['#./##', 1.7], ['.#/##', 1.7],
       ['#./#./##', .9], ['.#/.#/##', .9], ['##/#./#.', .9], ['##/.#/.#', .9], ['###/#..', .9], ['###/..#', .9], ['#../###', .9], ['..#/###', .9],
       ['###/.#.', 1], ['.#./###', 1], ['#./##/#.', 1], ['.#/##/.#', 1],
-      ['##./.##', .7], ['.##/##.', .7], ['#./##/.#', .7], ['.#/##/#.', .7],
-      ['###/#../#..', .5], ['###/..#/..#', .5], ['#../#../###', .5], ['..#/..#/###', .5],
+      ['##./.##', .45], ['.##/##.', .45], ['#./##/.#', .45], ['.#/##/#.', .45],
+      ['###/#../#..', .3], ['###/..#/..#', .3], ['#../#../###', .3], ['..#/..#/###', .3],
     ];
     const SHAPES = DEFS.map(([p, w]) => {
       const cells = []; p.split('/').forEach((row, r) => [...row].forEach((ch, c) => { if (ch === '#') cells.push([r, c]); }));
@@ -134,26 +135,44 @@ GAMES.register({
       return SHAPES[0];
     }
     // "qulay bloklar": every set of 3 is placeable in some order; prefer sets that can clear a line
+    // shapes that clear at least one line right now (best first, small first)
+    function helpers(b) {
+      return SHAPES.map(sh => ({ sh, m: bestMove(b, sh) })).filter(x => x.m && x.m.lines > 0)
+        .sort((p, q) => q.m.lines - p.m.lines || p.sh.n - q.sh.n || q.m.v - p.m.v);
+    }
+    const smallShape = fill => { for (let i = 0; i < 30; i++) { const sh = pickShape(fill); if (sh.n <= (fill >= .45 ? 3 : 4)) return sh; } return SHAPES[1]; };
     function makeSet(b) {
       const fill = fillOf(b), cands = [];
+      // the fuller the board, the more the game helps: line-clearing pieces + small simple ones
+      if (fill >= .28) {
+        const help = helpers(b), need = fill >= .5 ? 3 : fill >= .38 ? 2 : 1;
+        for (let a = 0; a < 40; a++) {
+          const set = [];
+          for (let i = 0; i < 3; i++) set.push(i < need && help.length ? help[U.rand(Math.min(help.length, 3 + a % 3))].sh : smallShape(fill));
+          for (let i = set.length - 1; i > 0; i--) { const j = U.rand(i + 1); [set[i], set[j]] = [set[j], set[i]]; }
+          if (solvable(b, set, { n: 6000 })) return set;
+        }
+      }
       for (let a = 0; a < 70 && cands.length < 12; a++) {
         const set = [pickShape(fill), pickShape(fill), pickShape(fill)];
         if (!solvable(b, set, { n: 6000 })) continue;
         const help = Math.max(...set.map(s => { const m = bestMove(b, s); return m ? m.lines : 0; }));
         cands.push({ set, help: help + Math.random() * .5 });
       }
-      if (cands.length) return Math.random() < (fill > .35 ? .9 : .6) ? cands.sort((p, q) => q.help - p.help)[0].set : U.pick(cands).set;
+      if (cands.length) return Math.random() < .75 ? cands.sort((p, q) => q.help - p.help)[0].set : U.pick(cands).set;
       return rescueSet(b);
     }
     function rescueSet(b) {
+      const help = helpers(b);
+      if (help.length) return [0, 1, 2].map(i => help[Math.min(i, help.length - 1)].sh);
       const ok = SHAPES.filter(s => fits(b, s)).map(s => ({ s, m: bestMove(b, s) })).sort((p, q) => q.m.v - p.m.v + (Math.random() - .5) * 20);
       return ok.length ? [0, 1, 2].map(i => ok[Math.min(i, ok.length - 1)].s) : [SHAPES[0], SHAPES[0], SHAPES[0]];
     }
-    const trayFrom = set => set.map((sh, i) => ({ sh, col: U.rand(7), used: false, pop: 0, delay: i * .08, mx: Math.random() < .24 ? { k: U.rand(sh.n), v: rollMult() } : null }));
+    const trayFrom = set => set.map((sh, i) => ({ sh, col: U.rand(7), used: false, pop: 0, delay: i * .08, mx: null }));
 
     // ---------------- state ----------------
     let mult = new Int8Array(N * N), board = new Int8Array(N * N).fill(-1), tray = [], score = 0, shown = 0, bump = 0, combo = 0, dry = 0, best = U.best('blocks'), recordBeaten = false;
-    let state = 'idle', drag = null, hint = null, gameNo = 0, rescueLeft = 1, undoSnap = null, undoLeft = 3, t0 = 0, endT = 0;
+    let state = 'idle', drag = null, hint = null, gameNo = 0, rescueLeft = 2, undoSnap = null, undoLeft = 3, t0 = 0, endT = 0;
     let stats = { pieces: 0, lines: 0, maxCombo: 0, clears: 0 };
     let clearing = [], parts = [], pops = [], placed = [], sweeps = [], banners = [], rings = [], shake = 0, flash = 0, t = 0;
 
@@ -365,7 +384,7 @@ GAMES.register({
     function newGame() {
       gameNo++; best = U.best('blocks');
       board = new Int8Array(N * N).fill(-1); mult = new Int8Array(N * N); score = 0;
-      if (auto) setTheme(THEMES[0], true); shown = 0; combo = 0; dry = 0; recordBeaten = false; rescueLeft = 1;
+      if (auto) setTheme(THEMES[0], true); shown = 0; combo = 0; dry = 0; recordBeaten = false; rescueLeft = 2;
       stats = { pieces: 0, lines: 0, maxCombo: 0, clears: 0 }; t0 = performance.now(); undoSnap = null; undoLeft = 3; shake = 0; flash = 0;
       clearing = []; parts = []; pops = []; placed = []; sweeps = []; banners = []; rings = []; drag = null; hint = null;
       tray = trayFrom(makeSet(board)); state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -430,23 +449,25 @@ GAMES.register({
         for (const q of clearing) burst(cellX(q.c) + CS / 2, cellY(q.r) + CS / 2, q.col, 5, 240);
         sweeps.push(...res.rows.map(x => ({ row: x, life: .45 })), ...res.cols.map(x => ({ col: x, life: .45 })));
         m = Math.min(m, 30);
-        const gained = 10 * lines * (lines + 1) / 2 * (combo + 1) * m;
+        const lineTier = lines >= 4 ? 5 : lines >= 2 ? lines : 1, mt = Math.max(tierOf(combo), lineTier);
+        const gained = 10 * lines * (lines + 1) / 2 * mt * m;
+        stats.multi = Math.max(stats.multi || 0, mt);
         if (m > 1) {
           stats.multi = Math.max(stats.multi || 0, m);
           for (const [R, Cc, v] of coinsHit) { const x = cellX(Cc) + CS / 2, y = cellY(R) + CS / 2; rings.push({ x, y, life: .55, hex: MC[v][1] }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; parts.push({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 - 60, life: .8, max: .8, c: MC[v][0], s: 5, rot: 0, star: true }); } pops.push({ x, y: y - 6, txt: '×' + v, life: 1.1, size: 28, col: MC[v][1] }); }
           banners.push({ txt: '×' + m + ' ochko!', sub: m >= 5 ? 'Katta ko\'paytma' : 'Ko\'paytma', life: 1.6, max: 1.6, size: m >= 5 ? 54 : 46, gold: true });
           ctx.sound('win');
         }
-        pts += gained; combo++; dry = 0; stats.lines += lines; stats.maxCombo = Math.max(stats.maxCombo, combo);
+        pts += gained; combo++;
+        if (tierOf(combo) > tierOf(combo - 1)) { banners.push({ txt: '×' + tierOf(combo), sub: 'Keyingi portlash', life: 1.5, max: 1.5, size: 50, gold: true }); ctx.sound('win'); } dry = 0; stats.lines += lines; stats.maxCombo = Math.max(stats.maxCombo, combo);
         let cx = 0, cy = 0; for (const [dr, dc] of p.sh.cells) { cx += X0 + (c + dc + .5) * C; cy += Y0 + (r + dr + .5) * C; }
-        pops.push({ x: cx / p.sh.n, y: cy / p.sh.n, txt: '+' + gained, life: 1.3, size: 26 + Math.min(lines, 4) * 4 });
+        pops.push({ x: cx / p.sh.n, y: cy / p.sh.n, txt: '+' + gained + (mt > 1 ? '  ×' + mt : ''), life: 1.3, size: 26 + Math.min(lines, 4) * 4 });
         const words = ['', '', 'Ajoyib!', 'Super!', 'Afsonaviy!', 'Afsonaviy!'];
-        if (lines >= 2) banners.push({ txt: words[Math.min(lines, 5)], life: 1.3, max: 1.3, size: 44 });
-        else if (combo >= 3) banners.push({ txt: `Kombo ×${combo}`, life: 1.1, max: 1.1, size: 36 });
+        if (lines >= 2) banners.push({ txt: words[Math.min(lines, 5)], sub: `${lines} qator · ochko ×${mt}`, life: 1.4, max: 1.4, size: 44, gold: mt >= 3 });
         shake = Math.min(12, 3 + lines * 2.5); flash = Math.min(.5, .15 * lines);
         ctx.sound(lines >= 2 ? 'win' : 'coin');
         if (board.every(v => v < 0)) { pts += 300; stats.clears++; banners.push({ txt: 'Toza maydon! +300', life: 1.9, max: 1.9, size: 32, gold: true }); U.confetti(70); }
-        ctx.status(lines === 1 ? (combo > 1 ? `Qator portladi! Kombo ×${combo}` : 'Qator portladi!') : `${lines} qator birdan portladi!`);
+        ctx.status(lines === 1 ? (combo > 1 ? `Qator portladi! Keyingisi ×${tierOf(combo)}` : 'Qator portladi!') : `${lines} qator birdan portladi!`);
       } else {
         ctx.sound('place'); dry++;
         if (dry >= 3 && combo) { combo = 0; ctx.status('Kombo tugadi'); }
@@ -462,7 +483,7 @@ GAMES.register({
         const my = gameNo;
         ctx.after(() => {
           if (my !== gameNo || state !== 'rescue') return;
-          const ov = U.overlay(wrap, { icon: 'lu:life-buoy', title: 'Joy qolmadi', text: "Bir marta qutqarilish mumkin: bloklar maydonga sig'adigan yangilariga almashtiriladi.", button: 'Yangi bloklar', onClick: () => rescue() });
+          const ov = U.overlay(wrap, { icon: 'lu:life-buoy', title: 'Joy qolmadi', text: `Qutqarilish mumkin (yana ${rescueLeft} marta): bloklar maydonga sig'adigan, qator portlatadigan yangilariga almashtiriladi.`, button: 'Yangi bloklar', onClick: () => rescue() });
           ov.append(U.el('button', { class: 'btn ghost sm bp-ov-extra', onclick: e => { e.stopPropagation(); finish(); } }, [U.icon('lu:flag'), " O'yinni yakunlash"]));
           ctx.status('Joy qolmadi — qutqaruvdan foydalaning');
         }, 500);
@@ -474,7 +495,7 @@ GAMES.register({
       if (state !== 'rescue') return;
       rescueLeft--; wrap.querySelectorAll('.overlay').forEach(o => o.remove());
       tray = trayFrom(rescueSet(board)); state = 'play'; undoSnap = null; ctx.sound('coin');
-      banners.push({ txt: 'Qutqaruv!', life: 1.2, max: 1.2, size: 38 }); ctx.status("Yangi bloklar berildi — bu imkoniyat endi tugadi"); ui();
+      banners.push({ txt: 'Qutqaruv!', life: 1.2, max: 1.2, size: 38 }); ctx.status(rescueLeft ? `Yangi bloklar berildi — yana ${rescueLeft} marta qutqarilish mumkin` : 'Yangi bloklar berildi — qutqaruv endi tugadi'); ui();
     }
     function finish() {
       wrap.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -562,12 +583,12 @@ GAMES.register({
       g.font = '600 10.5px system-ui,sans-serif'; g.fillText('REKORD', 23, 56);
       // combo pill
       const fl = U.iconImage('lu:flame', combo ? '#fff' : th.sub);
-      const pw = 92, px = W - 22 - pw, py = 20;
+      const pw = 100, px = W - 20 - pw, py = 20;
       g.fillStyle = combo ? (th.id === 'candy' ? th.accent : rgba('#ff8a3d', .9)) : (th.id === 'candy' ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.06)');
       rr(g, px, py, pw, 30, 15); g.fill();
       if (combo) { g.save(); g.shadowColor = '#ff8a3d'; g.shadowBlur = 14 + 6 * Math.sin(t * 6); g.strokeStyle = 'rgba(255,220,180,.8)'; g.lineWidth = 1.5; rr(g, px, py, pw, 30, 15); g.stroke(); g.restore(); }
       if (fl.complete) g.drawImage(fl, px + 10, py + 6, 18, 18);
-      g.fillStyle = combo ? '#fff' : th.sub; g.font = '800 15px system-ui,sans-serif'; g.fillText(combo ? 'Kombo ×' + (combo + 1) : 'Kombo', px + 32, py + 15.5);
+      g.fillStyle = combo ? '#fff' : th.sub; g.font = '800 14px system-ui,sans-serif'; g.fillText(combo ? 'Ochko ×' + tierOf(combo) : 'Ochko ×1', px + 32, py + 15.5);
       for (let i = 0; i < 3; i++) { g.fillStyle = combo && i < 3 - dry ? '#ff8a3d' : (th.id === 'candy' ? 'rgba(90,33,73,.18)' : 'rgba(255,255,255,.14)'); g.beginPath(); g.arc(px + pw / 2 - 12 + i * 12, py + 40, 3.2, 0, 7); g.fill(); }
     }
     function draw() {
