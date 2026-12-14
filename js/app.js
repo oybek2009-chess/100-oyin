@@ -5,6 +5,7 @@
     set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
   };
   const favs = new Set(store.get('favorites', []));
+  const ratings = store.get('ratings', {});            // {id: 1..5}
   let recent = store.get('recent', []);            // [{id, t}] newest first
   const saveFavs = () => store.set('favorites', [...favs]);
   // per-game play stats: {id: {plays, ms, last}}
@@ -36,8 +37,18 @@
     })));
   }
 
+  const pageIn = el => { if (U.calm) return; el.classList.remove('page-in'); void el.offsetWidth; el.classList.add('page-in'); };
   /* ---------------- home ---------------- */
+  function renderGreet() {
+    const hr = new Date().getHours();
+    const [ic, hi] = hr < 5 ? ['lu:moon-star', 'Xayrli tun'] : hr < 11 ? ['lu:sunrise', 'Xayrli tong'] : hr < 17 ? ['lu:sun', 'Xayrli kun'] : hr < 22 ? ['lu:sunset', 'Xayrli kech'] : ['lu:moon-star', 'Xayrli tun'];
+    const today = daylog[dkey()] || { ms: 0, plays: 0 };
+    const tail = today.plays ? `Bugun ${today.plays} ta o'yin, ${fmtDur(today.ms)}.` : recent.length ? "Bugun hali o'ynamadingiz — davom etamizmi?" : "Birinchi o'yiningizni tanlang!";
+    const box = $('greet'); box.innerHTML = '';
+    box.append(U.icon(ic), U.el('b', { text: hi + '!' }), ' ' + tail);
+  }
   function renderStats() {
+    renderGreet();
     $('st-fav').textContent = favs.size;
     $('st-played').textContent = recent.length;
   }
@@ -76,6 +87,7 @@
           U.el('span', { class: 'chip cat' }, [U.icon(CAT_ICONS[g.cat]), CATEGORIES[g.cat]]),
           g.players ? U.el('span', { class: 'chip' }, [U.icon('lu:users'), g.players]) : null,
           bestOf(g.id) != null ? U.el('span', { class: 'chip rec', title: 'Rekordingiz' }, [U.icon('lu:trophy'), String(bestOf(g.id))]) : null,
+          ratings[g.id] ? U.el('span', { class: 'chip rate', title: 'Sizning bahoingiz' }, [U.icon('lu:star'), String(ratings[g.id])]) : null,
           pstats[g.id] && pstats[g.id].plays ? U.el('span', { class: 'chip', title: "Necha marta o'ynalgan" }, [U.icon('lu:play'), pstats[g.id].plays + ' marta']) : null,
         ]),
       ]),
@@ -89,6 +101,7 @@
       (!q || (g.name + ' ' + g.desc + ' ' + (CATEGORIES[g.cat] || '') + ' ' + g.id).toLowerCase().includes(q)));
     const sort = $('sort').value;
     if (sort === 'name') list = list.slice().sort((a, b) => a.name.localeCompare(b.name, 'uz'));
+    if (sort === 'rating') list = list.slice().sort((a, b) => (ratings[b.id] || 0) - (ratings[a.id] || 0) || a.n - b.n);
     if (sort === 'recent') { const pos = id => { const i = recent.findIndex(r => r.id === id); return i < 0 ? 1e9 : i; }; list = list.slice().sort((a, b) => pos(a.id) - pos(b.id) || a.n - b.n); }
     const grid = $('grid'); grid.innerHTML = '';
     renderCatBanner(q);
@@ -290,7 +303,7 @@
     const g = GAMES.get(id);
     if (!g) { location.hash = '#/'; return; }
     closeDrawer();
-    $('home').hidden = true; $('play').hidden = false;
+    $('home').hidden = true; $('play').hidden = false; pageIn($('play'));
     $('play').style.setProperty('--cc', catColor(g.cat));
     $('g-icon').innerHTML = ''; $('g-icon').append(gIcon(g));
     $('g-title').textContent = g.name;
@@ -346,7 +359,21 @@
       U.el('h3', {}, [U.icon(CAT_ICONS[g.cat]), ' ' + CATEGORIES[g.cat] + ' — yana']),
       U.el('div', { class: 'gi-simlist' }, pickSim.map(x => U.el('a', { href: '#/o/' + x.id, title: x.desc }, [U.el('span', { class: 'pi' }, gIcon(x)), U.el('span', {}, [x.name, U.el('small', { text: x.players || '' })])]))),
     ]);
-    box.append(tiles, U.el('div', { class: 'gi-grid' }, [how, kb, sim]));
+    const words = ['', "Yoqmadi", "O'rtacha", 'Yaxshi', 'Juda yaxshi', 'Ajoyib!'];
+    const rateBox = U.el('div', { class: 'gi-rate' });
+    const drawRate = () => {
+      const r = ratings[g.id] || 0; rateBox.innerHTML = '';
+      const stars = U.el('div', { class: 'stars', role: 'radiogroup', 'aria-label': 'Baho' });
+      for (let i = 1; i <= 5; i++) stars.append(U.el('button', { class: 'st' + (i <= r ? ' on' : ''), role: 'radio', 'aria-checked': String(i === r), title: words[i], 'aria-label': i + ' yulduz',
+        onmouseenter: () => { stars.querySelectorAll('.st').forEach((b, k) => b.classList.toggle('hov', k < i)); lab.textContent = words[i]; },
+        onclick: () => { if (ratings[g.id] === i) delete ratings[g.id]; else ratings[g.id] = i; store.set('ratings', ratings); U.sound(ratings[g.id] ? 'coin' : 'click'); if (ratings[g.id]) U.toast(`Baho: ${i} yulduz — ${words[i]}`, 1400, 'lu:star'); drawRate(); } }, U.icon('lu:star')));
+      stars.onmouseleave = () => { stars.querySelectorAll('.st').forEach(b => b.classList.remove('hov')); lab.textContent = r ? words[r] : 'Baho bering'; };
+      const lab = U.el('span', { class: 'st-l', text: r ? words[r] : 'Baho bering' });
+      rateBox.append(U.el('span', { class: 'gi-rate-t' }, [U.icon('lu:heart'), ' Sizga yoqdimi?']), stars, lab,
+        U.el('small', { text: r ? 'Qayta bossangiz baho olib tashlanadi' : "Baholaringiz bo'yicha bosh sahifada saralash mumkin" }));
+    };
+    drawRate();
+    box.append(tiles, rateBox, U.el('div', { class: 'gi-grid' }, [how, kb, sim]));
   }
 
   function route() {
@@ -354,7 +381,8 @@
     if (m) return openGame(m[1]);
     exitFs();
     stopGame(); closeDrawer();
-    $('home').hidden = false; $('play').hidden = true;
+    const wasPlay = !$('play').hidden;
+    $('home').hidden = false; $('play').hidden = true; if (wasPlay) pageIn($('home'));
     document.title = '100 O\'yin — brauzerda 100 ta o\'yin';
     checkAch(); renderStats(); renderDaily(); renderProfile(); renderRecent(); renderAch(); renderCats(); renderGrid();
   }

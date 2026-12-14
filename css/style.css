@@ -798,3 +798,31 @@ html[data-cards="small"] .card .meta .chip:not(.cat):not(.rec){display:none}
 .gchip .icon{width:12px;height:12px}
 .gchip b{font:600 12px var(--mono);color:var(--text)}
 .gchip.rec{border-color:rgba(255,209,102,.35)}.gchip.rec .icon{color:var(--warn)}
+
+/* ---------- ratings ---------- */
+.card .meta .chip.rate{color:var(--warn);border-color:rgba(255,209,102,.3)}
+.card .meta .chip.rate svg *{fill:currentColor}
+.gi-rate{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0 0;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(255,209,102,.07),transparent 60%),var(--panel)}
+.gi-rate-t{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.gi-rate-t .icon{width:16px;height:16px;color:#ff6b9a}
+.stars{display:flex;gap:2px}
+.st{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:none;color:var(--line2);cursor:pointer;transition:transform .12s,color .12s}
+.st .icon{width:24px;height:24px}
+.st.on .icon svg *,.st.hov .icon svg *{fill:currentColor}
+.stars:hover .st.on:not(.hov) .icon svg *{fill:none}
+.st.on,.st.hov{color:var(--warn)}
+.stars:hover .st.on:not(.hov){color:var(--line2)}
+.st:hover{transform:scale(1.18)}
+.st:active{transform:scale(.92)}
+.st-l{min-width:90px;font-weight:700;color:var(--warn);font-size:14px}
+.gi-rate small{margin-left:auto;color:var(--dim);font-size:12px}
+@media (max-width:640px){.gi-rate small{margin-left:0;flex-basis:100%}}
+
+/* ---------- page transition ---------- */
+.page-in{animation:pageIn .32s var(--ease) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- greeting ---------- */
+.greet{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px!important;padding:5px 12px 5px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13.5px!important;color:var(--muted)}
+.greet .icon{width:16px;height:16px;color:var(--warn)}
+.greet b{color:var(--text)}
