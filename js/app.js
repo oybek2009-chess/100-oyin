@@ -22,10 +22,12 @@
   const hydrate = (el = document) => el.querySelectorAll('i[data-icon]').forEach(i => i.replaceWith(U.icon(i.dataset.icon)));
 
   function loadAll() {
-    return Promise.all((window.GAME_FILES || []).map(f => new Promise(res => {
+    const files = window.GAME_FILES || []; let done = 0;
+    const tick = () => { done++; const el = document.getElementById('ld-fill'); if (el) el.style.width = (done / files.length * 100) + '%'; const tx = document.getElementById('ld-text'); if (tx) tx.textContent = `O'yinlar yuklanmoqda… ${done} / ${files.length}`; };
+    return Promise.all(files.map(f => new Promise(res => {
       const s = document.createElement('script');
-      s.src = 'games/' + f; s.onload = res;
-      s.onerror = () => { console.error('Failed to load', f); res(); };
+      s.src = 'games/' + f; s.onload = () => { tick(); res(); };
+      s.onerror = () => { console.error('Failed to load', f); tick(); res(); };
       document.body.append(s);
     })));
   }
@@ -89,6 +91,22 @@
     if (!list.length) {
       grid.append(U.el('div', { class: 'empty' }, [U.el('b', {}, U.icon(cat === 'fav' && !q ? 'lu:star' : 'lu:search-x')),
         cat === 'fav' && !q ? 'Hali sevimli o\'yin yo\'q. Kartochkadagi yulduzcha belgisini bosing.' : 'Hech narsa topilmadi. Boshqa so\'z bilan qidirib ko\'ring.']));
+      return;
+    }
+    if (cat === 'all' && sort === 'n' && !q) {
+      // grouped by category, each group with its own header
+      let i = 0;
+      for (const [k, v] of Object.entries(CATEGORIES)) {
+        const part = list.filter(g => g.cat === k); if (!part.length) continue;
+        const played = part.filter(g => pstats[g.id] && pstats[g.id].plays).length;
+        grid.append(U.el('div', { class: 'gdiv', style: '--cc:' + catColor(k) }, [
+          U.el('span', { class: 'pi' }, U.icon(CAT_ICONS[k])),
+          U.el('div', { class: 'gd-t' }, [U.el('b', { text: v }), U.el('small', { text: `${part.length} ta o'yin · ${played} tasi o'ynalgan` })]),
+          U.el('div', { class: 'gd-bar' }, U.el('i', { style: `width:${played / part.length * 100}%` })),
+          U.el('button', { class: 'btn sm ghost', onclick: () => { cat = k; U.sound('click'); renderCats(); renderGrid(); scrollToId('all'); } }, ['Faqat shular', U.icon('lu:arrow-right')]),
+        ]));
+        part.forEach(g => grid.append(card(g, i++)));
+      }
       return;
     }
     list.forEach((g, i) => grid.append(card(g, i)));
@@ -525,8 +543,35 @@
     $('fab-ring').style.strokeDashoffset = (119.4 * (1 - (max > 0 ? Math.min(1, y / max) : 0))).toFixed(1);
   }, { passive: true });
 
+  /* ---------------- keyboard shortcuts dialog ---------------- */
+  function openKeys() {
+    const body = $('keys-body'); body.innerHTML = '';
+    const row = (keys, txt) => U.el('div', { class: 'kr' }, [U.el('span', { class: 'kk' }, keys.map(k => U.el('kbd', { text: k }))), U.el('span', { text: txt })]);
+    body.append(U.el('h3', { text: 'Butun sayt' }),
+      row(['/'], 'Qidiruvga o\'tish'), row(['↑', '↓'], 'Qidiruv takliflari orasida yurish'), row(['Enter'], 'Tanlangan o\'yinni ochish'),
+      row(['Esc'], 'Oynani yopish / bosh sahifaga qaytish'), row(['?'], 'Shu oynani ochish'));
+    if (current) {
+      const g = current.g, rules = String(g.rules).split('\n').map(x => x.trim()).filter(r => /klaviatura|tugma|enter|space|probel|strelka|←|→|↑|↓|\b[A-Z]\b —/i.test(r));
+      body.append(U.el('h3', {}, [U.el('span', { class: 'pi', style: '--cc:' + catColor(g.cat) }, gIcon(g)), ' ' + g.name]));
+      if (rules.length) rules.forEach(r => body.append(U.el('p', { class: 'kg', text: r })));
+      else body.append(U.el('p', { class: 'kg muted', text: 'Bu o\'yin sichqoncha yoki barmoq bilan boshqariladi.' }));
+      body.append(row(['F11'], 'Brauzer to\'liq ekrani (yoki «To\'liq ekran» tugmasi)'));
+    }
+    $('keys').hidden = false; $('keys-bg').classList.add('open'); $('keys-x').focus();
+  }
+  const closeKeys = () => { $('keys').hidden = true; $('keys-bg').classList.remove('open'); };
+  $('keys-x').onclick = closeKeys; $('keys-bg').onclick = closeKeys;
+  document.addEventListener('keydown', e => {
+    if (!$('keys').hidden && e.key === 'Escape') { e.stopImmediatePropagation(); closeKeys(); return; }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+    if (e.key === '?' && !typing) { e.preventDefault(); $('keys').hidden ? openKeys() : closeKeys(); }
+  }, true);
+
   hydrate();
   $('year').textContent = Math.max(2026, new Date().getFullYear());
   window.addEventListener('hashchange', route);
-  loadAll().then(() => { checkAch(true); buildMenus(); route(); onScroll(); });
+  loadAll().then(() => {
+    checkAch(true); buildMenus(); route(); onScroll();
+    const ld = $('loader'); if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 450); }
+  });
 })();

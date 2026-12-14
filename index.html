@@ -13,6 +13,14 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="loader" class="loader" role="status" aria-live="polite">
+  <div class="ld-box">
+    <span class="ld-mark"><i data-icon="gi:rolling-dices"></i></span>
+    <b>100 <span>O'yin</span></b>
+    <div class="ld-bar"><i id="ld-fill"></i></div>
+    <small id="ld-text">O'yinlar yuklanmoqda…</small>
+  </div>
+</div>
 <header class="top">
   <a href="#/" class="logo" aria-label="Bosh sahifa"><span class="mark"><i data-icon="gi:rolling-dices"></i></span><b>100 <span>O'yin</span></b></a>
   <nav class="mainnav" aria-label="Menyu">
@@ -145,7 +153,7 @@
       <p class="ft-note"><i data-icon="lu:lightbulb"></i> Taklif yoki xato topsangiz — yozing.</p>
     </div>
   </div>
-  <div class="ft-keys"><span><kbd>/</kbd> qidiruv</span><span><kbd>Esc</kbd> orqaga</span><span><i data-icon="lu:maximize"></i> To'liq ekran — o'yin sahifasida</span><span><i data-icon="lu:shuffle"></i> Tasodifiy o'yin — yuqorida</span></div>
+  <div class="ft-keys"><span><kbd>/</kbd> qidiruv</span><span><kbd>Esc</kbd> orqaga</span><span><kbd>?</kbd> barcha tugmalar</span><span><i data-icon="lu:maximize"></i> To'liq ekran — o'yin sahifasida</span><span><i data-icon="lu:shuffle"></i> Tasodifiy o'yin — yuqorida</span></div>
   <div class="ft-bottom">
     <p class="copy">© <span id="year">2026</span> 100 O'yin · Muallif: <a href="https://t.me/x3_stone" target="_blank" rel="noopener">@x3_stone</a>. Barcha huquqlar himoyalangan.</p>
     <button id="to-top" class="btn sm ghost"><i data-icon="lu:arrow-up"></i> Yuqoriga</button>
@@ -153,6 +161,11 @@
   </div>
 </footer>
 
+<div id="keys-bg" class="drawer-bg"></div>
+<div id="keys" class="keys-modal" role="dialog" aria-modal="true" aria-labelledby="keys-t" hidden>
+  <header><h2 id="keys-t"><i data-icon="lu:keyboard"></i> Tezkor tugmalar</h2><button id="keys-x" class="btn icon ghost" title="Yopish"><i data-icon="lu:x"></i></button></header>
+  <div id="keys-body" class="keys-body"></div>
+</div>
 <button id="fab-top" class="fab-top" title="Yuqoriga" aria-label="Yuqoriga"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle id="fab-ring" cx="22" cy="22" r="19"/></svg><i data-icon="lu:arrow-up"></i></button>
 
 <script src="js/icons.js"></script>
