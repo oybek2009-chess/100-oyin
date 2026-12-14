@@ -20,7 +20,8 @@ GAMES.register({
     'Dasta tugagach, kartasini birinchi tugatgan yutadi; oxirida kartasi qolgan — "durak".\n' +
     'Birinchi bo\'lib eng kichik kozirli o\'yinchi hujum qiladi.\n' +
     'Soddalashtirilgan: faqat 2 kishi, "perevodnoy" (o\'tkazish) yo\'q, birinchi yurish ham 6 kartagacha.\n' +
-    'Boshqaruv: yorqin (ko\'tarilgan) kartalarni bosing — hujumda tashlanadi, himoyada urilmagan kartaga qo\'yiladi. Tugmalar: «Bito», «Olaman», «Bo\'ldi».',
+    'Boshqaruv: yorqin (ko\'tarilgan) kartalarni bosing — hujumda tashlanadi, himoyada urilmagan kartaga qo\'yiladi. Tugmalar: «Bito», «Olaman», «Bo\'ldi».\n' +
+    'Klaviatura: Probel yoki Enter — «Bito» / «Bo\'ldi», T — «Olaman».',
   start(root, ctx) {
     root.append(U.el('style', { text: `
 .dk{--cw:min(66px,14.5vw);display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:680px;box-sizing:border-box;padding:12px 10px 14px}
@@ -72,7 +73,7 @@ GAMES.register({
       U.el('div', { class: 'zone' }, [handEl, meLbl]));
     root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm primary', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]),
       sb, wrap, actEl, U.el('div', { class: 'hint-text' }, 'Yashil ramkali kartalarni yurish mumkin · ★ — kozir'));
-    let bitoN = 0, seen = new Set();
+    let bitoN = 0, seen = new Set(), bouts = 0, took = { p: 0, a: 0 };
     const v = c => c.rank === 1 ? 14 : c.rank;
     let gen = 0;
     const later = (fn, ms) => { const g = gen; return ctx.after(() => { if (g === gen) fn(); }, ms); };
@@ -92,7 +93,7 @@ GAMES.register({
       gen++;
       const d = U.shuffle(U.deck(6));
       P = d.splice(0, 6); A = d.splice(0, 6); deck = d; trumpCard = deck[0]; T = trumpCard.suit;
-      over = false; bitoN = 0; seen = new Set(); ctx.sound('flip');
+      over = false; bitoN = 0; bouts = 0; took = { p: 0, a: 0 }; seen = new Set(); ctx.sound('flip');
       const lt = h => Math.min(99, ...h.filter(c => c.suit === T).map(v));
       att = lt(A) < lt(P) ? 'a' : 'p';
       ctx.status(`Kozir: ${U.SUITS[T]}. ` + (att === 'p' ? 'Siz boshlaysiz.' : 'Kompyuter boshlaydi (kichik koziri bor).'));
@@ -111,7 +112,8 @@ GAMES.register({
     }
     function endBout(kind) {
       const attH = att === 'p' ? P : A, defH = defHand();
-      if (kind === 'take') { table.forEach(x => { defH.push(x.a); if (x.d) defH.push(x.d); }); ctx.sound('move'); }
+      bouts++;
+      if (kind === 'take') { took[att === 'p' ? 'a' : 'p']++; table.forEach(x => { defH.push(x.a); if (x.d) defH.push(x.d); }); ctx.sound('move'); }
       else { table.forEach(x => { bitoN += x.d ? 2 : 1; }); ctx.sound('coin'); }
       table = []; taking = false;
       refill(attH, defH);
@@ -123,9 +125,10 @@ GAMES.register({
       if (deck.length) return false;
       if (P.length && A.length) return false;
       over = true; busy = true; render();
-      if (!P.length && !A.length) ctx.draw('Durang! Ikkalangiz ham kartalarni tugatdingiz.');
-      else if (!P.length) { const w = (U.best('durak') || 0) + 1; U.best('durak', w); render(); ctx.toast('G\'alabalar: ' + w + ''); ctx.win('Siz yutdingiz! Kompyuter — durak.'); }
-      else ctx.lose('Yutqazdingiz — siz durak qoldingiz');
+      const sum = `${bouts} yurish, siz ${took.p} marta, kompyuter ${took.a} marta oldi.`;
+      if (!P.length && !A.length) ctx.draw('Durang! Ikkalangiz ham kartalarni bir vaqtda tugatdingiz. ' + sum);
+      else if (!P.length) { const w = (U.best('durak') || 0) + 1; U.best('durak', w); render(); ctx.toast('G\'alabalar: ' + w, 1800, 'lu:trophy'); ctx.win(`Siz yutdingiz! Kompyuter — durak (${A.length} karta qoldi). ` + sum); }
+      else ctx.lose(`Yutqazdingiz — siz durak qoldingiz (${P.length} karta). ` + sum);
       return true;
     }
     // ---- AI ----
@@ -265,6 +268,15 @@ GAMES.register({
       }
       if (att === 'a' && !taking && table.some(t => !t.d)) actEl.append(U.el('button', { class: 'btn danger lg', onclick: playerTake }, [U.icon('lu:hand'), ' Olaman']));
     }
+    // keyboard: Probel/Enter — «Bito» yoki «Bo'ldi», T — «Olaman»
+    ctx.on(window, 'keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || over || busy) return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' || k === 'enter') {
+        const b = actEl.querySelector('.btn.success, .btn.primary'); if (!b) return;
+        e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); b.click();
+      } else if (k === 't') { e.preventDefault(); playerTake(); }
+    });
     newGame();
   },
 });

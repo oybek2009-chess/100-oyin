@@ -10,7 +10,7 @@ GAMES.register({
   rules: 'Har bir tomonda 10×10 maydon va 5 ta kema: 5, 4, 3, 3 va 2 katakli. Kemalar tasodifiy joylashtiriladi va bir-biriga tegmaydi (hatto burchak bilan ham).\n«Raqib dengizi» maydonidagi katakni bosib o\'q uzasiz: olov belgisi — tegdi, suv sachrashi — bo\'sh suv (o\'tkazib yubordingiz).\nTekkizsangiz — yana otasiz. Kema to\'liq cho\'kkanda u ko\'rinib qoladi va atrofidagi kataklar avtomatik bo\'sh deb belgilanadi.\nKompyuter ham xuddi shunday otadi; tekkizgandan so\'ng kemani oxirigacha «ovlaydi». «Qiyin» darajada u kemalar qayerda bo\'lishi ehtimolini hisoblaydi.\nRaqibning barcha kemalarini birinchi cho\'ktirgan yutadi. Rekord — g\'alaba uchun eng kam o\'q soni.\nBirinchi o\'qdan oldin «Qayta joylashtirish» bilan o\'z kemalaringizni boshqacha joylashtirishingiz mumkin.\nBoshqaruv: sichqoncha yoki barmoq bilan raqib maydonidagi katakni bosing. Ustunlar A–J harflari, qatorlar 1–10 raqamlari bilan belgilangan.',
   start(root, ctx) {
     const N = 10, FLEET = [5, 4, 3, 3, 2], LET = 'ABCDEFGHIJ';
-    let me, ai, turn, over, busy, started, diff = 'hard', shots = 0, hitsN = 0, lastMe = -1, lastAI = -1, fx = {};
+    let me, ai, turn, over, busy, started, diff = 'hard', shots = 0, hitsN = 0, lastMe = -1, lastAI = -1, fx = {}, gid = 0, aiShots = 0;
     root.append(U.el('style', { html: `
       .g-bs{--c:min(8.1vw,34px);display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
       .g-bs .fields{display:flex;flex-wrap:wrap;gap:22px 28px;justify-content:center;align-items:flex-start}
@@ -130,7 +130,7 @@ GAMES.register({
     }
     const left = side => side.ships.filter(s => s.hits < s.cells.length).length;
     const coord = i => LET[i % N] + (Math.floor(i / N) + 1);
-    function reset() { me = makeSide(); ai = makeSide(); turn = 'me'; over = false; busy = false; started = false; shots = 0; hitsN = 0; lastMe = lastAI = -1; fx = {}; hint.textContent = 'O\'q uzish uchun raqib dengizidagi katakni bosing.'; render(); upd(); }
+    function reset() { gid++; aiShots = 0; me = makeSide(); ai = makeSide(); turn = 'me'; over = false; busy = false; started = false; shots = 0; hitsN = 0; lastMe = lastAI = -1; fx = {}; hint.textContent = 'O\'q uzish uchun raqib dengizidagi katakni bosing.'; render(); upd(); }
     function upd() {
       reBtn.style.display = started ? 'none' : '';
       const best = U.best('battleship');
@@ -154,20 +154,22 @@ GAMES.register({
       if (allSunk(ai)) {
         over = true; const old = U.best('battleship'); U.best('battleship', shots, false);
         render(); upd();
-        ctx.win('Siz yutdingiz! ' + shots + ' ta o\'q bilan butun flot cho\'kdi');
-        if (old == null || shots < old) ctx.toast('Yangi rekord!');
+        ctx.win('Siz yutdingiz! ' + shots + ' ta o\'q bilan butun flot cho\'kdi (aniqlik ' + Math.round(hitsN / shots * 100) + '%)' + (old == null || shots < old ? ' — yangi rekord!' : ''));
+        if (old == null || shots < old) ctx.toast('Yangi rekord!', 2000, 'lu:trophy');
         return;
       }
       if (r === 'miss') { turn = 'ai'; render(); upd(); aiTurn(); } else { render(); upd(); }
     }
     function aiTurn() {
       busy = true; upd();
+      const my = gid;
       ctx.after(() => {
-        const i = aiPick(); const r = shoot(me, i); lastAI = i; fx = { me: i };
+        if (my !== gid) return;
+        const i = aiPick(); aiShots++; const r = shoot(me, i); lastAI = i; fx = { me: i };
         hint.textContent = 'Kompyuter ' + coord(i) + ': ' + (r === 'miss' ? 'o\'tkazib yubordi' : r === 'hit' ? 'kemangizga tegdi!' : 'kemangizni cho\'ktirdi!');
         ctx.sound(r === 'miss' ? 'pop' : 'capture');
         if (r === 'sunk') fx.sunkMe = me.grid[i];
-        if (allSunk(me)) { over = true; busy = false; render(); upd(); ctx.lose('Yutqazdingiz — flotingiz cho\'kdi. Yana urinib ko\'ring!'); return; }
+        if (allSunk(me)) { over = true; busy = false; render(); upd(); ctx.lose(`Yutqazdingiz — flotingiz ${aiShots} ta o'qda cho'kdi. Siz ${5 - left(ai)} ta kemani cho'ktirdingiz`); return; }
         if (r === 'miss') { turn = 'me'; busy = false; render(); upd(); }
         else { render(); upd(); aiTurn(); }
       }, 700);

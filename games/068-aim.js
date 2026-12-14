@@ -15,7 +15,7 @@ GAMES.register({
     const L = (n, txt) => U.el('span', { style: 'display:inline-flex;align-items:center;gap:4px' }, [U.icon(n), txt]);
     const W = 600, H = 400, DUR = 30, R0 = 34;
     let state = 'idle', targets = [], parts = [], pops = [], rings = [], score = 0, hits = 0, shots = 0, missed = 0, combo = 0, left = DUR, spawnT = 0, shake = 0, t = 0;
-    let best = U.best('aim'), recordBeaten = false, mouse = null, lastSec = 0;
+    let best = U.best('aim'), recordBeaten = false, mouse = null, lastSec = 0, bestCombo = 0, bulls = 0;
 
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
     const newBtn = U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); begin(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin']);
@@ -36,7 +36,7 @@ GAMES.register({
       bar.classList.toggle('warn', left <= 5);
     }
     function begin() {
-      targets = []; parts = []; pops = []; rings = []; score = 0; hits = 0; shots = 0; missed = 0; combo = 0; left = DUR; spawnT = 0; recordBeaten = false; lastSec = DUR;
+      targets = []; parts = []; pops = []; rings = []; score = 0; hits = 0; shots = 0; missed = 0; combo = 0; bestCombo = 0; bulls = 0; left = DUR; spawnT = 0; recordBeaten = false; lastSec = DUR;
       state = 'play'; setBtn(pauseBtn, 'lu:pause', 'Pauza'); wrap.querySelectorAll('.overlay').forEach(o => o.remove());
       ctx.status('Nishonlarni tez va aniq bosing!'); ctx.sound('click'); board();
     }
@@ -50,10 +50,11 @@ GAMES.register({
     function end() {
       state = 'over'; left = 0;
       const old = best; if (score > 0) best = U.best('aim', score);
-      const rec = score > 0 && (old == null || score > old);
+      const rec = old != null && score > old;
+      const stats = `urildi: ${hits} (markaz: ${bulls}) · o'tkazildi: ${missed} · aniqlik: ${acc()}% · eng uzun seriya: ${bestCombo}`;
       board();
-      if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('Vaqt tugadi! Ochko: ' + score);
-      OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'lu:timer|#6ea8ff', title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: `Urildi: ${hits} · O'tkazildi: ${missed} · Aniqlik: ${acc()}%`, button: 'Qayta o\'ynash', onClick: () => begin() });
+      if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats); else ctx.done('Vaqt tugadi! Ochko: ' + score + ' · ' + stats, 'lu:timer');
+      OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'lu:timer|#6ea8ff', title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: stats, button: 'Qayta o\'ynash', onClick: () => begin() });
     }
     function spawn() {
       const life = Math.max(1.1, 2.2 - (DUR - left) * 0.03);
@@ -73,9 +74,9 @@ GAMES.register({
         const tg = targets[i], r = radius(tg), d = Math.hypot(p.x - tg.x, p.y - tg.y);
         if (d <= r + (p.touch ? 9 : 3)) {
           let pts = Math.round(10 + 10 * (1 - d / Math.max(r, 1)) + 10 * (1 - tg.age / tg.life));
-          combo++; if (combo % 5 === 0) pts += 5;
+          combo++; bestCombo = Math.max(bestCombo, combo); if (combo % 5 === 0) pts += 5;
           score += pts; hits++; targets.splice(i, 1);
-          const bull = d < r * .3;
+          const bull = d < r * .3; if (bull) bulls++;
           burst(tg.x, tg.y, ['#ff6b6b', '#fff', '#ffb547'], bull ? 26 : 16, bull ? 260 : 180);
           rings.push({ x: tg.x, y: tg.y, r: r, life: .4 });
           pops.push({ x: tg.x, y: tg.y - 10, txt: '+' + pts + (bull ? ' Markaz!' : ''), col: bull ? '#ffd166' : '#5ad1a6', life: 1 });

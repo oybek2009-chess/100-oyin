@@ -41,7 +41,7 @@ GAMES.register({
   rules: '8×8 taxtaning faqat qora kataklarida o\'ynaladi. Har tomonda 12 tadan tosh, oqlar birinchi yuradi.\nOddiy tosh oldinga diagonal bo\'yicha bir katak yuradi.\nUrish majburiy: raqib toshidan sakrab o\'tib, orqasidagi bo\'sh katakka tushasiz. Oddiy tosh orqaga ham ura oladi. Urishi shart bo\'lgan toshlar yashil halqa bilan ko\'rsatiladi.\nUrishdan keyin yana urish imkoni bo\'lsa — davom etish shart (ketma-ket urish). Urilgan toshlar yurish oxirida olinadi, bitta toshni ikki marta urib bo\'lmaydi.\nOxirgi qatorga yetgan tosh damka (toj belgili tosh) bo\'ladi. Damka diagonal bo\'yicha istalgancha uzoq yuradi va uzoqdan uradi. Urish paytida oxirgi qatorga yetsangiz, damka sifatida urishni davom ettirasiz.\nRaqibni barcha toshidan yoki yurish imkonidan mahrum qilgan yutadi. Ketma-ket 30 ta urishsiz damka yurishi bo\'lsa — durang.\nBoshqaruv: toshni bosing, so\'ng nuqtali katakni bosing. Ketma-ket urishda har bir qo\'nish katagini navbat bilan bosing.\nRejimlar: kompyuterga qarshi (siz oq) yoki bitta qurilmada ikki kishi.',
   start(root, ctx) {
     const DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
-    let bd, side, over, vsAI = true, sel = null, path = [], legal = [], quiet = 0, lastMove = null, busy = false, gen = 0;
+    let bd, side, over, vsAI = true, sel = null, path = [], legal = [], quiet = 0, lastMove = null, busy = false, gen = 0, plies = 0;
     const tally = { w: 0, b: 0, d: 0 };
     const inb = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
     const own = (v, s) => v * s > 0;
@@ -193,7 +193,7 @@ GAMES.register({
     function reset() {
       bd = new Array(64).fill(0);
       for (let i = 0; i < 64; i++) { const r = i >> 3, c = i & 7; if ((r + c) % 2 === 1) { if (r < 3) bd[i] = -1; else if (r > 4) bd[i] = 1; } }
-      side = 1; over = false; sel = null; path = []; quiet = 0; lastMove = null; busy = false; gen++;
+      side = 1; over = false; sel = null; path = []; quiet = 0; plies = 0; lastMove = null; busy = false; gen++;
       legal = genMoves(bd, side); render(); upd();
     }
     const name = s => s === 1 ? 'Oqlar' : 'Qoralar';
@@ -207,17 +207,17 @@ GAMES.register({
     }
     function upd() {
       drawScore();
-      if (over) { hint.textContent = 'Yangi o\'yin uchun «Yangi o\'yin» tugmasini bosing'; return; }
+      if (over) { hint.textContent = `O'yin ${Math.ceil(plies / 2)} yurishda tugadi. Yangi o'yin uchun «Yangi o'yin» tugmasini bosing`; return; }
       const must = legal.length && legal[0].caps.length;
       if (vsAI && side === -1) { ctx.status('Kompyuter o\'ylayapti…'); hint.textContent = ''; return; }
       ctx.status((vsAI ? 'Sizning navbatingiz (oq)' : 'Navbat: ' + name(side)) + (must ? ' — urish majburiy!' : ''));
-      hint.textContent = path.length > 1 ? 'Ketma-ket urish: keyingi qo\'nish katagini bosing' : must ? 'Yashil halqali toshlardan biri bilan urishingiz shart' : 'Toshni tanlang, so\'ng nuqtali katakka bosing';
+      hint.textContent = (plies ? `${Math.floor(plies / 2) + 1}-yurish · ` : '') + (quiet >= 10 ? `urishsiz damka yurishlari: ${quiet}/30 · ` : '') + (path.length > 1 ? 'Ketma-ket urish: keyingi qo\'nish katagini bosing' : must ? 'Yashil halqali toshlardan biri bilan urishingiz shart' : 'Toshni tanlang, so\'ng nuqtali katakka bosing');
     }
     function commit(m, byAI) {
       const moved = bd[m.path[0]];
       const capVals = m.caps.map(c => bd[c]);
       const animPath = byAI ? m.path : m.path.slice(-2);
-      bd = apply(bd, m); lastMove = m;
+      bd = apply(bd, m); lastMove = m; plies++;
       if (m.caps.length || Math.abs(moved) === 1) quiet = 0; else quiet++;
       const promoted = Math.abs(moved) === 1 && Math.abs(bd[m.path[m.path.length - 1]]) === 2;
       side = -side; sel = null; path = [];
@@ -229,8 +229,10 @@ GAMES.register({
         over = true;
         const winner = -side;
         tally[winner === 1 ? 'w' : 'b']++;
-        if (vsAI) winner === 1 ? ctx.win('Siz yutdingiz!') : ctx.lose('Kompyuter yutdi. Yana urinib ko\'ring!');
-        else ctx.win(name(winner) + ' yutdi!');
+        const why = count(side) ? 'raqibda yurish qolmadi' : 'raqibning barcha toshi urildi';
+        const tail = ` (${why}, ${Math.ceil(plies / 2)}-yurish)`;
+        if (vsAI) winner === 1 ? ctx.win('Siz yutdingiz!' + tail) : ctx.lose('Kompyuter yutdi' + tail);
+        else ctx.win(name(winner) + ' yutdi!' + tail);
       } else if (quiet >= 30) { over = true; tally.d++; ctx.draw('Durang! 30 yurish davomida urish bo\'lmadi'); }
       upd();
       if (!over && vsAI && side === -1) {

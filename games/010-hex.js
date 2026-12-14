@@ -13,14 +13,14 @@ GAMES.register({
     const W = Math.ceil(X0 * 2 + SQ * R * (N - 1) * 1.5), H = Math.ceil(Y0 * 2 + 1.5 * R * (N - 1));
     const COL = { 1: ['#ffb0b0', '#ff5a5f', '#a3222b'], 2: ['#cfe0ff', '#5b9bff', '#2450b0'] };
     const EDGE = { 1: '#ff5a5f', 2: '#5b9bff' };
-    let b, turn, over, vsAI = true, me = 1, busy = false, last = -1, winPath = null, hover = -1, hist = [], dirty = true, winT = 0;
+    let b, turn, over, vsAI = true, me = 1, busy = false, last = -1, winPath = null, hover = -1, hist = [], dirty = true, winT = 0, gid = 0;
     const born = new Map();
     const tally = { 1: 0, 2: 0 };
 
     // ---------- UI ----------
     const wrap = U.el('div', { class: 'g-hex', style: 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%' });
     wrap.append(U.el('style', { text: `
-      .g-hex canvas{background:radial-gradient(ellipse at 50% 40%,#1c2348,#0e1228)!important;border-radius:18px!important;width:min(100%,${W}px)!important;cursor:pointer}
+      .g-hex canvas{background:radial-gradient(ellipse at 50% 40%,#1c2348,#0e1228)!important;border-radius:18px!important;cursor:pointer}
       .g-hex .score.p1{--pc:#ff5a5f}.g-hex .score.p2{--pc:#5b9bff}
     ` }));
     const modeSeg = U.seg([['ai', [U.icon('lu:cpu'), ' Kompyuter']], ['pvp', [U.icon('lu:users'), ' Ikki kishi']]], 'ai', v => { vsAI = v === 'ai'; sideSeg.style.display = vsAI ? '' : 'none'; tally[1] = tally[2] = 0; reset(); });
@@ -88,7 +88,7 @@ GAMES.register({
     const nm = p => p === 1 ? 'Qizil' : 'Ko\'k';
     const lbl = p => vsAI ? (p === me ? 'Siz' : 'Kompyuter') : nm(p);
     const coord = i => 'abcdefghijk'[i % N] + (Math.floor(i / N) + 1);
-    function reset() { b = new Array(N * N).fill(0); turn = 1; over = false; busy = false; last = -1; winPath = null; hist = []; born.clear(); dirty = true; upd(); maybeAI(); }
+    function reset() { gid++; b = new Array(N * N).fill(0); turn = 1; over = false; busy = false; last = -1; winPath = null; hist = []; born.clear(); dirty = true; upd(); maybeAI(); }
     function upd() {
       sb.set([
         { label: lbl(1), value: tally[1], cls: 'p1', active: !over && turn === 1 },
@@ -110,13 +110,13 @@ GAMES.register({
       turn = 3 - turn;
       if (w) {
         winPath = w; over = true; winT = performance.now(); tally[mover]++;
-        if (vsAI) mover === me ? ctx.win('Siz yutdingiz! Chetlar tutashdi!') : ctx.lose('Kompyuter chetlarni tutashtirdi. Yana urinib ko\'ring!');
+        if (vsAI) mover === me ? ctx.win(`Siz yutdingiz! Chetlar ${hist.length} yurishda tutashdi!`) : ctx.lose('Kompyuter chetlarni tutashtirdi. Yana urinib ko\'ring!');
         else ctx.win(`${nm(mover)} yutdi!`);
       }
       dirty = true; upd(); maybeAI();
     }
     function maybeAI() {
-      if (!over && aiSide() === turn) { busy = true; upd(); ctx.after(() => { busy = false; place(aiMove(turn)); }, 380); }
+      if (!over && aiSide() === turn && !busy) { busy = true; upd(); const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; place(aiMove(turn)); }, 380); }
     }
     function undo() {
       if (busy || !hist.length) return;

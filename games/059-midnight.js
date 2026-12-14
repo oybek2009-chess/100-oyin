@@ -100,9 +100,11 @@ GAMES.register({
       over = true; render();
       const a = res[0].reduce((x, y) => x + y, 0), b = res[1].reduce((x, y) => x + y, 0);
       const old = U.best('midnight'); U.best('midnight', a, true);
-      if (old != null && a > old) ctx.toast('Yangi rekord!');
+      if (old != null && a > old) ctx.toast('Yangi rekord: ' + a + '!', 2000, 'lu:trophy');
       render();
-      if (a > b) ctx.win(`Siz yutdingiz! ${a} : ${b}`); else if (a < b) ctx.lose(`Kompyuter yutdi. ${a} : ${b}`); else ctx.draw(`Durang! ${a} : ${b}`);
+      const q = res[0].filter(v => v > 0).length, mx = res[0].filter(v => v === 24).length;
+      const det = ` (malaka: ${q}/${ROUNDS} raund${mx ? ', yarim tun ×' + mx : ''}, eng yaxshi: ${Math.max(...res[0])})`;
+      if (a > b) ctx.win(`Siz yutdingiz! ${a} : ${b}` + det); else if (a < b) ctx.lose(`Kompyuter yutdi. ${a} : ${b}` + det); else ctx.draw(`Durang! ${a} : ${b}` + det);
     }
     function pAction() {
       if (over || cur !== 0) return;

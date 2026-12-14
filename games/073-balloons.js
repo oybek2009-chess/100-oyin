@@ -7,12 +7,13 @@ GAMES.register({
   players: '1 kishi',
   desc: "45 soniyada iloji boricha ko'p sharni yorib yuboring, qoralaridan saqlaning.",
   cover: '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="balloons-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fa8"/><stop offset=".65" stop-color="#7a7fd0"/><stop offset="1" stop-color="#ffb08a"/></linearGradient><radialGradient id="balloons-r" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffd0d0"/><stop offset=".45" stop-color="#ff4f5a"/><stop offset="1" stop-color="#8e1622"/></radialGradient><radialGradient id="balloons-b" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#d6e6ff"/><stop offset=".45" stop-color="#4f8cff"/><stop offset="1" stop-color="#1c3f96"/></radialGradient><radialGradient id="balloons-g" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#c8f8e4"/><stop offset=".45" stop-color="#3fc794"/><stop offset="1" stop-color="#146a4c"/></radialGradient><radialGradient id="balloons-y" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#ffc83a"/><stop offset="1" stop-color="#a86a06"/></radialGradient><radialGradient id="balloons-k" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#6a6e84"/><stop offset=".5" stop-color="#22242f"/><stop offset="1" stop-color="#07080d"/></radialGradient><filter id="balloons-gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="balloons-o"><path d="M0 -26 C16 -26 22 -12 22 -2 C22 14 8 24 0 28 C-8 24 -22 14 -22 -2 C-22 -12 -16 -26 0 -26Z"/><path d="M-3 28 l3 4 3 -4z"/></g></defs><rect width="320" height="200" fill="url(#balloons-sky)"/><g fill="#fff" opacity=".35"><ellipse cx="60" cy="40" rx="30" ry="8"/><ellipse cx="80" cy="34" rx="18" ry="8"/><ellipse cx="260" cy="70" rx="34" ry="8"/></g><path d="M0 176 Q80 146 160 170 T320 164 V200 H0Z" fill="#3a6e5a"/><path d="M0 188 Q90 170 190 186 T320 182 V200 H0Z" fill="#2a5444"/><g fill="none" stroke="#e8eaf6" stroke-opacity=".6" stroke-width="1"><path d="M60 120 q-6 20 4 44"/><path d="M118 96 q6 24 -4 52"/><path d="M262 108 q-8 22 2 50"/><path d="M216 150 q4 16 -2 30"/></g><use href="#balloons-o" x="60" y="92" fill="url(#balloons-r)"/><use href="#balloons-o" x="118" y="66" fill="url(#balloons-b)"/><use href="#balloons-o" x="262" y="78" fill="url(#balloons-g)"/><g filter="url(#balloons-gl)"><use href="#balloons-o" x="216" y="122" fill="url(#balloons-y)" transform="translate(216 122) scale(.8) translate(-216 -122)"/></g><g transform="translate(118 160) scale(.65)"><use href="#balloons-o" fill="url(#balloons-k)"/><path d="M-7 -8 L7 6 M7 -8 L-7 6" stroke="#ff4f5a" stroke-width="4" stroke-linecap="round"/></g><g fill="#fff" opacity=".55"><ellipse cx="52" cy="78" rx="5" ry="8" transform="rotate(-20 52 78)"/><ellipse cx="110" cy="52" rx="5" ry="8" transform="rotate(-20 110 52)"/><ellipse cx="254" cy="64" rx="5" ry="8" transform="rotate(-20 254 64)"/></g><g transform="translate(180 50)" stroke-linecap="round"><g stroke="#fff" stroke-width="3"><line x1="0" y1="-26" x2="0" y2="-16"/><line x1="22" y1="-14" x2="14" y2="-8"/><line x1="26" y1="8" x2="16" y2="6"/><line x1="-22" y1="-14" x2="-14" y2="-8"/><line x1="-26" y1="8" x2="-16" y2="6"/><line x1="0" y1="26" x2="0" y2="16"/></g><circle r="11" fill="none" stroke="#ffd166" stroke-width="2.5" filter="url(#balloons-gl)"/><rect x="-16" y="-24" width="6" height="3" fill="#ff6b9a" transform="rotate(30)"/><rect x="14" y="18" width="6" height="3" fill="#5ad1a6" transform="rotate(-20)"/><rect x="20" y="-22" width="5" height="3" fill="#ffd166" transform="rotate(50)"/><rect x="-24" y="16" width="5" height="3" fill="#6ea8ff"/></g></svg>',
-  rules: "Pastdan rangli sharlar ko'tariladi — ularni bosib yoring: +1 ochko.\nKichik oltin shar — +5 ochko.\nQora sharni (✕ belgili) bossangiz −5 ochko!\nKetma-ket 5 ta shar yorsangiz — keyingi sharlar ikki baravar ochko beradi (seriya).\nSharlar vaqt o'tgan sari tezlashadi. O'yin 45 soniya davom etadi.\nSichqoncha / telefon: sharni bosing. Klaviatura: Space yoki Enter — boshlash, P — pauza.",
+  rules: "Pastdan rangli sharlar ko'tariladi — ularni bosib yoring: +1 ochko.\nKichik oltin shar — +5 ochko.\nQora sharni (qizil × belgili) bossangiz −5 ochko!\nKetma-ket 5 ta shar yorsangiz — keyingi sharlar ikki baravar ochko beradi (seriya). Bo'sh joyni bosish yoki sharni qochirib yuborish seriyani uzadi.\nSharlar vaqt o'tgan sari tezlashadi. O'yin 45 soniya davom etadi.\nSichqoncha / telefon: sharni bosing. Klaviatura: Space yoki Enter — boshlash, P — pauza.",
   start(root, ctx) {
     const W = 420, H = 460, DUR = 45;
     const COLS = ['#ff6b6b', '#ffb547', '#5ad1a6', '#56b4f0', '#a78bfa', '#f472b6'];
     let state = 'idle', bl = [], parts = [], pops = [], rings = [], score = 0, left = DUR, spawnT = 0, popped = 0, streak = 0, t = 0, shake = 0;
-    let best = U.best('balloons'), recordBeaten = false;
+    let best = U.best('balloons'), recordBeaten = false, blacks = 0, escaped = 0, bestStreak = 0, golds = 0;
+    const starImg = U.iconImage('lu:star', '#ffffff');
     const clouds = Array.from({ length: 6 }, () => ({ x: Math.random() * W, y: 40 + Math.random() * 300, w: 60 + Math.random() * 80, v: 6 + Math.random() * 10 }));
 
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
@@ -36,7 +37,7 @@ GAMES.register({
       bar.classList.toggle('warn', left <= 10);
     }
     function begin() {
-      bl = []; parts = []; pops = []; rings = []; score = 0; popped = 0; streak = 0; left = DUR; spawnT = 0; recordBeaten = false;
+      bl = []; parts = []; pops = []; rings = []; score = 0; popped = 0; streak = 0; blacks = 0; escaped = 0; bestStreak = 0; golds = 0; left = DUR; spawnT = 0; recordBeaten = false;
       state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove()); pbSet(0);
       ctx.status('Sharlarni yoring!'); ctx.sound('click'); board();
     }
@@ -59,7 +60,7 @@ GAMES.register({
         if (Math.hypot(p.x - b.x, (p.y - b.y) * 0.9) <= b.r + 6) {
           bl.splice(i, 1);
           let pts = b.kind === 'black' ? -5 : b.kind === 'gold' ? 5 : 1;
-          if (pts > 0) { streak++; if (streak >= 5) pts *= 2; popped++; } else { streak = 0; shake = 10; }
+          if (pts > 0) { streak++; bestStreak = Math.max(bestStreak, streak); if (streak >= 5) pts *= 2; popped++; if (b.kind === 'gold') golds++; } else { streak = 0; blacks++; shake = 10; }
           score = Math.max(0, score + pts);
           for (let k = 0; k < 14 && parts.length < 180; k++) { const a = Math.random() * 6.28, s = 80 + Math.random() * 180; parts.push({ x: b.x, y: b.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: .6, max: .6, c: b.kind === 'black' ? U.pick(['#444', '#ff6b6b']) : b.col, rot: Math.random() * 6, w: 4 + Math.random() * 5 }); }
           rings.push({ x: b.x, y: b.y, r: b.r, life: .35, c: b.col });
@@ -74,9 +75,10 @@ GAMES.register({
     function finish() {
       left = 0; state = 'over'; board();
       const old = best; if (score > 0) best = U.best('balloons', score); board();
-      const rec = score > 0 && (old == null || score > old);
-      if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('Vaqt tugadi! Ochko: ' + score);
-      ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:alarm-clock', '#ff6b6b'], title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: 'Yorilgan sharlar: ' + popped + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
+      const rec = old != null && score > old;
+      const stats = `yorildi: ${popped} (oltin: ${golds}) · qochdi: ${escaped} · qora: ${blacks} · eng uzun seriya: ${bestStreak}`;
+      if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats); else ctx.done('Vaqt tugadi! Ochko: ' + score + ' · ' + stats, 'lu:alarm-clock');
+      ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:alarm-clock', '#6ea8ff'], title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
     }
     function update(dt) {
       const before = Math.ceil(left);
@@ -86,7 +88,7 @@ GAMES.register({
       spawnT -= dt;
       if (spawnT <= 0) { spawn(); spawnT = Math.max(0.22, 0.6 - (1 - left / DUR) * 0.35) * (0.6 + Math.random() * 0.8); }
       for (const b of bl) { b.y -= b.vy * dt; b.ph += dt * 2; b.x += Math.sin(b.ph) * 18 * dt; }
-      bl = bl.filter(b => b.y > -b.r * 3);
+      bl = bl.filter(b => { if (b.y > -b.r * 3) return true; if (b.kind !== 'black') { escaped++; streak = 0; } return false; });
     }
 
     const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
@@ -113,7 +115,7 @@ GAMES.register({
       g.fillStyle = shade(b.col); g.beginPath(); g.moveTo(-5, b.r * 1.15); g.lineTo(5, b.r * 1.15); g.lineTo(0, b.r * 0.98); g.fill();
       g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-b.r * 0.35, -b.r * 0.45, b.r * 0.14, b.r * 0.26, -0.4, 0, 7); g.fill();
       if (b.kind === 'black') { g.strokeStyle = '#ff6b6b'; g.lineWidth = 3; g.lineCap = 'round'; const s = b.r * .28; g.beginPath(); g.moveTo(-s, -s); g.lineTo(s, s); g.moveTo(s, -s); g.lineTo(-s, s); g.stroke(); }
-      if (b.kind === 'gold') { g.fillStyle = '#fff'; g.font = 'bold 14px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', 0, 1); }
+      if (b.kind === 'gold') { if (starImg.complete) g.drawImage(starImg, -7, -6, 14, 14); }
       g.restore();
     }
     function shade(hex) { const n = parseInt(hex.slice(1), 16), f = .55; return `rgb(${(n >> 16) * f | 0},${((n >> 8) & 255) * f | 0},${(n & 255) * f | 0})`; }

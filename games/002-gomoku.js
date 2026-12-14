@@ -12,7 +12,7 @@ GAMES.register({
     const N = 15, CELL = 34, PAD = 44, W = PAD * 2 + CELL * (N - 1), FR = 12;
     const LET = 'ABCDEFGHJKLMNOP';
     let b, turn, over, vsAI = true, last = null, winLine = null, moves = 0, hover = null, busy = false, hist = [];
-    let dirty = true, winT = 0;
+    let dirty = true, winT = 0, gid = 0;
     const born = new Map(); // idx -> time placed (for drop animation)
     const tally = { 1: 0, 2: 0, D: 0 };
     const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
@@ -21,7 +21,7 @@ GAMES.register({
     // ---------- UI ----------
     const wrap = U.el('div', { class: 'g-gomoku', style: 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%' });
     wrap.append(U.el('style', { text: `
-      .g-gomoku canvas{background:#5b3814!important;border:1px solid #3a2410!important;border-radius:16px!important;box-shadow:var(--sh-2),0 0 0 1px rgba(255,255,255,.04)!important;width:min(100%,520px)!important;cursor:pointer}
+      .g-gomoku canvas{background:#5b3814!important;border:1px solid #3a2410!important;border-radius:16px!important;box-shadow:var(--sh-2),0 0 0 1px rgba(255,255,255,.04)!important;cursor:pointer}
       .g-gomoku .score.p1 small i{background:radial-gradient(circle at 35% 30%,#6b6f7c,#15171f 70%);box-shadow:0 0 0 1px #6c7399}
       .g-gomoku .score.p2 small i{background:radial-gradient(circle at 35% 30%,#fff,#c9cad4 75%)}
     ` }));
@@ -115,7 +115,7 @@ GAMES.register({
       return U.pick(list);
     }
     const nm = p => vsAI ? (p === 1 ? 'Siz' : 'Kompyuter') : (p === 1 ? 'Qora' : 'Oq');
-    function reset() { b = new Array(N * N).fill(0); turn = 1; over = false; last = null; winLine = null; moves = 0; busy = false; hist = []; born.clear(); dirty = true; upd(); }
+    function reset() { gid++; b = new Array(N * N).fill(0); turn = 1; over = false; last = null; winLine = null; moves = 0; busy = false; hist = []; born.clear(); dirty = true; upd(); }
     function upd() {
       sb.set([
         { label: vsAI ? 'Siz (qora)' : 'Qora', value: tally[1], cls: 'p1', active: !over && turn === 1 },
@@ -149,7 +149,7 @@ GAMES.register({
       upd();
       if (!over && vsAI && turn === 2) {
         busy = true; upd();
-        ctx.after(() => { busy = false; const m = aiMove(2); place(m[0], m[1]); }, 420);
+        const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; const m = aiMove(2); place(m[0], m[1]); }, 420);
       }
     }
     function undo() {

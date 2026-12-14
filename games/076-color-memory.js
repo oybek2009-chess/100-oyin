@@ -7,7 +7,7 @@ GAMES.register({
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="color-memory-bg" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#232a55"/><stop offset="1" stop-color="#0b0e1a"/></radialGradient><radialGradient id="color-memory-g" cx=".3" cy=".3" r="1"><stop offset="0" stop-color="#d9fff0"/><stop offset=".4" stop-color="#5ad1a6"/><stop offset="1" stop-color="#1d7a5a"/></radialGradient><radialGradient id="color-memory-r" cx=".7" cy=".3" r="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset="1" stop-color="#6e1a24"/></radialGradient><radialGradient id="color-memory-y" cx=".3" cy=".7" r="1"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#7a5212"/></radialGradient><radialGradient id="color-memory-b" cx=".7" cy=".7" r="1"><stop offset="0" stop-color="#9cc0ff"/><stop offset="1" stop-color="#1e3c78"/></radialGradient><filter id="color-memory-gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter></defs><rect width="320" height="200" fill="url(#color-memory-bg)"/><circle cx="160" cy="100" r="96" fill="none" stroke="#5ad1a6" stroke-opacity=".12" stroke-width="2"/><circle cx="160" cy="100" r="110" fill="none" stroke="#5ad1a6" stroke-opacity=".06" stroke-width="2"/><circle cx="126" cy="66" r="40" fill="#5ad1a6" filter="url(#color-memory-gl)" opacity=".85"/><circle cx="160" cy="100" r="84" fill="#151a33" stroke="#2c3566" stroke-width="3"/><path d="M154 94V26a74 74 0 0 0-68 68Z" fill="url(#color-memory-g)" stroke="#bff3df" stroke-width="2"/><path d="M166 94V26a74 74 0 0 1 68 68Z" fill="url(#color-memory-r)" opacity=".85"/><path d="M154 106v68a74 74 0 0 1-68-68Z" fill="url(#color-memory-y)" opacity=".85"/><path d="M166 106v68a74 74 0 0 0 68-68Z" fill="url(#color-memory-b)" opacity=".85"/><ellipse cx="122" cy="52" rx="18" ry="7" fill="#fff" opacity=".35" transform="rotate(-35 122 52)"/><circle cx="160" cy="100" r="28" fill="#0e1226" stroke="#3a4270" stroke-width="3"/><g fill="#5ad1a6"><circle cx="148" cy="100" r="3.5"/><circle cx="160" cy="100" r="3.5"/></g><circle cx="172" cy="100" r="3.5" fill="#3a4270"/><g fill="#5ad1a6" opacity=".9"><circle cx="40" cy="60" r="6"/><circle cx="272" cy="150" r="5" fill="#6ea8ff"/><circle cx="286" cy="52" r="5" fill="#ff6b6b"/><circle cx="34" cy="150" r="5" fill="#ffb547"/></g><path d="M30 92h22M268 100h22" stroke="#fff" stroke-opacity=".2" stroke-width="2" stroke-dasharray="3 5"/></svg>`,
   players: '1 kishi',
   desc: "Rangli tugmalar ketma-ketligini eslab qoling va takrorlang.",
-  rules: "Kompyuter rangli tugmalarni birin-ketin yoritadi va har biri o'z ovozini chiqaradi.\nKetma-ketlik tugagach, xuddi shu tartibda tugmalarni bosing.\nHar to'g'ri takrordan so'ng ketma-ketlikka yana bitta rang qo'shiladi va tezlik biroz oshadi.\nBitta xato — o'yin tugaydi. Ochko — to'g'ri takrorlangan eng uzun ketma-ketlik.\nSichqoncha yoki barmoq: rangli tugmani bosing.\nKlaviatura: 1–4 yoki Q, W, A, S; Space — boshlash.\n«Ovoz» tugmasi bilan o'yin ovozini o'chirish mumkin.",
+  rules: "Kompyuter rangli tugmalarni birin-ketin yoritadi va har biri o'z ovozini chiqaradi.\nKetma-ketlik tugagach, xuddi shu tartibda tugmalarni bosing.\nHar to'g'ri takrordan so'ng ketma-ketlikka yana bitta rang qo'shiladi va tezlik biroz oshadi.\nBitta xato — o'yin tugaydi. Ochko — to'g'ri takrorlangan eng uzun ketma-ketlik.\nSichqoncha yoki barmoq: rangli tugmani bosing.\nKlaviatura: 1–4 yoki Q, W, A, S; Space yoki Enter — boshlash / qayta o'ynash.\nXato qilsangiz, qaysi rang kerak bo'lgani va o'rtacha bosish tezligingiz ko'rsatiladi.\n«Ovoz» tugmasi bilan o'yin ovozini o'chirish mumkin.",
   start(root, ctx) {
     const PADS = [
       { c1: '#3fcf86', c2: '#1d7a4c', on: '#9dffd0', glow: '#5ad1a6', f: 329.6, key: ['1', 'q'] },
@@ -15,6 +15,7 @@ GAMES.register({
       { c1: '#e8bf35', c2: '#8f7012', on: '#fff0a6', glow: '#ffd166', f: 220.0, key: ['3', 'a'] },
       { c1: '#4f83e8', c2: '#22438f', on: '#b5d0ff', glow: '#6ea8ff', f: 164.8, key: ['4', 's'] }];
     let state = 'idle', seq = [], pos = 0, token = 0, sound = true, ac = null, best = U.best('color-memory'), recordToast = false;
+    let games = 0, inputStart = 0, inputTimes = [];
 
     root.append(U.el('style', { text: `
       .cm-con{position:relative;width:min(86vw,360px);aspect-ratio:1;border-radius:50%;padding:min(3.5vw,16px);display:grid;grid-template-columns:1fr 1fr;gap:min(3vw,12px);
@@ -91,11 +92,11 @@ GAMES.register({
       ctx.status(`Diqqat! ${seq.length} ta rangni eslab qoling`);
       const ms = stepMs();
       seq.forEach((p, k) => ctx.after(() => { if (my === token) light(p, ms * 0.75); }, 600 + k * ms));
-      ctx.after(() => { if (my === token && state === 'show') { state = 'input'; hubTxt.textContent = 'Takrorlang'; board(); renderDots(); ctx.status('Sizning navbatingiz — takrorlang!'); } }, 600 + seq.length * ms);
+      ctx.after(() => { if (my === token && state === 'show') { state = 'input'; inputStart = performance.now(); hubTxt.textContent = 'Takrorlang'; board(); renderDots(); ctx.status(`Sizning navbatingiz — ${seq.length} ta rangni takrorlang!`); } }, 600 + seq.length * ms);
     }
     function begin() {
       con.querySelectorAll('.overlay').forEach(o => o.remove());
-      seq = [U.rand(4)]; recordToast = false; ctx.sound('click');
+      seq = [U.rand(4)]; recordToast = false; inputTimes = []; games++; ctx.sound('click');
       playSeq();
     }
     function press(i) {
@@ -110,13 +111,18 @@ GAMES.register({
         con.classList.remove('shake'); void con.offsetWidth; con.classList.add('shake');
         beep(110, 500, 'sawtooth');
         hub('lu:x', 'Xato'); board(); renderDots();
-        if (rec) ctx.win(`Yangi rekord: ${sc}!`); else ctx.lose(`Xato! Ochko: ${sc}`);
-        ctx.after(() => ovl({ title: rec ? 'Yangi rekord!' : "O'yin tugadi", big: sc, text: 'Rekord: ' + (best ?? '—'), button: "Qayta o'ynash", onClick: begin }, rec ? 'gi:trophy' : 'gi:brainstorm', rec ? '#ffd166' : '#b48cff'), 800);
+        const NAMES = ['yashil', 'qizil', 'sariq', "ko'k"];
+        const avg = inputTimes.length ? (inputTimes.reduce((a, b) => a + b, 0) / inputTimes.length / 1000).toFixed(2) : null;
+        const detail = `${pos + 1}-qadamda ${NAMES[seq[pos]]} kerak edi, siz ${NAMES[i]}ni bosdingiz`;
+        if (rec) ctx.win(`Yangi rekord: ${sc}! ${detail}.`); else ctx.done(`O'yin tugadi. Ochko: ${sc}. ${detail}.`, 'lu:flag');
+        const g0 = games;
+        ctx.after(() => { if (g0 === games && state === 'over') ovl({ title: rec ? 'Yangi rekord!' : "O'yin tugadi", big: sc, text: `Rekord: ${best ?? '—'}` + (avg ? ` · O'rtacha bosish: ${avg} s` : ''), button: "Qayta o'ynash", onClick: begin }, rec ? 'gi:trophy' : 'gi:brainstorm', rec ? '#ffd166' : '#b48cff'); }, 800);
         return;
       }
+      inputTimes.push(performance.now() - inputStart); inputStart = performance.now();
       pos++; renderDots();
       if (pos >= seq.length) {
-        state = 'show'; hub('lu:check', "To'g'ri!"); ctx.sound('coin');
+        state = 'show'; hub('lu:check', "To'g'ri!"); ctx.sound('coin'); ctx.status(`To'g'ri! Endi ${seq.length + 1} ta rang bo'ladi`);
         if (best != null && seq.length > best && !recordToast) { recordToast = true; ctx.toast('Yangi rekord!'); }
         seq.push(U.rand(4)); board();
         const my = token; // a new game started meanwhile must not get a second replay

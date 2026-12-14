@@ -7,7 +7,7 @@ GAMES.register({
   cover: '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bubbles-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f5c"/><stop offset="1" stop-color="#0f1a3c"/></linearGradient><radialGradient id="bubbles-a" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff2d0"/><stop offset=".4" stop-color="#ffb547"/><stop offset="1" stop-color="#b8700f"/></radialGradient><radialGradient id="bubbles-b" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#d4fff0"/><stop offset=".4" stop-color="#5ad1a6"/><stop offset="1" stop-color="#1f7d5f"/></radialGradient><radialGradient id="bubbles-c" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#e3edff"/><stop offset=".4" stop-color="#6ea8ff"/><stop offset="1" stop-color="#2a56a8"/></radialGradient><radialGradient id="bubbles-d" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#ffe0ea"/><stop offset=".4" stop-color="#ff6b9a"/><stop offset="1" stop-color="#a82a55"/></radialGradient><filter id="bubbles-f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><g id="bubbles-s"><ellipse cx="-5" cy="-6" rx="5" ry="3.2" fill="#fff" opacity=".75" transform="rotate(-30)"/></g></defs><rect width="320" height="200" fill="url(#bubbles-bg)"/><g fill="none" stroke="#fff" stroke-opacity=".06"><circle cx="40" cy="160" r="24"/><circle cx="290" cy="120" r="30"/></g><g><circle cx="22" cy="16" r="16" fill="url(#bubbles-a)"/><circle cx="56" cy="16" r="16" fill="url(#bubbles-c)"/><circle cx="90" cy="16" r="16" fill="url(#bubbles-c)"/><circle cx="124" cy="16" r="16" fill="url(#bubbles-d)"/><circle cx="158" cy="16" r="16" fill="url(#bubbles-b)"/><circle cx="192" cy="16" r="16" fill="url(#bubbles-a)"/><circle cx="226" cy="16" r="16" fill="url(#bubbles-d)"/><circle cx="260" cy="16" r="16" fill="url(#bubbles-c)"/><circle cx="294" cy="16" r="16" fill="url(#bubbles-b)"/><circle cx="39" cy="45" r="16" fill="url(#bubbles-b)"/><circle cx="73" cy="45" r="16" fill="url(#bubbles-c)"/><circle cx="107" cy="45" r="16" fill="url(#bubbles-d)"/><circle cx="175" cy="45" r="16" fill="url(#bubbles-a)"/><circle cx="243" cy="45" r="16" fill="url(#bubbles-a)"/><circle cx="277" cy="45" r="16" fill="url(#bubbles-d)"/><circle cx="56" cy="74" r="16" fill="url(#bubbles-c)"/><circle cx="260" cy="74" r="16" fill="url(#bubbles-a)"/></g><g fill="#fff" opacity=".7"><circle cx="16" cy="10" r="4"/><circle cx="50" cy="10" r="4"/><circle cx="84" cy="10" r="4"/><circle cx="118" cy="10" r="4"/><circle cx="152" cy="10" r="4"/><circle cx="186" cy="10" r="4"/><circle cx="220" cy="10" r="4"/><circle cx="254" cy="10" r="4"/><circle cx="288" cy="10" r="4"/><circle cx="33" cy="39" r="4"/><circle cx="67" cy="39" r="4"/><circle cx="101" cy="39" r="4"/><circle cx="169" cy="39" r="4"/><circle cx="237" cy="39" r="4"/><circle cx="271" cy="39" r="4"/><circle cx="50" cy="68" r="4"/><circle cx="254" cy="68" r="4"/></g><circle cx="141" cy="48" r="26" fill="#6ea8ff" opacity=".6" filter="url(#bubbles-f)"/><g fill="#6ea8ff"><circle cx="141" cy="48" r="10" fill="none" stroke="#cfe0ff" stroke-width="3"/><circle cx="120" cy="34" r="3"/><circle cx="162" cy="30" r="2.5"/><circle cx="160" cy="66" r="3"/><circle cx="124" cy="64" r="2"/><circle cx="141" cy="24" r="2"/></g><g fill="#6ea8ff" opacity=".35"><circle cx="152" cy="96" r="9"/><circle cx="156" cy="116" r="7"/><circle cx="158" cy="134" r="5"/></g><g fill="#ffb547"><circle cx="165" cy="150" r="2.5"/><circle cx="170" cy="134" r="2.5" opacity=".8"/><circle cx="176" cy="118" r="2.5" opacity=".6"/><circle cx="181" cy="102" r="2.5" opacity=".4"/></g><circle cx="148" cy="78" r="15" fill="url(#bubbles-c)"/><use href="#bubbles-s" x="148" y="78"/><path d="M130 200 v-18 a30 30 0 0 1 60 0 v18z" fill="#2b3566" stroke="#4a5590" stroke-width="2"/><rect x="154" y="140" width="12" height="34" rx="5" fill="#8a96c8" transform="rotate(14 160 176)"/><circle cx="160" cy="176" r="15" fill="url(#bubbles-a)"/><use href="#bubbles-s" x="160" y="176"/><circle cx="214" cy="186" r="10" fill="url(#bubbles-d)"/></svg>',
   players: '1 kishi',
   desc: "Rangli pufakchalarni otib, bir xil rangdagi 3 tadan ko'pini yorib yuboring.",
-  rules: "Pastdagi to'pdan pufakcha otasiz — u boshqa pufakchalarga yopishadi.\nBir xil rangdagi 3 yoki undan ko'p pufakcha tutashsa yoriladi (+10 har biri).\nShiftga ulanmay qolgan pufakchalar pastga tushib ketadi (+20 har biri).\nBir necha marta behuda otsangiz (pastdagi nuqtalar), yuqoridan yangi qator tushadi.\nPufakchalar qizil chiziqqa yetsa o'yin tugaydi. Hammasini tozalasangiz — keyingi bosqich (+200 × bosqich).\nSichqoncha: nishonga oling va bosing. Telefon: barmoqni bosib turing, nishonga oling va qo'yib yuboring.\nKlaviatura: ← → — burchak, Space yoki ↑ — otish, X yoki ↓ — almashtirish, P — pauza.\nPastdagi kichik «keyingi» pufakchani bosib ham almashtirish mumkin.",
+  rules: "Pastdagi to'pdan pufakcha otasiz — u boshqa pufakchalarga yopishadi.\nBir xil rangdagi 3 yoki undan ko'p pufakcha tutashsa yoriladi (+10 har biri).\nShiftga ulanmay qolgan pufakchalar pastga tushib ketadi (+20 har biri).\nBir necha marta behuda otsangiz (pastdagi nuqtalar), yuqoridan yangi qator tushadi.\nPufakchalar qizil chiziqqa yetsa o'yin tugaydi. Hammasini tozalasangiz — keyingi bosqich (+200 × bosqich).\nSichqoncha: nishonga oling va bosing. Telefon: barmoqni bosib turing, nishonga oling va qo'yib yuboring.\nKlaviatura: ← → — burchak, Space yoki ↑ — otish, X yoki ↓ — almashtirish, P — pauza.\nPastdagi kichik «keyingi» pufakchani bosib ham almashtirish mumkin.\nBosqich tozalangach Enter yoki Space — keyingi bosqich. Oxirida otishlar aniqligi, yorilgan va tushirilgan pufakchalar ko'rsatiladi.",
   start(root, ctx) {
     // ---- icon helpers (no emoji): overlay with icon node, labelled buttons/scoreboard
     const OV = (p, o) => { const ic = o.icon; const ov = U.overlay(p, Object.assign({}, o, { icon: null })); if (ic) { const [n, c] = ic.split('|'); ov.prepend(U.el('div', { style: `line-height:0;filter:drop-shadow(0 0 16px ${c}99);animation:pop .35s var(--ease) both` }, [U.icon(n, { size: 60, color: c })])); } return ov; };
@@ -20,7 +20,7 @@ GAMES.register({
     const DARK = ['#a3202a', '#b8700f', '#1f8a64', '#2560a8', '#6a3cc0', '#b0306e'];
     let state = 'idle', grid, shift, level = 1, score = 0, nColors, cur, next, shot, angle = Math.PI / 2, misses = 0, missLimit = 5;
     let falling = [], parts = [], pops = [], rings = [], keys = {}, shake = 0, t = 0, dropAnim = 0, recoil = 0;
-    let best = U.best('bubbles'), recordBeaten = false;
+    let best = U.best('bubbles'), recordBeaten = false, gid = 0, st = { shots: 0, misses: 0, popped: 0, dropped: 0, bigDrop: 0 };
 
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
     const newBtn = U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin']);
@@ -61,7 +61,7 @@ GAMES.register({
     }
     function clearOv() { wrap.querySelectorAll('.overlay').forEach(o => o.remove()); }
     function newGame() {
-      level = 1; score = 0; falling = []; parts = []; pops = []; rings = []; recordBeaten = false; buildLevel();
+      gid++; level = 1; score = 0; falling = []; parts = []; pops = []; rings = []; recordBeaten = false; shot = null; st = { shots: 0, misses: 0, popped: 0, dropped: 0, bigDrop: 0 }; buildLevel();
       state = 'play'; setBtn(pauseBtn, 'lu:pause', 'Pauza'); clearOv(); ctx.status('3 ta bir xil rangni tutashtiring!'); ctx.sound('click'); board();
     }
     function togglePause() {
@@ -78,16 +78,24 @@ GAMES.register({
       for (let r = 0; r < MAXR; r++) for (let c = 0; c < rowLen(r); c++) if (grid[r][c] != null && Math.random() < .5) burst(cx(r, c), cy(r), grid[r][c], 3, 120);
       const old = best; if (score > 0) best = U.best('bubbles', score);
       const rec = score > 0 && (old == null || score > old); board();
+      const g0 = gid, acc = st.shots ? Math.round(100 * (st.shots - st.misses) / st.shots) : 0;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('O\'yin tugadi. Ochko: ' + score);
-        OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'gi:bubbles|#6ea8ff', title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: `Bosqich: ${level} · Rekord: ${best ?? '—'}`, button: 'Qayta o\'ynash', onClick: () => newGame() });
+        if (g0 !== gid) return;
+        const sum = `Ochko: ${score} · ${level}-bosqich · Yorilgan: ${st.popped} · Tushirilgan: ${st.dropped}`;
+        if (rec) ctx.win('Yangi rekord! ' + sum); else ctx.done('Pufakchalar chiziqqa yetdi. ' + sum, 'lu:flag');
+        OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'gi:bubbles|#6ea8ff', title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: `Bosqich: ${level} · Otishlar: ${st.shots} (aniqlik ${acc}%) · Yorilgan: ${st.popped} · Tushirilgan: ${st.dropped} · Eng katta tushish: ${st.bigDrop} · Rekord: ${best ?? '—'}`, button: 'Qayta o\'ynash', onClick: () => newGame() });
       }, 600);
     }
     function levelClear() {
       addScore(200 * level); state = 'between'; board(); ctx.sound('win'); U.confetti(80);
       pops.push({ x: W / 2, y: H / 2, txt: '+' + 200 * level, col: '#ffd166', life: 1.4 });
       ctx.status(`${level}-bosqich tozalandi!`);
-      ctx.after(() => OV(wrap, { icon: 'lu:party-popper|#ffb547', title: `${level}-bosqich tozalandi!`, big: score, text: 'Keyingi bosqichda ranglar ko\'proq va qatorlar tezroq tushadi.', button: 'Keyingi bosqich', onClick: () => { level++; buildLevel(); state = 'play'; clearOv(); ctx.status(`${level}-bosqich`); board(); } }), 700);
+      const g0 = gid;
+      ctx.after(() => { if (g0 === gid && state === 'between') OV(wrap, { icon: 'lu:party-popper|#ffb547', title: `${level}-bosqich tozalandi!`, big: score, text: 'Keyingi bosqichda ranglar ko\'proq va qatorlar tezroq tushadi. (Enter yoki Space)', button: 'Keyingi bosqich', onClick: nextLevel }); }, 700);
+    }
+    function nextLevel() {
+      if (state !== 'between') return;
+      level++; buildLevel(); state = 'play'; clearOv(); ctx.status(`${level}-bosqich: ${nColors} xil rang, ${missLimit} ta behuda otishdan so'ng yangi qator`); ctx.sound('click'); board();
     }
     function burst(x, y, col, n, sp) {
       for (let i = 0; i < n && parts.length < 220; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .4 + Math.random() * .4, max: .8, c: Math.random() < .3 ? LIGHT[col] : PAL[col], r: 1.5 + Math.random() * 3 }); }
@@ -96,7 +104,7 @@ GAMES.register({
     function fire() {
       if (state !== 'play' || shot) return;
       shot = { x: LX, y: LY, vx: Math.cos(angle) * SPEED, vy: -Math.sin(angle) * SPEED, col: cur, trail: [] };
-      cur = next; next = randColor(); recoil = 1; ctx.sound('flip');
+      cur = next; next = randColor(); recoil = 1; st.shots++; ctx.sound('flip');
     }
     function swap() { if (state === 'play' && !shot) { const tmp = cur; cur = next; next = tmp; ctx.sound('click'); } }
     function touches(x, y) {
@@ -135,12 +143,13 @@ GAMES.register({
         for (let a = 0; a < MAXR; a++) for (let b = 0; b < COLS; b++) if (grid[a][b] != null && !keep.has(a + ',' + b)) {
           falling.push({ x: cx(a, b), y: cy(a), vx: (Math.random() - 0.5) * 140, vy: -60 - Math.random() * 100, col: grid[a][b], rot: 0 }); grid[a][b] = null; pts += 20; dropped++;
         }
-        addScore(pts);
+        addScore(pts); st.popped += group.length; st.dropped += dropped; st.bigDrop = Math.max(st.bigDrop, dropped);
+        if (dropped >= 3) ctx.status(`Zo'r! ${group.length} ta yorildi, ${dropped} ta tushib ketdi (+${pts})`);
         pops.push({ x: sx / group.length, y: sy / group.length, txt: '+' + pts, col: dropped ? '#ffd166' : '#fff', life: 1.1 });
         ctx.sound(dropped ? 'coin' : 'pop'); if (dropped >= 3) shake = 6;
       } else {
         ctx.sound('place'); rings.push({ x: cx(r, c), y: cy(r), col, life: .2 });
-        misses++;
+        misses++; st.misses++;
         if (misses >= missLimit) { misses = 0; addRow(); }
       }
       board();
@@ -278,8 +287,9 @@ GAMES.register({
       keys[e.key] = true;
       if (e.repeat) return;
       if (e.key === 'p' || e.key === 'P') togglePause();
-      else if (e.key === ' ' || e.key === 'ArrowUp') { if (state === 'pause') togglePause(); else fire(); }
+      else if (e.key === ' ' || e.key === 'ArrowUp') { if (state === 'pause') togglePause(); else if (state === 'between') nextLevel(); else fire(); }
       else if (e.key === 'Enter' && (state === 'idle' || state === 'over')) newGame();
+      else if (e.key === 'Enter' && state === 'between') nextLevel();
       else if (e.key === 'x' || e.key === 'X' || e.key === 'ArrowDown') swap();
     });
     ctx.on(window, 'keyup', e => { keys[e.key] = false; });

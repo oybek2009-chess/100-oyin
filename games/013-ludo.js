@@ -39,7 +39,8 @@ GAMES.register({
     const FINPOS = [[7.5, 6.55], [6.55, 7.5], [7.5, 8.45], [8.45, 7.5]];
     const FIN = 56;
     let tok, players, human, turn, roll, phase, over, busy, winner = -1, mode = 'ai3', lastMoved = null;
-    let vis, hop, pulse = 0, hoverK = -1;
+    let vis, hop, pulse = 0, hoverK = -1, gid = 0, rolls = 0, capsBy = [0, 0, 0, 0];
+    const later = (fn, ms) => { const my = gid; ctx.after(() => { if (my === gid) fn(); }, ms); };
 
     root.append(U.el('style', { html: `
       .g-ludo{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
@@ -117,6 +118,7 @@ GAMES.register({
       return pick;
     }
     function reset() {
+      gid++; rolls = 0; capsBy = [0, 0, 0, 0];
       players = mode === 'ai1' || mode === 'p2' ? [0, 2] : [0, 1, 2, 3];
       human = mode === 'ai3' || mode === 'ai1' ? [0] : players.slice();
       tok = [0, 1, 2, 3].map(() => [-1, -1, -1, -1]);
@@ -141,18 +143,18 @@ GAMES.register({
       ctx.status(human.length === 1 && turn === 0 ? 'Sizning navbatingiz — ' + t : (human.length === 1 ? 'Kompyuter (' + NAMES[turn].toLowerCase() + ') ' + t : NAMES[turn] + ': ' + t));
     }
     function doRoll() {
-      roll = U.randInt(1, 6);
+      roll = U.randInt(1, 6); if (turn === 0) rolls++;
       ctx.sound('roll');
       die.classList.remove('roll'); void die.offsetWidth; die.classList.add('roll');
       U.setDie(die, roll);
       const ms = movable(turn, roll);
       if (!ms.length) {
         phase = 'wait'; busy = true; upd(who(turn) + ': ' + roll + ' — yurish yo\'q');
-        ctx.after(() => { busy = false; nextTurn(false); }, 900);
+        later(() => { busy = false; nextTurn(false); }, 900);
         return;
       }
       phase = 'move';
-      if (!isHuman(turn)) { busy = true; upd(); ctx.after(() => { busy = false; moveTok(aiChoose(turn, roll, ms)); }, 650); return; }
+      if (!isHuman(turn)) { busy = true; upd(); later(() => { busy = false; moveTok(aiChoose(turn, roll, ms)); }, 650); return; }
       if (ms.length === 1 && tok[turn][ms[0]] >= 0 && movable(turn, roll).length === 1) upd('Faqat bitta tosh yura oladi — uni bosing.');
       else upd('');
     }
@@ -160,24 +162,25 @@ GAMES.register({
     function moveTok(k) {
       const c = turn, p = tok[c][k];
       phase = 'anim'; busy = true; lastMoved = [c, k]; upd();
-      if (p < 0) { tok[c][k] = 0; hop[c][k] = 1; ctx.sound('place'); return ctx.after(() => land(c, k), 300); }
+      if (p < 0) { tok[c][k] = 0; hop[c][k] = 1; ctx.sound('place'); return later(() => land(c, k), 300); }
       let steps = roll;
       const step = () => {
         tok[c][k]++; steps--; hop[c][k] = 1; ctx.sound('tick');
-        if (steps > 0) ctx.after(step, 170); else ctx.after(() => land(c, k), 150);
+        if (steps > 0) later(step, 170); else later(() => land(c, k), 150);
       };
-      ctx.after(step, 40);
+      later(step, 40);
     }
     function land(c, k) {
       const caps = captureAt(c, tok[c][k]);
       for (const [o, q] of caps) tok[o][q] = -1;
+      if (caps.length) capsBy[c] += caps.length;
       let msg = '';
       if (caps.length) { ctx.sound('capture'); msg = who(c) + ' ' + caps.map(([o]) => NAMES[o].toLowerCase()).join(', ') + ' toshini urib, bazaga qaytardi!'; msgIc = 'gi:spiky-explosion'; }
       else if (tok[c][k] === FIN) { ctx.sound('coin'); msg = who(c) + ': tosh uyga yetdi!'; msgIc = 'gi:house'; }
       busy = false;
       if (tok[c].every(p => p === FIN)) {
         over = true; winner = c; phase = 'over'; upd(msg);
-        if (human.length === 1) winner === 0 ? ctx.win('Siz yutdingiz! Barcha toshlar uyda') : ctx.lose('Yutqazdingiz — ' + NAMES[winner] + ' birinchi bo\'ldi');
+        if (human.length === 1) winner === 0 ? ctx.win(`Siz yutdingiz! Barcha toshlar uyda (${rolls} ta zar, ${capsBy[0]} ta urish)`) : ctx.lose('Yutqazdingiz — ' + NAMES[winner] + ` birinchi bo'ldi. Uyda: ${tok[0].filter(p => p === FIN).length}/4`);
         else ctx.win(NAMES[winner] + ' yutdi!');
         return;
       }
@@ -191,7 +194,7 @@ GAMES.register({
     function maybeAI() {
       if (over || isHuman(turn)) return;
       busy = true; upd();
-      ctx.after(() => { busy = false; doRoll(); }, 700);
+      later(() => { busy = false; doRoll(); }, 700);
     }
     function pickAt(e) {
       const pt = U.pos(canvas, e, W, W);

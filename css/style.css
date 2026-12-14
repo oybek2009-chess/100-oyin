@@ -160,6 +160,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .status:empty{visibility:hidden}
 .status.flash{animation:flash .5s var(--ease)}
 .status.win{background:linear-gradient(180deg,rgba(255,181,71,.22),rgba(255,181,71,.08));border-color:rgba(255,181,71,.5);color:#ffe2b0}
+.status.done{background:linear-gradient(180deg,rgba(110,168,255,.18),rgba(110,168,255,.06));border-color:rgba(110,168,255,.45);color:#d6e6ff}
 .status.lose{background:linear-gradient(180deg,rgba(255,107,107,.18),rgba(255,107,107,.06));border-color:rgba(255,107,107,.45);color:#ffd0d0}
 @keyframes flash{0%{transform:scale(.97);opacity:.6}100%{transform:none;opacity:1}}
 .stage{position:relative;padding:22px 16px 26px;border-radius:var(--r-xl);background:

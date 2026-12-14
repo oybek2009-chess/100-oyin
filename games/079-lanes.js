@@ -7,7 +7,7 @@ GAMES.register({
   cover: '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="lanes-road" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2e45"/><stop offset=".5" stop-color="#383d5c"/><stop offset="1" stop-color="#2a2e45"/></linearGradient><linearGradient id="lanes-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5a3c"/><stop offset="1" stop-color="#163f2e"/></linearGradient><linearGradient id="lanes-me" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c22a3a"/><stop offset=".5" stop-color="#ff5a5a"/><stop offset="1" stop-color="#c22a3a"/></linearGradient><linearGradient id="lanes-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f62b8"/><stop offset=".5" stop-color="#6ea8ff"/><stop offset="1" stop-color="#2f62b8"/></linearGradient><linearGradient id="lanes-y" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8780f"/><stop offset=".5" stop-color="#ffb547"/><stop offset="1" stop-color="#b8780f"/></linearGradient><linearGradient id="lanes-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient><g id="lanes-car"><rect x="-15" y="-27" width="30" height="54" rx="9"/><rect x="-11" y="-14" width="22" height="11" rx="3" fill="#1b2440" opacity=".85"/><rect x="-11" y="10" width="22" height="8" rx="3" fill="#1b2440" opacity=".85"/><rect x="-18" y="-20" width="4" height="11" rx="2" fill="#111"/><rect x="14" y="-20" width="4" height="11" rx="2" fill="#111"/><rect x="-18" y="10" width="4" height="11" rx="2" fill="#111"/><rect x="14" y="10" width="4" height="11" rx="2" fill="#111"/></g></defs><rect width="320" height="200" fill="url(#lanes-grass)"/><g fill="#2a7a50" opacity=".6"><circle cx="24" cy="30" r="14"/><circle cx="40" cy="120" r="18"/><circle cx="292" cy="60" r="16"/><circle cx="286" cy="160" r="13"/></g><g fill="#5ad1a6" opacity=".35"><circle cx="20" cy="26" r="6"/><circle cx="36" cy="114" r="8"/><circle cx="288" cy="54" r="7"/></g><rect x="70" width="180" height="200" fill="url(#lanes-road)"/><g fill="#ff5a5a"><rect x="64" y="0" width="6" height="200"/><rect x="250" y="0" width="6" height="200"/></g><g fill="#fff"><rect x="64" y="10" width="6" height="16"/><rect x="64" y="58" width="6" height="16"/><rect x="64" y="106" width="6" height="16"/><rect x="64" y="154" width="6" height="16"/><rect x="250" y="34" width="6" height="16"/><rect x="250" y="82" width="6" height="16"/><rect x="250" y="130" width="6" height="16"/><rect x="250" y="178" width="6" height="16"/></g><g fill="#ffd166"><rect x="128" y="-4" width="4" height="26" rx="2"/><rect x="128" y="46" width="4" height="26" rx="2"/><rect x="128" y="96" width="4" height="26" rx="2"/><rect x="128" y="146" width="4" height="26" rx="2"/><rect x="188" y="20" width="4" height="26" rx="2"/><rect x="188" y="70" width="4" height="26" rx="2"/><rect x="188" y="120" width="4" height="26" rx="2"/><rect x="188" y="170" width="4" height="26" rx="2"/></g><g stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><path d="M88 90v40M236 40v50M110 160v30M212 130v40"/></g><use href="#lanes-car" x="220" y="46" fill="url(#lanes-b)"/><use href="#lanes-car" x="100" y="70" fill="url(#lanes-y)" transform="rotate(180 100 70)"/><path d="M146 124 L132 60 H188 L174 124z" fill="url(#lanes-beam)"/><use href="#lanes-car" x="160" y="150" fill="url(#lanes-me)"/><rect x="157" y="124" width="6" height="52" fill="#fff" opacity=".7"/><g fill="#fff6c8"><circle cx="150" cy="124" r="3"/><circle cx="170" cy="124" r="3"/></g><g fill="#ff3b3b"><rect x="146" y="175" width="7" height="3" rx="1"/><rect x="167" y="175" width="7" height="3" rx="1"/></g><g fill="#c7cbe0" opacity=".4"><circle cx="152" cy="186" r="5"/><circle cx="168" cy="192" r="6"/><circle cx="160" cy="198" r="7"/></g></svg>',
   players: '1 kishi',
   desc: "Uch yo'lakli yo'lda mashinalarni chetlab o'tib, iloji boricha uzoqqa boring.",
-  rules: "Mashinangiz o'zi oldinga harakatlanadi — yo'lak almashtirib, oldingi mashinalarga urilmang.\nTezlik asta-sekin oshib boradi.\nOchko: bosib o'tilgan masofa + har bir quvib o'tilgan mashina uchun +5.\nBitta to'qnashuv — o'yin tugaydi.\nKlaviatura: ← → yoki A / D — yo'lak almashtirish; Space yoki P — pauza.\nSichqoncha/barmoq: maydonning chap yoki o'ng yarmini bosing, yoki chapga/o'ngga suring.\nTelefonda pastdagi chap/o'ng tugmalaridan ham foydalanish mumkin.",
+  rules: "Mashinangiz o'zi oldinga harakatlanadi — yo'lak almashtirib, oldingi mashinalarga urilmang.\nTezlik asta-sekin oshib boradi.\nOchko: bosib o'tilgan masofa + har bir quvib o'tilgan mashina uchun +5.\nBitta to'qnashuv — o'yin tugaydi.\nKlaviatura: ← → yoki A / D — yo'lak almashtirish; Space yoki P — pauza.\nSichqoncha/barmoq: maydonning chap yoki o'ng yarmini bosing, yoki chapga/o'ngga suring.\nTelefonda pastdagi chap/o'ng tugmalaridan ham foydalanish mumkin.\nEnter yoki Space — boshlash / qayta o'ynash. Oxirida masofa, vaqt, eng yuqori tezlik va quvib o'tilgan mashinalar ko'rsatiladi.",
   start(root, ctx) {
     // ---- icon helpers (no emoji): overlay with icon node, labelled buttons/scoreboard
     const OV = (p, o) => { const ic = o.icon; const ov = U.overlay(p, Object.assign({}, o, { icon: null })); if (ic) { const [n, c] = ic.split('|'); ov.prepend(U.el('div', { style: `line-height:0;filter:drop-shadow(0 0 16px ${c}99);animation:pop .35s var(--ease) both` }, [U.icon(n, { size: 60, color: c })])); } return ov; };
@@ -17,7 +17,7 @@ GAMES.register({
     const laneX = l => RX + LW * l + LW / 2;
     const CARCOL = [['#56b4f0', '#2560a8'], ['#a78bfa', '#6a3cc0'], ['#5ad1a6', '#1f8a64'], ['#f472b6', '#b0306e'], ['#e8eaf6', '#9aa0c3'], ['#ffd95a', '#b8900f']];
     let state = 'idle', lane = 1, px = laneX(1), cars = [], speed = 260, dist = 0, passed = 0, spawnD = 300, roadOff = 0, tilt = 0;
-    let parts = [], pops = [], smoke = [], shake = 0, t = 0, best = U.best('lanes'), recordBeaten = false, lastScore = -1;
+    let parts = [], pops = [], smoke = [], shake = 0, t = 0, best = U.best('lanes'), recordBeaten = false, lastScore = -1, gid = 0, runT = 0, topSpeed = 0, changes = 0;
     const deco = Array.from({ length: 14 }, (_, i) => ({ side: i % 2, y: i * 50, kind: U.rand(3), s: .7 + Math.random() * .5 }));
 
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
@@ -41,7 +41,7 @@ GAMES.register({
     }
     function clearOv() { wrap.querySelectorAll('.overlay').forEach(o => o.remove()); }
     function begin() {
-      lane = 1; px = laneX(1); cars = []; speed = 260; dist = 0; passed = 0; spawnD = 300; parts = []; pops = []; smoke = []; recordBeaten = false;
+      gid++; lane = 1; px = laneX(1); cars = []; speed = 260; dist = 0; passed = 0; spawnD = 300; parts = []; pops = []; smoke = []; recordBeaten = false; lastScore = -1; runT = 0; topSpeed = 0; changes = 0;
       state = 'play'; setBtn(pauseBtn, 'lu:pause', 'Pauza'); clearOv(); ctx.status('Mashinalarni chetlab o\'ting!'); ctx.sound('click'); board();
     }
     function togglePause() {
@@ -53,7 +53,7 @@ GAMES.register({
       if (state === 'pause') { togglePause(); return; }
       if (state !== 'play') return;
       const nl = Math.max(0, Math.min(LANES - 1, lane + d));
-      if (nl !== lane) { lane = nl; ctx.sound('tick'); }
+      if (nl !== lane) { lane = nl; changes++; ctx.sound('tick'); }
     }
     function spawnRow() {
       const n = Math.random() < Math.min(0.55, 0.2 + dist / 30000) ? 2 : 1;
@@ -71,13 +71,16 @@ GAMES.register({
       for (let i = 0; i < 12; i++) smoke.push({ x: x + (Math.random() - .5) * 40, y, vx: (Math.random() - .5) * 30, vy: -30 - Math.random() * 40, r: 10 + Math.random() * 10, life: 1.6, max: 1.6 });
       const sc = score(), old = best; if (sc > 0) best = U.best('lanes', sc);
       const rec = sc > 0 && (old == null || sc > old); board();
+      const g0 = gid;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + sc + '!'); else ctx.lose('Avariya! Ochko: ' + sc);
-        OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'gi:bright-explosion|#ff6b6b', title: rec ? 'Yangi rekord!' : 'Avariya!', big: sc, text: `Masofa: ${(dist / 1000).toFixed(1)} km · Quvib o'tildi: ${passed} · Rekord: ${best ?? '—'}`, button: 'Qayta o\'ynash', onClick: () => begin() });
+        if (g0 !== gid) return;
+        const sum = `Ochko: ${sc} · ${(dist / 1000).toFixed(1)} km · ${U.fmtTime(runT)} · quvib o'tildi: ${passed}`;
+        if (rec) ctx.win('Yangi rekord! ' + sum); else ctx.done('Avariya! ' + sum, 'lu:flag');
+        OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'gi:bright-explosion|#ff6b6b', title: rec ? 'Yangi rekord!' : 'Avariya!', big: sc, text: `Masofa: ${(dist / 1000).toFixed(1)} km · Vaqt: ${U.fmtTime(runT)} · Eng yuqori tezlik: ${Math.round(topSpeed / 4)} km/soat · Quvib o'tildi: ${passed} · Yo'lak almashtirish: ${changes} · Rekord: ${best ?? '—'}`, button: 'Qayta o\'ynash', onClick: () => begin() });
       }, 800);
     }
     function update(dt) {
-      speed = Math.min(260 + dist * 0.012, 720);
+      speed = Math.min(260 + dist * 0.012, 720); runT += dt; topSpeed = Math.max(topSpeed, speed);
       dist += speed * dt;
       const tx = laneX(lane), d = tx - px;
       px += Math.sign(d) * Math.min(Math.abs(d), 900 * dt);

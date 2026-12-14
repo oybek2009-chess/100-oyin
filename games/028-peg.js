@@ -10,15 +10,17 @@ GAMES.register({
 Yurish: shpilka qo'shni shpilka ustidan (gorizontal yoki vertikal) bo'sh teshikka sakraydi, ustidan sakralgan shpilka olib tashlanadi.
 Shpilkani bosing — u ko'tariladi va borishi mumkin bo'lgan teshiklar yashil bilan ko'rsatiladi; so'ng o'sha teshikni bosing.
 Yurishi mumkin bo'lgan shpilkalar ozgina yorqinroq ko'rinadi.
-Maqsad: faqat 1 ta shpilka qoldirish (markazda qolsa — mukammal!). 2–3 ta qolsa ham yaxshi natija.
-«Bekor» — yurishni bekor qilish (Ctrl+Z ham). Taxta: «Xoch» (32 ta) yoki «Kichik» (osonroq, 20 ta).`,
+Maqsad: faqat 1 ta shpilka qoldirish (oxirgi shpilka boshidagi bo'sh teshikda qolsa — mukammal!). 2–3 ta qolsa ham yaxshi natija.
+«Bekor» — yurishni bekor qilish (Ctrl+Z ham), «Qaytadan» — taxtani boshlang'ich holatga qaytarish.
+Taxta: «Xoch» (klassik, 32 ta shpilka, bo'sh teshik markazda) yoki «Kichik» (4×4, 15 ta shpilka, bo'sh teshik chetda — osonroq). Ikkalasi ham 1 tagacha yechiladi.`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="peg-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2346"/><stop offset="1" stop-color="#0a0c1a"/></linearGradient><radialGradient id="peg-wood" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#b47a44"/><stop offset=".6" stop-color="#7a4a22"/><stop offset="1" stop-color="#4a2a12"/></radialGradient><radialGradient id="peg-m" cx="34%" cy="28%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#a8d0ff"/><stop offset=".6" stop-color="#4f86e0"/><stop offset="1" stop-color="#1d3f8a"/></radialGradient><radialGradient id="peg-s" cx="34%" cy="28%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#ffe1a3"/><stop offset=".6" stop-color="#ffb547"/><stop offset="1" stop-color="#a8620c"/></radialGradient></defs><rect width="320" height="200" fill="url(#peg-bg)"/><g transform="translate(160 104)"><ellipse rx="138" ry="86" cy="10" fill="#000" opacity=".45"/><ellipse rx="138" ry="84" fill="url(#peg-wood)"/><ellipse rx="128" ry="76" fill="none" stroke="#ffdcaa" stroke-opacity=".15" stroke-width="2"/><ellipse cx="-30" cy="-52" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-30" cy="-59" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="-52" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="0" cy="-59" r="10" fill="url(#peg-m)"/><ellipse cx="30" cy="-52" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="30" cy="-59" r="10" fill="url(#peg-m)"/><ellipse cx="-30" cy="-33" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-30" cy="-40" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="-33" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="0" cy="-40" r="10" fill="url(#peg-m)"/><ellipse cx="30" cy="-33" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="30" cy="-40" r="10" fill="url(#peg-m)"/><ellipse cx="-90" cy="-14" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-90" cy="-21" r="10" fill="url(#peg-m)"/><ellipse cx="-60" cy="-14" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-60" cy="-21" r="10" fill="url(#peg-m)"/><ellipse cx="-30" cy="-14" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-30" cy="-21" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="-19" rx="6" ry="4" fill="#1a0f07"/><ellipse cx="30" cy="-14" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="30" cy="-21" r="10" fill="url(#peg-m)"/><ellipse cx="60" cy="-14" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="60" cy="-21" r="10" fill="url(#peg-m)"/><ellipse cx="90" cy="-14" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="90" cy="-21" r="10" fill="url(#peg-m)"/><ellipse cx="-90" cy="5" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-90" cy="-2" r="10" fill="url(#peg-m)"/><ellipse cx="-60" cy="5" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-60" cy="-2" r="10" fill="url(#peg-m)"/><ellipse cx="-30" cy="5" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-30" cy="-2" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="0" rx="6" ry="4" fill="#1a0f07"/><ellipse cx="30" cy="0" rx="6" ry="4" fill="#1a0f07"/><ellipse cx="60" cy="5" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="60" cy="-2" r="10" fill="url(#peg-m)"/><ellipse cx="90" cy="5" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="90" cy="-2" r="10" fill="url(#peg-m)"/><ellipse cx="-90" cy="24" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-90" cy="17" r="10" fill="url(#peg-m)"/><ellipse cx="-60" cy="19" rx="6" ry="4" fill="#1a0f07"/><ellipse cx="-30" cy="24" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-30" cy="17" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="24" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="0" cy="17" r="10" fill="url(#peg-m)"/><ellipse cx="30" cy="24" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="30" cy="17" r="10" fill="url(#peg-m)"/><ellipse cx="60" cy="24" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="60" cy="17" r="10" fill="url(#peg-m)"/><ellipse cx="90" cy="24" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="90" cy="17" r="10" fill="url(#peg-m)"/><ellipse cx="-30" cy="38" rx="6" ry="4" fill="#1a0f07"/><ellipse cx="0" cy="43" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="0" cy="36" r="10" fill="url(#peg-m)"/><ellipse cx="30" cy="43" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="30" cy="36" r="10" fill="url(#peg-m)"/><ellipse cx="-30" cy="62" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="-30" cy="55" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="62" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="0" cy="55" r="10" fill="url(#peg-m)"/><ellipse cx="30" cy="62" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle cx="30" cy="55" r="10" fill="url(#peg-m)"/><ellipse cx="0" cy="0" rx="10" ry="6" fill="#5ad1a6" opacity=".35"/><ellipse cx="0" cy="0" rx="6" ry="4" fill="#8af0c8"/><g transform="translate(0 -52)"><ellipse cx="0" cy="20" rx="9" ry="3.5" fill="#000" opacity=".3"/><circle r="11" fill="url(#peg-s)"/></g><path d="M12 -48q22 20 -6 42" stroke="#ffd28a" stroke-width="2.5" fill="none" stroke-dasharray="4 4" stroke-linecap="round"/><circle cx="0" cy="-21" r="13" fill="#ff6b6b" opacity=".25"/></g></svg>`,
   start(root, ctx) {
     const BOARDS = {
       xoch: { N: 7, valid: (r, c) => (r >= 2 && r <= 4) || (c >= 2 && c <= 4), empty: [3, 3] },
-      kichik: { N: 5, valid: (r, c) => (r >= 1 && r <= 3) || (c >= 1 && c <= 3), empty: [2, 2] },
+      // 4×4 square: solvable down to one peg only when the empty hole is a non-corner edge hole
+      kichik: { N: 4, valid: () => true, empties: [[0, 1], [0, 2], [1, 0], [2, 0], [3, 1], [3, 2], [1, 3], [2, 3]] },
     };
-    let kind = 'xoch', N, valid, peg, sel, hist, over, moves;
+    let kind = 'xoch', N, valid, peg, sel, hist, over, moves, empty, secs = 0, gid = 0;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}
       .pg{--cs:52px;display:grid;padding:calc(var(--cs)*.35);border-radius:50%;aspect-ratio:1;align-content:center;justify-content:center;touch-action:manipulation;
@@ -46,6 +48,7 @@ Maqsad: faqat 1 ta shpilka qoldirish (markazda qolsa — mukammal!). 2–3 ta qo
       U.el('button', { class: 'btn sm', onclick: undo }, lbl(U.icon('lu:undo-2'), 'Bekor')),
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, lbl(U.icon('lu:refresh-cw'), 'Qaytadan'))]));
     const sb = U.scoreboard(); sb.classList.add('pg-sb'); root.append(sb);
+    ctx.every(() => { if (moves > 0 && !over) { secs++; drawScore(); } }, 1000);
     const board = U.el('div', { class: 'pg' });
     root.append(board, U.el('div', { class: 'hint-text', text: 'Shpilkani tanlang, so\'ng yashil teshikni bosing' }));
     const DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]];
@@ -53,10 +56,11 @@ Maqsad: faqat 1 ta shpilka qoldirish (markazda qolsa — mukammal!). 2–3 ta qo
 
     function reset() {
       const B = BOARDS[kind]; N = B.N; valid = (r, c) => r >= 0 && r < N && c >= 0 && c < N && B.valid(r, c);
-      peg = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => valid(r, c) && !(r === B.empty[0] && c === B.empty[1])));
-      sel = null; hist = []; over = false; moves = 0;
+      empty = B.empty || U.pick(B.empties);
+      peg = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => valid(r, c) && !(r === empty[0] && c === empty[1])));
+      sel = null; hist = []; over = false; moves = 0; secs = 0; gid++;
       const avail = Math.min((root.clientWidth || innerWidth - 30), 520);
-      const cs = Math.min(60, Math.floor(avail / (N + 0.9)));
+      const cs = Math.min(N < 5 ? 76 : 60, Math.floor(avail / (N + 0.9)));
       board.style.setProperty('--cs', cs + 'px');
       board.style.gridTemplateColumns = `repeat(${N},var(--cs))`;
       board.innerHTML = ''; cells = [];
@@ -93,10 +97,11 @@ Maqsad: faqat 1 ta shpilka qoldirish (markazda qolsa — mukammal!). 2–3 ta qo
       drawScore();
     }
     function drawScore() {
-      const b = U.best('peg-' + kind);
+      const b = U.best('peg-' + (kind === 'kichik' ? 'k4' : kind));
       sb.set([
         { label: 'Qolgan', value: count(), cls: 'p3' },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:footprints'), ' Yurish']), value: moves },
+        { label: U.el('span', { class: 'sbl' }, [U.icon('lu:timer'), ' Vaqt']), value: U.fmtTime(secs) },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:trophy'), ' Rekord']), value: b != null ? b : '–', cls: 'best' },
       ]);
     }
@@ -110,31 +115,31 @@ Maqsad: faqat 1 ta shpilka qoldirish (markazda qolsa — mukammal!). 2–3 ta qo
       }
       if (!sel) return;
       const t = targets(sel[0], sel[1]).find(([a, b]) => a === r && b === c);
-      if (!t) { sel = null; draw(); return; }
+      if (!t) { sel = null; ctx.sound('error'); draw(); return; }
       hist.push(peg.map(row => row.slice()));
       const [sr, sc] = sel, mr = (sr + r) / 2, mc = (sc + c) / 2;
       peg[sr][sc] = false; peg[mr][mc] = false; peg[r][c] = true; moves++;
       ctx.sound('capture');
       sel = targets(r, c).length ? [r, c] : null;
       draw([r, c]);
-      const gone = U.el('div', { class: 'pg-gone' }); cells[mr * N + mc].append(gone); ctx.after(() => gone.remove(), 420);
+      const gone = U.el('div', { class: 'pg-gone' }); cells[mr * N + mc].append(gone); setTimeout(() => gone.remove(), 420);
       checkEnd();
     }
     function checkEnd() {
-      if (anyMove()) { ctx.status(`Qolgan shpilkalar: ${count()}`); return; }
+      if (anyMove()) { ctx.status(`Qolgan shpilkalar: ${count()}` + (sel ? ' · shu shpilka yana sakray oladi' : '')); return; }
       over = true; sel = null; draw();
-      const n = count(), old = U.best('peg-' + kind), b = U.best('peg-' + kind, n, false);
+      const n = count(), old = U.best('peg-' + (kind === 'kichik' ? 'k4' : kind)), b = U.best('peg-' + (kind === 'kichik' ? 'k4' : kind), n, false);
       if (n === 1) {
-        const [cr, cc] = BOARDS[kind].empty;
+        const [cr, cc] = empty;
         cells.forEach(el => { const p = el.querySelector('.pg-p'); if (p) p.classList.add('win'); });
-        ctx.win(peg[cr][cc] ? 'Mukammal! Oxirgi shpilka markazda!' : 'Ajoyib! Faqat 1 ta shpilka qoldi');
-      } else if (n <= 3) ctx.draw(`Yaxshi natija: ${n} ta shpilka qoldi. 1 tagacha tushira olasizmi?`);
+        ctx.win((peg[cr][cc] ? (kind === 'xoch' ? 'Mukammal! Oxirgi shpilka markazda!' : 'Mukammal! Oxirgi shpilka boshidagi teshikda!') : 'Ajoyib! Faqat 1 ta shpilka qoldi') + ` · ${moves} yurish, ${U.fmtTime(secs)}`);
+      } else if (n <= 3) ctx.done(`Yaxshi natija: ${n} ta shpilka qoldi. 1 tagacha tushira olasizmi? «Bekor» bilan qaytib ko'ring`, 'lu:flag');
       else ctx.lose(`Yurish qolmadi — ${n} ta shpilka qoldi. «Bekor» bilan qaytib ko'ring`);
-      if (b === n && old !== n && old != null) ctx.toast('Yangi rekord!');
+      if (n > 1 && b === n && old !== n && old != null) ctx.toast('Yangi rekord!');
     }
     function undo() {
       if (!hist.length) return;
-      peg = hist.pop(); sel = null; over = false; moves--; ctx.sound('move'); draw(); ctx.status(`Qolgan shpilkalar: ${count()}`);
+      peg = hist.pop(); sel = null; over = false; moves--; ctx.sound('move'); draw(); ctx.status(`Bekor qilindi · qolgan shpilkalar: ${count()}`);
     }
     ctx.on(window, 'keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
     reset();

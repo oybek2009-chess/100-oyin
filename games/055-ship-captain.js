@@ -104,16 +104,20 @@ GAMES.register({
     function aiStep() {
       if (over) return;
       doRoll(); render();
-      if (!t.left || (qual() && cargoSum() >= 8)) { later(endTurn, 700); return; }
+      // last round: the computer knows exactly what it needs to beat you
+      const sumOf = p => res[p].reduce((x, y) => x + y, 0), need = sumOf(0) - sumOf(1) + 1;
+      const enough = round === ROUNDS && need <= 12 ? cargoSum() >= need : cargoSum() >= 8;
+      if (!t.left || (qual() && enough)) { later(endTurn, 700); return; }
       ctx.status(qual() ? `Kompyuter: yuk ${cargoSum()}, qayta tashlaydi...` : 'Kompyuter tashlayapti...');
       later(aiStep, 900);
     }
     function finish() {
       over = true; busy = true; render();
       const a = res[0].reduce((x, y) => x + y, 0), b = res[1].reduce((x, y) => x + y, 0);
-      if (a > b) { const w = (U.best('ship-captain') || 0) + 1; U.best('ship-captain', w); render(); ctx.toast('G\'alabalar: ' + w + ''); ctx.win(`Siz yutdingiz! ${a} : ${b}`); }
-      else if (a < b) ctx.lose(`Kompyuter yutdi. ${a} : ${b}`);
-      else ctx.draw(`Durang! ${a} : ${b}`);
+      const q = res.map(r => r.filter(v => v > 0).length), det = ` (yuk ortilgan raundlar: ${q[0]}/${ROUNDS} va ${q[1]}/${ROUNDS}, eng katta yuk: ${Math.max(...res[0])} va ${Math.max(...res[1])})`;
+      if (a > b) { const w = (U.best('ship-captain') || 0) + 1; U.best('ship-captain', w); render(); ctx.toast('G\'alabalar: ' + w + ''); ctx.win(`Siz yutdingiz! ${a} : ${b}` + det); }
+      else if (a < b) ctx.lose(`Kompyuter yutdi. ${a} : ${b}` + det);
+      else ctx.draw(`Durang! ${a} : ${b}` + det);
     }
     function render() {
       const tA = res[0].reduce((x, y) => x + y, 0), tB = res[1].reduce((x, y) => x + y, 0), w = U.best('ship-captain');

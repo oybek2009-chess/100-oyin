@@ -63,10 +63,10 @@ GAMES.register({
       mid,
       U.el('div', { class: 'zone' }, [pHand, U.el('div', { class: 'zh' }, [U.icon('lu:user', { size: 14 }), ' Siz', pTot])]));
     const chipRow = U.el('div', { class: 'bj-chips' }), actRow = U.el('div', { class: 'bj-act' });
-    root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm', onclick: () => { if (phase === 'bet' || phase === 'broke') { chips = 1000; stats = { w: 0, l: 0 }; phase = 'bet'; mid.innerHTML = ''; ctx.sound('click'); ctx.status('Yangi seriya: 1000 ochko. Tikishni tanlang.'); render(); } else ctx.sound('error'); } }, [U.icon('lu:rotate-ccw'), ' Yangi seriya'])]),
+    root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm', onclick: () => { if (phase === 'bet' || phase === 'broke') { chips = 1000; stats = { w: 0, l: 0 }; hands = 0; bjs = 0; peak = 1000; phase = 'bet'; mid.innerHTML = ''; ctx.sound('click'); ctx.status('Yangi seriya: 1000 ochko. Tikishni tanlang.'); render(); } else ctx.sound('error'); } }, [U.icon('lu:rotate-ccw'), ' Yangi seriya'])]),
       sb, felt, chipRow, actRow, U.el('div', { class: 'hint-text' }, 'Enter — tarqatish · H — olish · S — yetarli · D — ×2'));
 
-    let shoe = [], chips = 1000, bet = 50, player = [], dealer = [], phase = 'bet', hidden = true, curBet = 0, shown = { p: 0, d: 0 }, stats = { w: 0, l: 0 };
+    let hands = 0, bjs = 0, peak = 1000, shoe = [], chips = 1000, bet = 50, player = [], dealer = [], phase = 'bet', hidden = true, curBet = 0, shown = { p: 0, d: 0 }, stats = { w: 0, l: 0 };
     const BETS = [[10, '#6ea8ff'], [25, '#5ad1a6'], [50, '#ff6b9a'], [100, '#2b2f45'], [250, '#e59a1f']];
     const val = c => c.rank === 1 ? 1 : Math.min(10, c.rank);
     function total(h) { let s = 0, a = false; for (const c of h) { s += val(c); if (c.rank === 1) a = true; } const soft = a && s + 10 <= 21; return { v: soft ? s + 10 : s, soft }; }
@@ -75,6 +75,7 @@ GAMES.register({
       if (shoe.length < 30) { shoe = []; for (let i = 0; i < 4; i++) shoe.push(...U.deck()); U.shuffle(shoe); ctx.toast('Kartalar qayta aralashtirildi'); }
       return shoe.pop();
     }
+    shoe = []; for (let i = 0; i < 4; i++) shoe.push(...U.deck()); U.shuffle(shoe);
     const chipCol = b => (BETS.find(x => x[0] === b) || BETS[0])[1];
 
     function renderHands() {
@@ -106,11 +107,11 @@ GAMES.register({
       sb.set([
         { label: 'Ochko', value: chips, cls: 'p1', active: phase === 'play' },
         { label: 'Tikish', value: curBet || '—', cls: 'p2' },
-        { label: 'G\'alaba', value: stats.w + ':' + stats.l },
+        { label: 'Yutdi : yutqazdi', value: stats.w + ':' + stats.l },
         { label: 'Rekord', value: b == null ? '—' : b, cls: 'best' },
       ]);
       chipRow.innerHTML = ''; actRow.innerHTML = '';
-      if (phase === 'broke') { actRow.append(U.el('button', { class: 'btn primary lg', onclick: () => { chips = 1000; stats = { w: 0, l: 0 }; phase = 'bet'; mid.innerHTML = ''; ctx.status('Yangi seriya: 1000 ochko.'); render(); } }, [U.icon('lu:rotate-ccw'), ' Qaytadan (1000 ochko)'])); return; }
+      if (phase === 'broke') { actRow.append(U.el('button', { class: 'btn primary lg', onclick: () => { chips = 1000; stats = { w: 0, l: 0 }; hands = 0; bjs = 0; peak = 1000; phase = 'bet'; mid.innerHTML = ''; ctx.status('Yangi seriya: 1000 ochko.'); render(); } }, [U.icon('lu:rotate-ccw'), ' Qaytadan (1000 ochko)'])); return; }
       if (phase === 'bet') {
         if (bet > chips) bet = BETS.map(x => x[0]).filter(b => b <= chips).pop();
         BETS.forEach(([b, c]) => chipRow.append(U.el('button', { class: 'bj-chip' + (b === bet ? ' on' : ''), style: '--c:' + c, disabled: b > chips, 'aria-label': 'Tikish ' + b, onclick: () => { bet = b; ctx.sound('coin'); renderControls(); } }, String(b))));
@@ -183,12 +184,15 @@ GAMES.register({
       else if (p > d) { win = curBet * 2; msg = `${p} : ${d} — siz yutdingiz! +${curBet}`; kind = 'w'; }
       else if (p < d) { msg = `${p} : ${d} — diler yutdi. −${curBet}`; kind = 'l'; }
       else { win = curBet; msg = `${p} : ${d} — durang, tikish qaytdi`; kind = 'd'; }
+      const net = win - curBet; hands++; if (pbj) bjs++;
       chips += win; curBet = 0;
       if (kind === 'w') stats.w++; if (kind === 'l') stats.l++;
       const old = U.best('twenty-one'); U.best('twenty-one', chips, true);
       if (old != null && chips > old) ctx.toast('Yangi rekord!');
-      mid.innerHTML = ''; mid.append(U.el('div', { class: 'res ' + (kind === 'w' ? 'w' : kind === 'l' ? 'l' : '') }, kind === 'w' ? (pbj ? 'BLEKJEK! +' : 'G\'alaba! +') + (win - (pbj ? win / 2.5 : win / 2)) : kind === 'l' ? 'Yutqazdingiz' : 'Durang'));
-      if (chips < BETS[0][0]) { phase = 'broke'; render(); ctx.lose(msg + ' Ochkolar tugadi — seriya yakunlandi.'); return; }
+      mid.innerHTML = ''; mid.append(U.el('div', { class: 'res ' + (kind === 'w' ? 'w' : kind === 'l' ? 'l' : '') }, kind === 'w' ? (pbj ? 'BLEKJEK! +' : 'G\'alaba! +') + net : kind === 'l' ? 'Yutqazdingiz −' + Math.abs(net) : 'Durang'));
+      msg += ` · ${hands}-qo'l, hisob ${stats.w}:${stats.l}`;
+      if (chips < BETS[0][0]) { phase = 'broke'; render(); ctx.lose(`${msg}. Ochkolar tugadi — seriya yakunlandi (${hands} qo'l, eng yuqori: ${peak}).`); return; }
+      peak = Math.max(peak, chips);
       render();
       if (kind === 'w') { ctx.sound('coin'); ctx.win(msg); } else if (kind === 'l') ctx.lose(msg); else ctx.draw(msg);
     }

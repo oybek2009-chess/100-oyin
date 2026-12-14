@@ -22,7 +22,7 @@ GAMES.register({
 <g transform="translate(212 78)"><path d="M0 26V-4" stroke="#3fae80" stroke-width="4"/>${Array.from({length:12},(_,i)=>`<ellipse cx="0" cy="-30" rx="6" ry="14" fill="#ffd166" transform="rotate(${i*30} 0 -6) translate(0 6)"/>`).join('')}<circle cy="-6" r="13" fill="#8a5a2a"/><path d="M-4 18C-16 10-22 16-24 22C-14 24-6 22-4 18Z" fill="#4cc596"/></g>
 <g transform="translate(262 160)"><circle r="22" fill="#ff6b9a"/><text y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#fff">?</text></g>
 </svg>`,
-  rules: "Har bir savolda 2–3 ta rasm (belgi) ko'rsatiladi — ular birgalikda bitta so'z yoki iborani anglatadi.\n4 ta variantdan to'g'risini bosing yoki klaviaturada 1–4 raqamini bosing.\nBir o'yin — 10 ta savol. Savollar 48 ta topishmoqdan tasodifiy tanlanadi.\nTo'g'ri javob — +10 ball, ketma-ket to'g'ri javoblar uchun qo'shimcha +2 ball.\n«Yordam (50/50)» ikkita noto'g'ri variantni olib tashlaydi, lekin bu savol uchun faqat 5 ball beriladi.\nJavobdan keyin «Keyingi» yoki Enter. Oxirida natija va xatolaringiz ko'rsatiladi. Rekord — eng ko'p ball.",
+  rules: "Har bir savolda 2–3 ta rasm (belgi) ko'rsatiladi — ular birgalikda bitta so'z yoki iborani anglatadi.\n4 ta variantdan to'g'risini bosing yoki klaviaturada 1–4 raqamini bosing.\nBir o'yin — 10 ta savol. Savollar 48 ta topishmoqdan tasodifiy tanlanadi.\nTo'g'ri javob — +10 ball, ketma-ket to'g'ri javoblar uchun qo'shimcha +2 ball.\n«Yordam (50/50)» ikkita noto'g'ri variantni olib tashlaydi, lekin bu savol uchun faqat 5 ball beriladi. Klaviatura: H.\nNoto'g'ri variantlar savoldagi rasmlardan foydalanmaydi — to'g'ri javob doim bitta.\nJavobdan keyin «Keyingi» yoki Enter. Oxirida natija va xatolaringiz ko'rsatiladi. Rekord — eng ko'p ball.",
   start(root, ctx) {
     const R = [
       [[['gi:sun', '#ffd166'], ['gi:flowers', '#ffb547']], 'kungaboqar'], [[['gi:bee', '#ffd166'], ['gi:honeypot', '#e0a020']], 'asalari'], [[['gi:fire', '#ff8a3d'], ['gi:fire-extinguisher', '#ff6b6b']], "o't o'chiruvchi"],
@@ -171,19 +171,20 @@ GAMES.register({
       return k;
     })(CSS);
 
-    let qs, qi, score, streak, bestStreak, answered, cur, results, miss, finished, hintUsed, hints;
+    let qs, qi, score, streak, bestStreak, answered, cur, results, miss, finished, hintUsed, hints, qStart = 0, times = [];
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const dots = K.dots(ROUNDS);
     const card = K.card('er-q');
     const optsBox = U.el('div', { style: 'width:100%;max-width:520px;display:flex;justify-content:center' });
     const hintB = U.el('button', { class: 'btn er-hint', onclick: e => { e.currentTarget.blur(); hint(); } }, K.lab('lu:lightbulb', ' Yordam (50/50)'));
     const nextB = U.el('button', { class: 'btn primary lg', onclick: e => { e.currentTarget.blur(); next(); } }, K.lab('lu:arrow-right', ' Keyingi'));
-    root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px' }, K.lab('lu:puzzle', ' 48 ta topishmoq')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]),
+    root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px' }, K.lab('lu:puzzle', ' 48 ta topishmoq')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]),
       sb, dots, card, optsBox, U.el('div', { class: 'er-row' }, [hintB, nextB]));
 
     ctx.on(window, 'keydown', e => {
       if (/^[1-4]$/.test(e.key) && !answered && !finished) { const b = optsBox.querySelectorAll('.choice')[+e.key - 1]; if (b && !b.disabled) b.click(); }
       else if (e.key === 'Enter') { e.preventDefault(); if (finished) reset(); else if (answered) next(); }
+      else if ((e.key === 'h' || e.key === 'H') && !finished) hint();
     });
 
     function drawScore() {
@@ -198,7 +199,7 @@ GAMES.register({
     function reset() {
       K.cancel();
       qs = U.shuffle(R.slice()).slice(0, ROUNDS);
-      qi = -1; score = 0; streak = 0; bestStreak = 0; results = []; miss = []; finished = false; answered = true; hints = 0;
+      qi = -1; score = 0; streak = 0; bestStreak = 0; results = []; miss = []; times = []; finished = false; answered = true; hints = 0;
       next();
     }
     function next() {
@@ -207,7 +208,9 @@ GAMES.register({
       if (qi >= ROUNDS - 1) return finish();
       qi++; answered = false; hintUsed = false;
       const [e, ans] = qs[qi];
-      const wrong = U.shuffle(R.filter(r => r[1] !== ans).map(r => r[1])).slice(0, 3);
+      // distractors never share a picture with the riddle (e.g. «Qorbobo» vs «tug'ilgan kun» both use a present), so exactly one answer fits
+      const used = new Set(e.map(s => s.n));
+      const wrong = U.shuffle(R.filter(r => r[1] !== ans && !r[0].some(s => used.has(s.n))).map(r => r[1])).slice(0, 3);
       const choices = U.shuffle([ans, ...wrong]);
       cur = { e, ans, choices, right: choices.indexOf(ans) };
       card.className = 'qk-card er-q'; card.innerHTML = '';
@@ -219,6 +222,7 @@ GAMES.register({
       hintB.disabled = false; hintB.classList.remove('used'); hintB.style.display = '';
       nextB.style.display = 'none';
       drawScore();
+      qStart = performance.now();
       ctx.status(`${qi + 1}-topishmoq: rasmlar nimani anglatadi?`);
     }
     function hint() {
@@ -234,7 +238,7 @@ GAMES.register({
       answered = true;
       const ok = i === cur.right;
       K.reveal(optsBox.firstChild, cur.right, i);
-      results[qi] = ok;
+      results[qi] = ok; times.push(performance.now() - qStart);
       if (ok) {
         streak++; bestStreak = Math.max(bestStreak, streak);
         const pts = hintUsed ? 5 : 10 + (streak > 1 ? 2 : 0); score += pts;
@@ -257,16 +261,18 @@ GAMES.register({
       const rec = K.record('emoji-riddle', score);
       optsBox.innerHTML = ''; nextB.style.display = 'none'; hintB.style.display = 'none';
       const good = right >= 7;
+      const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1) : '0';
       K.summary(card, {
         icon: right === ROUNDS ? 'lu:trophy' : good ? 'lu:sparkles' : right >= 4 ? 'lu:thumbs-up' : 'lu:smile',
         title: right === ROUNDS ? 'Mukammal! Hammasini topdingiz!' : good ? 'Zo\'r topqirlik!' : right >= 4 ? 'Yomon emas!' : 'Keyingi safar albatta!',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Yordam', hints]],
+        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Eng uzun seriya', bestStreak], ['Yordam', hints], ['O\'rtacha vaqt', avg + ' s']],
         miss, again: reset,
       });
       drawScore();
-      if (good || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball!`);
-      else ctx.lose(`${right}/${ROUNDS} to'g'ri. Yana urinib ko'ring!`);
+      // trophy only for a perfect game or a new record; any other score is a neutral ending
+      if (right === ROUNDS || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball${rec.isNew ? ' (yangi rekord!)' : ''}`);
+      else ctx.done(`${right}/${ROUNDS} to'g'ri — ${score} ball. Rekord: ${rec.best}`);
     }
     reset();
   },

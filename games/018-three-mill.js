@@ -12,7 +12,7 @@ GAMES.register({
     const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8]];
     const ADJ = [[1, 3], [0, 2, 4], [1, 5], [0, 6, 4], [1, 3, 5, 7], [2, 8, 4], [3, 7], [6, 8, 4], [5, 7]];
     const C = k => [16 + (k % 3) * 34, 16 + Math.floor(k / 3) * 34]; // percent coordinates
-    let b, turn, placed, over, mode = 'hard', sel = -1, busy = false, plies, winLine = null, last = -1, lastFrom = -1, anim = null;
+    let b, turn, placed, over, mode = 'hard', sel = -1, busy = false, plies, winLine = null, last = -1, lastFrom = -1, anim = null, gid = 0;
     const wins = [0, 0, 0];
     const css = U.el('style', { text: `
 .g-3m{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
@@ -99,7 +99,7 @@ GAMES.register({
       }
       return U.pick(picks);
     }
-    function reset() { b = Array(9).fill(0); turn = 1; placed = 0; over = false; sel = -1; busy = false; plies = 0; winLine = null; last = -1; lastFrom = -1; anim = null; draw(); upd(); }
+    function reset() { gid++; b = Array(9).fill(0); turn = 1; placed = 0; over = false; sel = -1; busy = false; plies = 0; winLine = null; last = -1; lastFrom = -1; anim = null; draw(); upd(); }
     const nm = p => vsAI() ? (p === 1 ? 'Siz' : 'Kompyuter') : (p === 1 ? 'Oq' : 'Qizil');
     const human = () => !over && !busy && !(vsAI() && turn === 2);
     const inHand = p => p === 1 ? 3 - Math.ceil(placed / 2) : 3 - Math.floor(placed / 2);
@@ -132,12 +132,12 @@ GAMES.register({
       b = applyM(b, m, turn); placed++; plies++; sel = -1; last = m[1]; lastFrom = m[0]; anim = m;
       ctx.sound(m[0] < 0 ? 'place' : 'move');
       const w = winOf(b);
-      if (w) { winLine = w; return end(turn, ''); }
+      if (w) { winLine = w; return end(turn, `(${plies}-yurishda)`); }
       turn = 3 - turn;
       if (!moves(b, turn, placed).length) return end(3 - turn, '(raqib yura olmaydi)');
       if (plies >= 60) return end(0, '(60 yurish)');
       draw(); upd();
-      if (vsAI() && turn === 2) { busy = true; upd(); ctx.after(() => { busy = false; doMove(aiPick(2)); }, 480); }
+      if (vsAI() && turn === 2) { busy = true; upd(); const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; doMove(aiPick(2)); }, 480); }
     }
     function click(i) {
       if (!human()) return;

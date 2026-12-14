@@ -17,8 +17,10 @@ GAMES.register({
     'Istalgan ustunning eng pastki kartasini ochiq karta ustiga qo\'yish mumkin, agar u bir pog\'ona katta yoki kichik bo\'lsa (masti ahamiyatsiz). Masalan, 7 ustiga 6 yoki 8.\n' +
     'A faqat 2 bilan, K faqat Q bilan bog\'lanadi (aylanma yo\'q). Klassik qoida: K (qirol) ustiga hech narsa qo\'yilmaydi.\n' +
     'Yurish qolmasa, kolodadan yangi karta oching. Ketma-ket olingan kartalar — «seriya».\n' +
-    'Hisob: stolda qolgan kartalar soni (qancha kam — shuncha yaxshi). Hammasini tozalasangiz, kolodada qolgan kartalar minus ochko bo\'ladi.\n' +
-    'Boshqaruv: yashil ramkali kartani yoki kolodani bosing. «↶ Bekor» — orqaga.',
+    'Hisob: stolda qolgan kartalar soni (qancha kam — shuncha yaxshi). Hammasini tozalasangiz — g\'alaba, kolodada qolgan kartalar minus ochko bo\'ladi.\n' +
+    'Stol tozalanmasa natija oddiy hisob sifatida yakunlanadi; rekordni yangilasangiz — g\'alaba.\n' +
+    'Boshqaruv: yashil ramkali kartani yoki kolodani bosing. «Bekor» — orqaga.\n' +
+    'Klaviatura: 1–7 — ustunning pastki kartasi, Probel yoki Enter — kolodadan ochish, Z yoki Backspace — bekor qilish.',
   start(root, ctx) {
     root.append(U.el('style', { text: `
 .gf{--cw:min(72px,calc((100vw - 82px)/7));--gap:min(8px,1.2vw);display:flex;flex-direction:column;gap:12px;align-items:center;padding:14px min(14px,2vw) 16px;width:max-content;max-width:100%;box-sizing:border-box}
@@ -58,7 +60,7 @@ GAMES.register({
     const can = c => { const w = st.waste[st.waste.length - 1]; return w.rank !== 13 && Math.abs(c.rank - w.rank) === 1; };
     function deal() {
       const d = U.shuffle(U.deck());
-      st = { tab: Array.from({ length: 7 }, () => d.splice(0, 5)), waste: [d.pop()], stock: d, streak: 0, bestStreak: 0 };
+      st = { tab: Array.from({ length: 7 }, () => d.splice(0, 5)), waste: [d.pop()], stock: d, streak: 0, bestStreak: 0, moves: 0 };
       hist = []; over = false; fresh = true; ctx.sound('flip'); render(); fresh = false;
     }
     const save = () => hist.push(JSON.stringify(st));
@@ -68,7 +70,7 @@ GAMES.register({
       const col = st.tab[i]; if (!col.length) return;
       const c = col[col.length - 1];
       if (!can(c)) { ctx.sound('error'); ctx.status(st.waste[st.waste.length - 1].rank === 13 ? 'K ustiga hech narsa qo\'yilmaydi — kolodadan oching.' : 'Bu karta mos emas (±1 bo\'lishi kerak).'); return; }
-      save(); st.waste.push(col.pop()); st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak);
+      save(); st.waste.push(col.pop()); st.streak++; st.moves++; st.bestStreak = Math.max(st.bestStreak, st.streak);
       ctx.sound(st.streak >= 5 ? 'coin' : 'place');
       if (st.streak === 5 || st.streak === 10) ctx.toast(`Seriya ×${st.streak}!`);
       render();
@@ -111,26 +113,34 @@ GAMES.register({
       const b = U.best('golf');
       sb.set([
         { label: 'Stolda', value: n, cls: 'p1', active: !over },
-        { label: 'Koloda', value: st.stock.length },
         { label: 'Seriya', value: st.streak, cls: 'p2', active: st.streak >= 3 },
+        { label: 'Yurish', value: st.moves },
         { label: 'Rekord', value: b == null ? '—' : b, cls: 'best' },
       ]);
       if (over) return;
       if (n === 0) {
         over = true; const score = -st.stock.length;
         const old = U.best('golf'), bb = U.best('golf', score, false);
-        if (old == null || score < old) ctx.toast('Yangi rekord!');
-        ctx.win(`Stol toza! Hisob: ${score}. Eng uzun seriya: ${st.bestStreak}. Rekord: ${bb}`);
+        if (old != null && score < old) ctx.toast('Yangi rekord!');
+        ctx.win(`Stol toza! Hisob: ${score} (kolodada ${st.stock.length} karta qoldi). ${st.moves} yurish, eng uzun seriya: ${st.bestStreak}. Rekord: ${bb}`);
         render();
       } else if (!st.stock.length && !movable) {
         over = true;
         const old = U.best('golf'), bb = U.best('golf', n, false);
-        if (old == null || n < old) ctx.toast('Yangi rekord!');
-        if (n <= 5) ctx.draw(`Yaxshi natija! Stolda ${n} ta karta qoldi. Rekord: ${bb}`);
-        else ctx.lose(`O'yin tugadi. Stolda ${n} ta karta qoldi. Rekord: ${bb}`);
+        const summary = `${st.moves} yurish, eng uzun seriya: ${st.bestStreak}`;
+        // not cleared: only beating the record counts as a win, otherwise it is a neutral score
+        if (old != null && n < old) ctx.win(`Yangi rekord! Stolda atigi ${n} ta karta qoldi (oldingi: ${old}). ${summary}.`);
+        else ctx.done(`Koloda tugadi. Hisob: ${n} (stolda qolgan kartalar). ${summary}. Rekord: ${bb}`);
         render();
-      } else ctx.status(movable ? `Stolda ${n} karta · yashil kartalarni oling` : 'Yurish yo\'q — kolodani bosing');
+      } else ctx.status(movable ? `Stolda ${n} karta · yashil kartalarni oling` : 'Yurish yo\'q — kolodani bosing (Probel)');
     }
+    // keyboard: 1–7 — ustun, Probel/Enter — kolodadan ochish, Z/Backspace — bekor
+    ctx.on(window, 'keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key >= '1' && e.key <= '7') { e.preventDefault(); playCol(+e.key - 1); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); flip(); }
+      else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { e.preventDefault(); undo(); }
+    });
     deal();
   },
 });

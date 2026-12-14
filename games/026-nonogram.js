@@ -16,7 +16,7 @@ Klaviatura: X — rejimni almashtirish, Ctrl+Z — bekor qilish.
 Har bir jumboq mantiqan yagona yechimga ega — taxmin qilish shart emas.`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"> <defs><linearGradient id="nonogram-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16314a"/><stop offset="1" stop-color="#0b0f22"/></linearGradient> <linearGradient id="nonogram-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#e98c2e"/></linearGradient> <linearGradient id="nonogram-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa8"/><stop offset="1" stop-color="#d83a66"/></linearGradient></defs> <rect width="320" height="200" fill="url(#nonogram-bg)"/> <g transform="translate(96 30)"> <rect x="-2" y="-2" width="164" height="164" rx="6" fill="#151a33" stroke="#8a95d8" stroke-width="2.5"/> <g fill="url(#nonogram-h)"> <rect x="20" y="20" width="20" height="20"/><rect x="40" y="20" width="20" height="20"/><rect x="100" y="20" width="20" height="20"/><rect x="120" y="20" width="20" height="20"/> <rect x="0" y="40" width="80" height="20"/><rect x="80" y="40" width="80" height="20"/> <rect x="0" y="60" width="160" height="20"/> <rect x="20" y="80" width="120" height="20"/> <rect x="40" y="100" width="80" height="20"/> <rect x="60" y="120" width="40" height="20"/> </g> <g stroke="#7a83b8" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15M65 145l10 10M75 145l-10 10M145 145l10 10M155 145l-10 10M5 145l10 10M15 145L5 155"/></g> <g stroke="#0b0f22" stroke-opacity=".5" stroke-width="1"><path d="M20 0v160M40 0v160M60 0v160M100 0v160M120 0v160M140 0v160M0 20h160M0 40h160M0 60h160M0 100h160M0 120h160M0 140h160"/></g> <path d="M80 0v160M0 80h160" stroke="#8a95d8" stroke-width="2"/> </g> <g font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="12" fill="#e9ecff" text-anchor="end"><text x="88" y="44" fill="#5ad1a6" opacity=".6">0</text><text x="88" y="64">2 2</text><text x="88" y="84">8</text><text x="88" y="104">8</text><text x="88" y="124">6</text><text x="88" y="144">4</text><text x="88" y="164">2</text><text x="88" y="184" fill="#5ad1a6" opacity=".6">0</text></g> <g font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="12" fill="#e9ecff" text-anchor="middle"><text x="106" y="22">2</text><text x="126" y="22">4</text><text x="146" y="22">5</text><text x="166" y="22">5</text><text x="186" y="22">5</text><text x="206" y="22">5</text><text x="226" y="22">4</text><text x="246" y="22">2</text></g> </svg>`,
   start(root, ctx) {
-    let N = 5, sol, st, rowClues, colClues, mode = 1, done, secs, started, showErr = false, hist = [], hints = 0;
+    let N = 5, sol, st, rowClues, colClues, mode = 1, done, secs, started, showErr = false, hist = [], hints = 0, gid = 0;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}@media (max-width:520px){.sbl .icon{display:none}}
       .ng{--cs:40px;display:grid;gap:6px;padding:10px;border-radius:18px;background:linear-gradient(160deg,#1d2240,#121528);border:1px solid var(--line2);box-shadow:var(--sh-2);touch-action:none}
@@ -55,7 +55,7 @@ Har bir jumboq mantiqan yagona yechimga ega — taxmin qilish shart emas.`,
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); }, title: 'Yangi' }, lbl(U.icon('lu:refresh-cw'), 'Yangi'))]));
     const sb = U.scoreboard(); sb.classList.add('ng-sb'); root.append(sb);
     const wrap = U.el('div', { class: 'ng' });
-    root.append(wrap, U.el('div', { class: 'hint-text', text: 'Sudrab bir nechta katakni bo\'yang · o\'ng tugma — ✕' }));
+    root.append(wrap, U.el('div', { class: 'hint-text', text: matchMedia('(pointer: coarse)').matches ? 'Sudrab bir nechta katakni bo\'yang · ■ / ✕ — rejim' : 'Sudrab bir nechta katakni bo\'yang · o\'ng tugma — ✕ · X — rejim · Ctrl+Z — bekor' }));
     ctx.every(() => { if (started && !done) { secs++; drawScore(); } }, 1000);
 
     const runs = line => { const out = []; let k = 0; for (const v of line) { if (v === 1) k++; else if (k) { out.push(k); k = 0; } } if (k) out.push(k); return out; };
@@ -120,7 +120,7 @@ Har bir jumboq mantiqan yagona yechimga ega — taxmin qilish shart emas.`,
         if (logicSolvable(rowClues, colClues)) break;
       } while (tries < 600);
       st = Array.from({ length: N }, () => Array(N).fill(0)); // 0 empty, 1 filled, 2 cross
-      done = false; secs = 0; started = false; showErr = false; hist = []; hints = 0;
+      done = false; secs = 0; started = false; showErr = false; hist = []; hints = 0; gid++;
       build();
       ctx.status('Ko\'rsatmalar bo\'yicha rasmni toping');
     }
@@ -241,10 +241,11 @@ Har bir jumboq mantiqan yagona yechimga ega — taxmin qilish shart emas.`,
       cellEls.forEach((e, i) => { e.style.animationDelay = ((i / N | 0) + i % N) * 30 + 'ms'; });
       const old = U.best('nonogram-' + N);
       const b = hints ? old : U.best('nonogram-' + N, secs, false);
+      const my = gid;
       ctx.after(() => {
-        if (!done) return; // a new puzzle was started in the meantime
+        if (!done || my !== gid) return; // a new puzzle was started in the meantime
         drawScore();
-        ctx.win(`Rasm topildi! Vaqt: ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam` : ''));
+        ctx.win(`Rasm topildi! Vaqt: ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam (rekordga hisoblanmadi)` : ''));
         if (!hints && b === secs && old !== secs) ctx.toast('Yangi rekord!');
       }, 600);
     }

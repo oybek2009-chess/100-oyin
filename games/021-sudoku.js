@@ -13,7 +13,7 @@ Bir-biriga zid raqamlar qizil rangda ko'rsatiladi.
 Qoralama rejimida katakka kichik eslatma raqamlar yoziladi (qayta bosilsa — o'chadi).
 Yordam tanlangan (yoki tasodifiy) katakka to'g'ri raqamni qo'yadi. «Bekor» — oxirgi yurishni bekor qilish.
 Klaviatura: strelkalar — tanlash, 1–9 — raqam, Backspace/0 — o'chirish, N — qoralama, H — yordam, Ctrl+Z — bekor qilish.
-Har bir jumboqning yechimi yagona. Rekord — har bir qiyinlik uchun eng tez vaqt.`,
+Har bir jumboqning yechimi yagona. Rekord — har bir qiyinlik uchun eng tez vaqt (yordamsiz yechilganda hisoblanadi).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"> <defs> <radialGradient id="sudoku-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#26306a"/><stop offset="1" stop-color="#0b0e1f"/></radialGradient> <linearGradient id="sudoku-pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3470"/><stop offset="1" stop-color="#161b3d"/></linearGradient> <radialGradient id="sudoku-gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb547" stop-opacity=".55"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient> </defs> <rect width="320" height="200" fill="url(#sudoku-bg)"/> <g transform="translate(160 100) scale(.78) rotate(-12) skewX(8)"> <rect x="-92" y="-92" width="184" height="184" rx="10" fill="#070914" opacity=".55" transform="translate(8 12)"/> <rect x="-92" y="-92" width="184" height="184" rx="10" fill="url(#sudoku-pl)" stroke="#8a95d8" stroke-width="3"/> <rect x="-31" y="-92" width="61" height="184" fill="#6ea8ff" opacity=".08"/> <rect x="-92" y="-31" width="184" height="61" fill="#6ea8ff" opacity=".08"/> <g stroke="#3d4682" stroke-width="1"><path d="M-72-92v184M-52-92v184M-11-92v184M10-92v184M51-92v184M71-92v184M-92-72h184M-92-52h184M-92-11h184M-92 10h184M-92 51h184M-92 71h184"/></g> <g stroke="#8a95d8" stroke-width="3"><path d="M-31-92v184M30-92v184M-92-31h184M-92 30h184"/></g> <circle cx="0" cy="0" r="40" fill="url(#sudoku-gl)"/> <rect x="-10" y="-10" width="20" height="20" rx="3" fill="#4a3d24" stroke="#ffb547" stroke-width="2.5"/> <g font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="15" text-anchor="middle" fill="#e9ecff"> <text x="-82" y="-77">5</text><text x="-41" y="-77">3</text><text x="40" y="-77">7</text><text x="-62" y="-57">6</text><text x="61" y="-57">1</text> <text x="20" y="-36">9</text><text x="-82" y="-16">8</text><text x="81" y="-16">6</text><text x="-41" y="5">4</text><text x="40" y="25">2</text> <text x="-62" y="46">2</text><text x="20" y="66">8</text><text x="-21" y="87">1</text><text x="81" y="87">9</text> <text x="0" y="5" fill="#ffc56b">7</text><text x="-21" y="-36" fill="#ffc56b">4</text><text x="61" y="46" fill="#ffc56b">5</text> </g> <g font-family="Segoe UI,Arial,sans-serif" font-size="6" fill="#9aa3d6" font-weight="700"><text x="-56" y="20">1</text><text x="-46" y="20">3</text><text x="-56" y="28">7</text></g> </g> <g fill="#ffb547" opacity=".5"><circle cx="40" cy="36" r="1.5"/><circle cx="282" cy="160" r="1.5"/><circle cx="270" cy="30" r="1"/><circle cx="56" cy="170" r="1"/></g> </svg>`,
   start(root, ctx) {
     const DIFF = { oson: 40, orta: 32, qiyin: 25 };
@@ -246,8 +246,10 @@ Har bir jumboqning yechimi yagona. Rekord — har bir qiyinlik uchun eng tez vaq
         const b = hints ? old : U.best('sudoku-' + diff, secs, false);
         ctx.after(() => {
           drawScore();
-          ctx.win(`Jumboq yechildi! Vaqt: ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam` : ''));
-          if (!hints && b === secs && old !== secs) ctx.toast('Yangi rekord!');
+          const rec = !hints && b === secs && old !== secs;
+          if (hints) ctx.done(`Jumboq yordam bilan yechildi: ${U.fmtTime(secs)}, ${hints} ta yordam (rekordga hisoblanmaydi)`, 'lu:lightbulb');
+          else ctx.win(`Jumboq yechildi! Vaqt: ${U.fmtTime(secs)}` + (rec ? ' — yangi rekord!' : old != null ? ` (rekord: ${U.fmtTime(old)})` : ''));
+          if (rec) ctx.toast('Yangi rekord!', 2000, 'lu:trophy');
         }, 650);
       } else if (val.every(Boolean)) {
         ctx.status('Jadval to\'ldi, lekin xatolar bor — qizil kataklarni tekshiring.');

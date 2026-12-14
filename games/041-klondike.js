@@ -17,9 +17,11 @@ GAMES.register({
     'Ustunlarda kartalar kamayish tartibida, rangi almashib (qizil–qora) teriladi. Ochiq kartalar ketma-ketligini birga ko\'chirish mumkin.\n' +
     'Bo\'sh ustunga faqat K (qirol) yoki K bilan boshlanadigan ketma-ketlik qo\'yiladi.\n' +
     'Dastani bosing — undan 1 ta (yoki «3 tadan» rejimida 3 ta) karta ochiladi. Dasta tugasa, uni bosib qayta aylantirasiz (cheklovsiz).\n' +
-    'Kartani bir marta bosing — u o\'zi mos joyga o\'tadi. Ikki marta bosing — uyga yuboradi.\n' +
+    'Kartani bir marta bosing — u o\'zi mos joyga o\'tadi (imkon bo\'lsa avval uyga, aks holda ustunga). Ikki marta bosing — faqat uyga yuboradi.\n' +
     'Aniq joy tanlash uchun kartani sudrab olib boring (sichqoncha yoki barmoq).\n' +
     '«Maslahat» mumkin bo\'lgan yurishni ko\'rsatadi, «↶ Bekor» oxirgi yurishni qaytaradi, «Uyga» mumkin bo\'lgan kartalarni uylarga chiqaradi.\n' +
+    'Dasta tugab, barcha kartalar ochilgach, qolgan kartalar avtomatik uylarga chiqadi.\n' +
+    'Klaviatura: Probel — dastadan karta olish, H — maslahat, U — uyga, Ctrl+Z (yoki Z) — bekor qilish.\n' +
     'Rekord — eng kam yurishlar soni (har bir rejim uchun alohida).',
   start(root, ctx) {
     root.append(U.el('style', { text: `
@@ -65,10 +67,10 @@ GAMES.register({
     ]);
     const topEl = U.el('div', { class: 'g7' }), tabEl = U.el('div', { class: 'g7', style: 'margin-top:6px' });
     wrap.append(lbls, topEl, tabEl);
-    const hintLine = U.el('div', { class: 'hint-text' }, 'Bosing — karta o\'zi joyiga o\'tadi · Ikki marta bosing — uyga · Sudrab ham ko\'chirish mumkin');
+    const hintLine = U.el('div', { class: 'hint-text' }, 'Bosing — karta o\'zi joyiga o\'tadi · Sudrab aniq joyga qo\'ying · Probel — dasta, H — maslahat, Z — bekor');
     root.append(tb, sb, wrap, hintLine);
 
-    let st, hist, moves, secs, timerOn, won, pending = null, drag = null, busy = false, fresh = false, flipped = null, hintSel = null;
+    let gen = 0, autoMsg = false, st, hist, moves, secs, timerOn, won, pending = null, drag = null, busy = false, fresh = false, flipped = null, hintSel = null;
     ctx.every(() => { if (timerOn && !won) { secs++; info(); } }, 1000);
     const bestKey = () => drawN === 3 ? 'klondike3' : 'klondike';
 
@@ -83,14 +85,17 @@ GAMES.register({
       const d = U.shuffle(U.deck()).map(c => ({ rank: c.rank, suit: c.suit, up: false }));
       st = { stock: [], waste: [], found: [[], [], [], []], tab: [[], [], [], [], [], [], []] };
       for (let i = 0; i < 7; i++) for (let j = i; j < 7; j++) { const c = d.pop(); if (i === j) c.up = true; st.tab[j].push(c); }
-      st.stock = d; hist = []; moves = 0; secs = 0; timerOn = false; won = false; busy = false; hintSel = null;
+      st.stock = d; hist = []; moves = 0; secs = 0; timerOn = false; won = false; busy = false; hintSel = null; gen++; autoMsg = false;
+      if (pending) { clearTimeout(pending.id); pending = null; }
+      if (drag) { if (drag.ghost) drag.ghost.remove(); drag = null; }
       fresh = true; ctx.sound('flip'); render(); fresh = false;
       ctx.status(drawN === 3 ? 'Dastadan 3 tadan karta ochiladi. Omad!' : 'Kartalar tarqatildi. Omad!');
     }
     const save = () => { hist.push(JSON.stringify(st)); if (hist.length > 500) hist.shift(); };
     function undo() {
       if (!hist.length || won || busy) { ctx.sound('error'); return; }
-      st = JSON.parse(hist.pop()); moves++; ctx.sound('move'); render();
+      st = JSON.parse(hist.pop()); moves++; hintSel = null; ctx.sound('move'); render();
+      ctx.status(`Yurish bekor qilindi (bekor qilish ham yurish hisoblanadi) · ${moves} yurish`);
     }
     function clickStock() {
       if (won || busy) return;
@@ -99,7 +104,12 @@ GAMES.register({
       if (st.stock.length) {
         for (let k = 0; k < drawN && st.stock.length; k++) { const c = st.stock.pop(); c.up = true; st.waste.push(c); }
         ctx.sound('flip'); flipped = 'w';
-      } else { st.stock = st.waste.reverse().map(c => ({ rank: c.rank, suit: c.suit, up: false })); st.waste = []; ctx.sound('move'); }
+      } else {
+        st.stock = st.waste.reverse().map(c => ({ rank: c.rank, suit: c.suit, up: false })); st.waste = []; ctx.sound('move');
+        // a whole pass through the stock without any other move → nothing new can happen
+        st.idle = st.moved ? 0 : (st.idle || 0) + 1; st.moved = false;
+        if (st.idle >= 1) ctx.status('Dastadan butun aylanishda hech qanday yurish bo\'lmadi — yurish qolmagan bo\'lishi mumkin. «Bekor» yoki «Yangi».');
+      }
       moves++; timerOn = true; render(); flipped = null;
     }
     function cardsAt(src) {
@@ -127,8 +137,13 @@ GAMES.register({
         if (col.length && !col[col.length - 1].up) { col[col.length - 1].up = true; flipped = 't' + src.i; }
       }
       (dest.t === 'f' ? st.found[dest.i] : st.tab[dest.i]).push(...cards);
+      st.moved = true; st.idle = 0;
       ctx.sound(dest.t === 'f' ? 'pop' : 'place'); if (flipped && flipped[0] === 't') ctx.after(() => ctx.sound('flip'), 90);
       moves++; timerOn = true; hintSel = null; render(); flipped = null; checkWin();
+      if (!won && !busy && !st.stock.length && !st.waste.length && st.tab.every(col => col.every(c => c.up))) {
+        if (!autoMsg) { autoMsg = true; ctx.toast('Hamma kartalar ochiq — avtomatik yakunlash', 1600, 'lu:sparkles'); }
+        const my = gen; ctx.after(() => { if (my === gen && !busy && !won) autoAll(); }, 250);
+      }
     }
     function findDest(src, foundOnly) {
       const cards = cardsAt(src);
@@ -147,7 +162,8 @@ GAMES.register({
       };
       if (foundOnly) return toF();
       if (cards[0].rank === 1) return toF();
-      return toT() || toF();
+      // single card: prefer the foundation (otherwise a tap could shuttle a card between columns forever)
+      return (cards.length === 1 && toF()) || toT();
     }
     function tryAuto(src, foundOnly) {
       if (won || busy) return;
@@ -184,9 +200,11 @@ GAMES.register({
           const under = st.tab[s.i][s.idx - 1];
           if (s.idx === 0 && !st.tab[i].length) continue; // K from empty to empty — pointless
           if (s.idx === 0 || (under && !under.up)) return { src: s, dest };
+          // moving the run exposes a card that can go to a foundation
+          if (under && under.up && st.found.some(f => fits(under, f))) return { src: s, dest };
         }
       }
-      if (st.stock.length || st.waste.length > 1) return { stock: true };
+      if ((st.stock.length || st.waste.length > 1) && !(st.idle >= 1 && !st.moved)) return { stock: true };
       return null;
     }
     function hint() {
@@ -199,7 +217,9 @@ GAMES.register({
     }
     function autoAll() {
       if (won || busy) return;
+      const my = gen;
       const step = () => {
+        if (my !== gen) return;
         const srcs = [{ t: 'w' }];
         for (let i = 0; i < 7; i++) if (st.tab[i].length) srcs.push({ t: 't', i, idx: st.tab[i].length - 1 });
         for (const s of srcs) {
@@ -216,8 +236,8 @@ GAMES.register({
         const old = U.best(bestKey()), b = U.best(bestKey(), moves, false);
         render();
         wrap.querySelectorAll('.found .pcard').forEach((e, i) => { e.classList.add('done'); e.style.animationDelay = (i * .15) + 's'; });
-        if (old == null || moves < old) ctx.toast('Yangi rekord!');
-        ctx.win(`Pasyans yig'ildi! ${moves} yurish, ${U.fmtTime(secs)}. Rekord: ${b}`);
+        if (old != null && moves < old) ctx.toast('Yangi rekord!');
+        ctx.win(`Pasyans yig'ildi! ${moves} yurish, ${U.fmtTime(secs)}` + (old != null && moves < old ? ' · Yangi rekord!' : ` · Rekord: ${b}`));
       }
     }
     function info() {
@@ -327,6 +347,15 @@ GAMES.register({
       ctx.sound('error'); render();
     };
     ctx.on(window, 'pointerup', endDrag);
+    ctx.on(window, 'keydown', e => {
+      if (e.altKey || e.metaKey) return;
+      const k = e.key.toLowerCase();
+      if (e.ctrlKey) { if (k === 'z') { e.preventDefault(); undo(); } return; }
+      if (k === ' ') { e.preventDefault(); clickStock(); }
+      else if (k === 'z') undo();
+      else if (k === 'h') hint();
+      else if (k === 'u') autoAll();
+    });
     ctx.on(window, 'pointercancel', () => { if (drag) { if (drag.ghost) drag.ghost.remove(); drag = null; render(); } });
 
     deal();

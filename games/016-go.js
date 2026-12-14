@@ -11,7 +11,7 @@ GAMES.register({
   start(root, ctx) {
     const N = 9, C = 46, P = 40, W = P * 2 + C * (N - 1), KOMI = 6.5, FR = 11;
     const LET = 'ABCDEFGHJ';
-    let b, turn, ko, passes, over, vsAI = true, busy = false, last = -1, caps, hover = -1, hist = [], dirty = true;
+    let b, turn, ko, passes, over, vsAI = true, busy = false, last = -1, caps, hover = -1, hist = [], dirty = true, gid = 0;
     const born = new Map(), dying = [];
     const tally = { 1: 0, 2: 0 };
     const NB = [];
@@ -20,7 +20,7 @@ GAMES.register({
     // ---------- UI ----------
     const wrap = U.el('div', { class: 'g-go', style: 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%' });
     wrap.append(U.el('style', { text: `
-      .g-go canvas{background:#5b3814!important;border:1px solid #3a2410!important;border-radius:16px!important;box-shadow:var(--sh-2)!important;width:min(100%,${W}px)!important;cursor:pointer}
+      .g-go canvas{background:#5b3814!important;border:1px solid #3a2410!important;border-radius:16px!important;box-shadow:var(--sh-2)!important;cursor:pointer}
       .g-go .score.p1 small i{background:radial-gradient(circle at 35% 30%,#6b6f7c,#15171f 70%);box-shadow:0 0 0 1px #6c7399}
       .g-go .score.p2 small i{background:radial-gradient(circle at 35% 30%,#fff,#c9cad4 75%)}
     ` }));
@@ -130,7 +130,7 @@ GAMES.register({
     }
     const nm = c => vsAI ? (c === 1 ? 'Siz' : 'Kompyuter') : (c === 1 ? 'Qora' : 'Oq');
     const coord = i => LET[i % N] + (N - Math.floor(i / N));
-    function reset() { b = Array(N * N).fill(0); turn = 1; ko = -1; passes = 0; over = false; busy = false; last = -1; caps = [0, 0, 0]; hist = []; born.clear(); dying.length = 0; dirty = true; upd(); }
+    function reset() { gid++; b = Array(N * N).fill(0); turn = 1; ko = -1; passes = 0; over = false; busy = false; last = -1; caps = [0, 0, 0]; hist = []; born.clear(); dying.length = 0; dirty = true; upd(); }
     function upd(msg) {
       sb.set([
         { label: vsAI ? 'Siz (qora)' : 'Qora', value: caps[1], cls: 'p1', active: !over && turn === 1 },
@@ -148,7 +148,7 @@ GAMES.register({
     function finish() {
       over = true; dirty = true;
       const sc = score(b);
-      const txt = `Qora ${sc.bl} : ${String(sc.wh).replace('.', ',')} Oq`;
+      const txt = `Qora ${sc.bl} : ${String(sc.wh).replace('.', ',')} Oq (${hist.length} yurish)`;
       const w = sc.bl > sc.wh ? 1 : 2; tally[w]++;
       if (vsAI) w === 1 ? ctx.win(`Siz yutdingiz! ${txt}`) : ctx.lose(`Kompyuter yutdi. ${txt}`);
       else ctx.win(`${w === 1 ? 'Qora' : 'Oq'} yutdi! ${txt}`);
@@ -178,7 +178,7 @@ GAMES.register({
     function maybeAI() {
       if (over || !vsAI || turn !== 2) return;
       busy = true; upd();
-      ctx.after(() => { busy = false; const m = aiMove(); if (m < 0) pass(); else play(m); }, 450);
+      const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; const m = aiMove(); if (m < 0) pass(); else play(m); }, 450);
     }
     function undo() {
       if (busy || !hist.length) return;

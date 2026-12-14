@@ -9,7 +9,7 @@ GAMES.register({
   rules: 'Stolda 3–5 qator (uyum) gugurt cho\'plari bor.\nNavbat bilan bitta uyumdan istalgancha (kamida 1 ta) cho\'p olasiz.\nOxirgi cho\'pni olgan o\'yinchi yutadi.\nSichqoncha: cho\'p ustiga boring — shu cho\'p va undan o\'ngdagilar ko\'tariladi; bosing — ular olinadi.\nTeginish: cho\'pni bir marta teging — olinadiganlari belgilanadi; yana bir marta teging — olinadi.\n«Qiyin» kompyuter mukammal strategiya bilan, «Oson» kompyuter tasodifiy o\'ynaydi. «Ikki kishi» — bitta qurilmada navbat bilan.\nKim birinchi yurishini toolbar\'dagi tugma bilan tanlang.\nMaslahat: sir — uyumlar sonining ikkilik XOR yig\'indisi. Raqibga XOR = 0 holatini qoldiring.',
   cover: '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="nim-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#3a2414"/><stop offset="1" stop-color="#120a06"/></radialGradient><linearGradient id="nim-st" x1="0" x2="1"><stop offset="0" stop-color="#c99a5b"/><stop offset=".5" stop-color="#f3d9a6"/><stop offset="1" stop-color="#b9864a"/></linearGradient><radialGradient id="nim-hd" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff8a6a"/><stop offset=".6" stop-color="#d1301f"/><stop offset="1" stop-color="#6e1209"/></radialGradient><radialGradient id="nim-fl" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffc94a"/><stop offset=".75" stop-color="#ff6a1a" stop-opacity=".8"/><stop offset="1" stop-color="#ff3d00" stop-opacity="0"/></radialGradient><radialGradient id="nim-gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb547" stop-opacity=".45"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient></defs><rect width="320" height="200" fill="url(#nim-bg)"/><ellipse cx="238" cy="70" rx="120" ry="90" fill="url(#nim-gl)"/><defs><g id="nim-r"><rect x="0" y="0" width="7" height="44" rx="2" fill="url(#nim-st)"/><ellipse cx="3.5" cy="0" rx="6" ry="7.5" fill="url(#nim-hd)"/></g></defs><g fill="#000" opacity=".35"><rect x="40" y="168" width="230" height="6" rx="3"/><rect x="60" y="118" width="190" height="6" rx="3"/><rect x="90" y="70" width="120" height="6" rx="3"/></g><g transform="translate(46 124)"><use href="#nim-r"/><use href="#nim-r" x="26"/><use href="#nim-r" x="52"/><use href="#nim-r" x="78"/><use href="#nim-r" x="104"/><use href="#nim-r" x="130"/><use href="#nim-r" x="156"/><use href="#nim-r" x="182"/><use href="#nim-r" x="208"/></g><g transform="translate(70 76)"><use href="#nim-r"/><use href="#nim-r" x="26"/><use href="#nim-r" x="52"/><use href="#nim-r" x="78"/><use href="#nim-r" x="104"/><use href="#nim-r" x="130"/></g><g transform="translate(102 28)"><use href="#nim-r"/><use href="#nim-r" x="26"/><use href="#nim-r" x="52"/></g><g transform="translate(236 20) rotate(28)"><rect x="-3.5" y="0" width="7" height="46" rx="2" fill="url(#nim-st)"/><ellipse cx="0" cy="0" rx="6" ry="7.5" fill="#3b1a0c"/><path d="M0 -40C-14 -22 -12 -10 0 -2C12 -10 14 -22 0 -40Z" fill="url(#nim-fl)"/><path d="M0 -24C-6 -15 -5 -8 0 -4C5 -8 6 -15 0 -24Z" fill="#fffbe6" opacity=".9"/></g></svg>',
   start(root, ctx) {
-    let heaps, startHeaps, turn, over, mode = 'hard', busy = false, aiFirst = false, hl = null, lastTake = null, sel = null, lastPtr = 'mouse';
+    let heaps, startHeaps, turn, over, mode = 'hard', busy = false, aiFirst = false, hl = null, lastTake = null, sel = null, lastPtr = 'mouse', gid = 0, moves = 0;
     const wins = [0, 0];
     const vsAI = () => mode !== 'pvp';
     const who = t => vsAI() ? (t === 0 ? 'Siz' : 'Kompyuter') : (t === 0 ? '1-o\'yinchi' : '2-o\'yinchi');
@@ -54,6 +54,7 @@ GAMES.register({
     root.append(css, wrap);
 
     function reset() {
+      gid++; moves = 0;
       const k = U.randInt(3, 5);
       heaps = []; for (let i = 0; i < k; i++) heaps.push(U.randInt(1, 7));
       if (heaps.every(h => h === heaps[0])) heaps[0] = Math.min(7, heaps[0] + 1);
@@ -75,7 +76,7 @@ GAMES.register({
       const lt = lastTake ? `${who(lastTake.t)} ${lastTake.h + 1}-qatordan ${lastTake.n} ta oldi.` : '';
       if (over) {
         const w = lastTake.t;
-        hint.replaceChildren(U.icon('lu:flag'), ' ' + lt + ' Oxirgi cho\'p olindi.');
+        hint.replaceChildren(U.icon('lu:flag'), ' ' + lt + ` Oxirgi cho'p olindi. Jami ${moves} ta yurish, boshlang'ich qatorlar: ${startHeaps.join('-')}.`);
         if (vsAI()) w === 0 ? ctx.win('Siz yutdingiz! Oxirgi cho\'p sizda') : ctx.lose('Oxirgi cho\'pni kompyuter oldi. Yana urinib ko\'ring!');
         else ctx.win(who(w) + ' yutdi!');
         return;
@@ -91,8 +92,10 @@ GAMES.register({
       const row = els[h];
       for (let j = heaps[h] - n; j < heaps[h]; j++) { row[j].classList.remove('on', 'ai'); row[j].classList.add('gone'); }
       ctx.sound(n > 2 ? 'capture' : 'pop');
+      const my = gid;
       ctx.after(() => {
-        busy = false;
+        if (my !== gid) return;
+        busy = false; moves++;
         heaps[h] -= n; lastTake = { t: turn, h, n };
         turn = 1 - turn;
         if (heaps.every(x => x === 0)) { over = true; wins[lastTake.t]++; }
@@ -102,7 +105,9 @@ GAMES.register({
     }
     function aiTurn() {
       busy = true; wrap.classList.add('dis');
+      const my = gid;
       ctx.after(() => {
+        if (my !== gid) return;
         const nz = heaps.map((v, i) => [v, i]).filter(x => x[0] > 0);
         let h, n;
         const x = heaps.reduce((a, v) => a ^ v, 0);
@@ -111,7 +116,7 @@ GAMES.register({
         }
         if (h === undefined) { const [v, i] = U.pick(nz); h = i; n = mode === 'hard' ? 1 : U.randInt(1, v); }
         hl = { h, j: heaps[h] - n }; paint(true);
-        ctx.after(() => { busy = false; take(h, n); }, 650);
+        ctx.after(() => { if (my !== gid) return; busy = false; take(h, n); }, 650);
       }, 550);
     }
     let els = [], fresh = true;

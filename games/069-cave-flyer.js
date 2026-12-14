@@ -11,7 +11,7 @@ GAMES.register({
   start(root, ctx) {
     const W = 600, H = 400, SEG = 10, SX = 130, R = 8;
     let state = 'idle', y = H / 2, vy = 0, cave = [], pillars = [], dist = 0, speed = 170, holding = false, center, gap, drift;
-    let smoke = [], parts = [], pops = [], shake = 0, t = 0, best = U.best('cave-flyer'), recordBeaten = false, lastM = 0, overAt = 0;
+    let smoke = [], parts = [], pops = [], shake = 0, t = 0, best = U.best('cave-flyer'), recordBeaten = false, lastM = 0, overAt = 0, gen = 0, passed = 0, flyT = 0;
     const bgRocks = Array.from({ length: 14 }, (_, i) => ({ x: i * 50 + Math.random() * 30, top: Math.random() < .5, h: 30 + Math.random() * 70, w: 16 + Math.random() * 22 }));
 
     // ---- UI
@@ -37,7 +37,7 @@ GAMES.register({
       for (let x = 0; x <= W + SEG * 2; x += SEG) cave.push({ x, top: center - gap / 2, bot: center + gap / 2, n1: Math.random(), n2: Math.random(), cr: 0 });
     }
     function newGame() {
-      y = H / 2; vy = 0; dist = 0; speed = 170; smoke = []; parts = []; pops = []; recordBeaten = false; lastM = 0; holding = false;
+      gen++; passed = 0; flyT = 0; y = H / 2; vy = 0; dist = 0; speed = 170; smoke = []; parts = []; pops = []; recordBeaten = false; lastM = 0; holding = false;
       buildCave(); state = 'play'; hideOv(); pauseBtn.replaceChildren(U.icon('lu:pause'), ' Pauza'); board(); ctx.status('Bosib turing — ko\'tarilasiz, qo\'yib yuboring — tushasiz');
     }
     function togglePause() {
@@ -71,14 +71,16 @@ GAMES.register({
       state = 'over'; shake = 18; holding = false; overAt = performance.now(); ctx.sound('capture');
       burst(SX, y, ['#ffb547', '#ff6b6b', '#ffd166', '#5ad1a6', '#fff'], 60, 260);
       const sc = meters(), old = best; if (sc > 0) best = U.best('cave-flyer', sc); board();
-      const rec = sc > 0 && (old == null || sc > old);
+      const rec = old != null && sc > old, my = gen;
+      const stats = `vaqt: ${U.fmtTime(flyT)} · ustunlar: ${passed} · tezlik: ${Math.round(speed / 10)}`;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + sc + ' m!'); else ctx.lose('To\'qnashdingiz! Masofa: ' + sc + ' m');
-        ovl({ icon: rec ? 'lu:trophy' : 'gi:explosion-rays', title: rec ? 'Yangi rekord!' : 'To\'qnashdingiz!', big: sc + ' m', text: 'Rekord: ' + (best != null ? best + ' m' : '—'), button: 'Qayta o\'ynash', onClick: newGame });
+        if (my !== gen) return;
+        if (rec) ctx.win('Yangi rekord: ' + sc + ' m! ' + stats); else ctx.done('To\'qnashdingiz! Masofa: ' + sc + ' m · ' + stats);
+        ovl({ icon: rec ? 'lu:trophy' : 'gi:explosion-rays', title: rec ? 'Yangi rekord!' : 'To\'qnashdingiz!', big: sc + ' m', text: stats + ' · Rekord: ' + (best != null ? best + ' m' : '—'), button: 'Qayta o\'ynash', onClick: newGame });
       }, 850);
     }
     function update(dt) {
-      speed = 170 + Math.min(dist * 0.02, 230);
+      flyT += dt; speed = 170 + Math.min(dist * 0.02, 230);
       vy += (holding ? -900 : 700) * dt; vy = Math.max(-330, Math.min(380, vy));
       y += vy * dt;
       const dx = speed * dt; dist += dx;
@@ -87,6 +89,7 @@ GAMES.register({
       for (const r of bgRocks) { r.x -= dx * .35; if (r.x < -40) { r.x += W + 80; r.top = Math.random() < .5; r.h = 30 + Math.random() * 70; } }
       while (cave.length > 2 && cave[1].x < 0) cave.shift();
       while (cave[cave.length - 1].x < W + SEG) genSeg(cave[cave.length - 1].x + SEG);
+      for (const p of pillars) if (!p.passed && p.x + p.w < SX - R) { p.passed = true; passed++; }
       pillars = pillars.filter(p => p.x + p.w > 0);
       if (smoke.length < 60) smoke.push({ x: SX - 14, y: y + 2, r: holding ? 4 : 2.5, t: .6, hot: holding });
       for (const s of smoke) { s.x -= dx + 30 * dt; s.r += 10 * dt; s.t -= dt; }

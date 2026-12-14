@@ -11,7 +11,7 @@ GAMES.register({
   start(root, ctx) {
     const W = 480, H = 640, PR = 14, PY = H - 58, GROUND = H - 34;
     let state = 'idle', px = W / 2, vx = 0, rocks = [], time = 0, spawnT = 0, keys = {}, targetX = null;
-    let parts = [], pops = [], shake = 0, t = 0, best = U.best('dodge'), recordBeaten = false, lastSec = 0;
+    let parts = [], pops = [], shake = 0, t = 0, best = U.best('dodge'), recordBeaten = false, lastSec = 0, gen = 0, nears = 0, dodged = 0;
     const fmt = v => v.toFixed(1);
     const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * (H - 120), r: Math.random() * 1.4 + .3, p: Math.random() * 6 }));
 
@@ -33,7 +33,7 @@ GAMES.register({
       ]);
     }
     function newGame() {
-      px = W / 2; vx = 0; rocks = []; time = 0; spawnT = 0; parts = []; pops = []; recordBeaten = false; lastSec = 0;
+      gen++; nears = 0; dodged = 0; px = W / 2; vx = 0; rocks = []; time = 0; spawnT = 0; parts = []; pops = []; recordBeaten = false; lastSec = 0;
       state = 'play'; hideOv(); pauseBtn.replaceChildren(U.icon('lu:pause'), ' Pauza'); board(); ctx.status('Toshlardan qoching!');
     }
     function togglePause() {
@@ -47,10 +47,11 @@ GAMES.register({
       state = 'over'; shake = 18; ctx.sound('capture');
       burst(px, PY, ['#5ad1a6', '#b8f5df', '#ffb547', '#ff6b6b'], 50, 280, 60);
       const sc = Math.round(time * 10) / 10, old = best; if (sc > 0) best = U.best('dodge', sc); board();
-      const rec = sc > 0 && (old == null || sc > old);
+      const rec = old != null && sc > old, my = gen, stats = `${dodged} tosh o'tkazildi · «Yaqin!»: ${nears}`;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + fmt(sc) + ' s!'); else ctx.lose('Tosh tegdi! Vaqt: ' + fmt(sc) + ' s');
-        ovl({ icon: rec ? 'lu:trophy' : 'gi:burning-meteor', title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: fmt(sc) + ' s', text: 'Rekord: ' + (best != null ? fmt(best) + ' s' : '—'), button: 'Qayta o\'ynash', onClick: newGame });
+        if (my !== gen) return;
+        if (rec) ctx.win('Yangi rekord: ' + fmt(sc) + ' s! ' + stats); else ctx.done('Tosh tegdi! Vaqt: ' + fmt(sc) + ' s · ' + stats);
+        ovl({ icon: rec ? 'lu:trophy' : 'gi:burning-meteor', title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: fmt(sc) + ' s', text: stats + ' · Rekord: ' + (best != null ? fmt(best) + ' s' : '—'), button: 'Qayta o\'ynash', onClick: newGame });
       }, 800);
     }
     function update(dt) {
@@ -64,16 +65,17 @@ GAMES.register({
       if (spawnT <= 0) {
         spawnT = Math.max(0.12, 0.7 - time * 0.012);
         const r = 8 + Math.random() * (10 + Math.min(time, 40) * 0.4);
-        rocks.push({ x: r + Math.random() * (W - 2 * r), y: -r, r, vy: 160 + time * 6 + Math.random() * 120, vx: (Math.random() - 0.5) * (time > 20 ? 80 : 0), rot: Math.random() * 6, sides: U.randInt(6, 9), near: false, seed: Math.random() * 10 });
+        rocks.push({ x: r + Math.random() * (W - 2 * r), y: -r, r, vy: 160 + Math.min(time, 80) * 6 + Math.random() * 120, vx: (Math.random() - 0.5) * (time > 20 ? 80 : 0), rot: Math.random() * 6, sides: U.randInt(6, 9), near: false, seed: Math.random() * 10 });
       }
       for (const k of rocks) {
         k.y += k.vy * dt; k.x += k.vx * dt; k.rot += dt * 2;
         if (k.x < k.r || k.x > W - k.r) k.vx *= -1;
         const dist = Math.hypot(k.x - px, k.y - PY);
         if (dist < k.r * 0.85 + PR) { die(); return; }
-        if (!k.near && dist < k.r + PR + 12 && k.y > PY - 10) { k.near = true; pops.push({ x: px, y: PY - 30, txt: 'Yaqin!', col: '#ffd166', life: .9 }); ctx.sound('flip'); }
+        if (!k.near && dist < k.r + PR + 12 && k.y > PY - 10) { k.near = true; nears++; pops.push({ x: px, y: PY - 30, txt: 'Yaqin!', col: '#ffd166', life: .9 }); ctx.sound('flip'); }
         if (k.y + k.r * .6 >= GROUND && !k.landed) { k.landed = true; burst(k.x, GROUND, ['#ff9a4a', '#ffd166', '#7a6a8a'], 8, 120, 80); shake = Math.max(shake, k.r > 20 ? 3 : 1.5); }
       }
+      dodged += rocks.filter(k => k.landed).length;
       rocks = rocks.filter(k => !k.landed);
       if (Math.floor(time) !== lastSec) {
         lastSec = Math.floor(time); board();

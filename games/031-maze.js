@@ -11,11 +11,13 @@ Klaviatura: strelkalar yoki WASD — bir katak yurish.
 Telefon: labirint ustida barmoqni suring yoki pastdagi tugmalarni bosing — yulduzcha keyingi burilishgacha o'zi yuradi.
 Bosib o'tilgan yo'l oltin iz bilan ko'rsatiladi.
 Tuman rejimida faqat atrofingizdagi kataklar ko'rinadi — qiyinroq!
-Vaqt birinchi yurishdan boshlanadi. Har safar yangi labirint yaratiladi. Rekord — har o'lcham uchun eng tez vaqt.`,
+Vaqt birinchi yurishdan boshlanadi. Har safar yangi labirint yaratiladi. Rekord — har o'lcham uchun eng tez vaqt.
+G'alabadan so'ng bosib o'tilgan qadamlar eng qisqa yo'l bilan solishtiriladi.
+«Yechim» tugmasi chiqish yo'lini ko'rsatadi va raundni tugatadi (rekord saqlanmaydi).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="maze-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#1d3a4a"/><stop offset="1" stop-color="#070b16"/></radialGradient><linearGradient id="maze-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe7ff"/><stop offset="1" stop-color="#3a7fb0"/></linearGradient><radialGradient id="maze-gl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffb547"/></radialGradient><filter id="maze-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs><rect width="320" height="200" fill="url(#maze-bg)"/> <rect x="79" y="19" width="162" height="162" rx="6" fill="#0e1a2c" stroke="url(#maze-w)" stroke-width="4" filter="url(#maze-s)"/> <path d="M115 19v18M169 19v18M223 19v18M79 37h18M97 37v18M115 37h18M151 37v18M169 37v18M187 37h18M205 37v18M223 37v18M97 55h18M115 55h18M133 55h18M133 55v18M169 55h18M169 55v18M205 55v18M97 73h18M115 73v18M151 73h18M151 73v18M187 73h18M187 73v18M205 73h18M79 91h18M115 91h18M115 91v18M133 91h18M169 91v18M187 91h18M187 91v18M205 91h18M223 91h18M97 109h18M97 109v18M133 109h18M151 109h18M169 109h18M169 109v18M205 109h18M205 109v18M223 109v18M97 127h18M115 127h18M115 127v18M133 127h18M151 127v18M169 127v18M187 127h18M205 127v18M223 127v18M79 145h18M97 145v18M115 145v18M133 145v18M151 145v18M169 145h18M223 145v18M133 163v18M151 163h18M169 163h18M187 163h18M205 163h18" stroke="#000" stroke-opacity=".45" stroke-width="5" stroke-linecap="round" transform="translate(1 2)"/><path d="M115 19v18M169 19v18M223 19v18M79 37h18M97 37v18M115 37h18M151 37v18M169 37v18M187 37h18M205 37v18M223 37v18M97 55h18M115 55h18M133 55h18M133 55v18M169 55h18M169 55v18M205 55v18M97 73h18M115 73v18M151 73h18M151 73v18M187 73h18M187 73v18M205 73h18M79 91h18M115 91h18M115 91v18M133 91h18M169 91v18M187 91h18M187 91v18M205 91h18M223 91h18M97 109h18M97 109v18M133 109h18M151 109h18M169 109h18M169 109v18M205 109h18M205 109v18M223 109v18M97 127h18M115 127h18M115 127v18M133 127h18M151 127v18M169 127v18M187 127h18M205 127v18M223 127v18M79 145h18M97 145v18M115 145v18M133 145v18M151 145v18M169 145h18M223 145v18M133 163v18M151 163h18M169 163h18M187 163h18M205 163h18" stroke="url(#maze-w)" stroke-width="3.5" stroke-linecap="round"/> <circle cx="232" cy="172" r="11" fill="#5ad1a6" opacity=".35"/><path d="M229 178v-13l9 4-9 4" fill="#5ad1a6" stroke="#d8fff0" stroke-width="1"/> <circle cx="88" cy="28" r="12" fill="url(#maze-gl)" opacity=".35"/><circle cx="88" cy="28" r="6" fill="url(#maze-gl)" stroke="#fff6d0"/></svg>`,
   start(root, ctx) {
     const SIZES = { kichik: 10, orta: 16, katta: 24 };
-    let size = 'kichik', fog = false, N, cells, px, py, ax, ay, trail, path, started, done, secs, steps, winT = -1;
+    let size = 'kichik', fog = false, N, cells, px, py, ax, ay, trail, path, started, done, secs, steps, winT = -1, sol = [], showSol = false;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}
       .mz-tb .btn.on{border-color:var(--accent);color:var(--accent);box-shadow:var(--sh-glow)}
@@ -24,11 +26,12 @@ Vaqt birinchi yurishdan boshlanadi. Har safar yangi labirint yaratiladi. Rekord 
     const seg = U.seg([['kichik', 'Kichik'], ['orta', `O'rta`], ['katta', 'Katta']], size, v => { size = v; reset(); });
     const fogBtn = U.el('button', { class: 'btn sm', onclick: () => { fog = !fog; fogBtn.classList.toggle('on', fog); ctx.sound('click'); reset(); }, title: 'Tuman rejimi' }, [U.icon('lu:flashlight'), U.el('span', { class: 'lbl', text: ' Tuman' })]);
     root.append(U.el('div', { class: 'toolbar mz-tb' }, [seg, U.el('span', { class: 'sep' }), fogBtn,
-      U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:refresh-cw'), U.el('span', { class: 'lbl', text: ' Yangi labirint' })])]));
+      U.el('button', { class: 'btn sm', onclick: giveUp, title: 'Yechimni ko\'rsatish' }, [U.icon('lu:route'), U.el('span', { class: 'lbl', text: ' Yechim' })]),
+      U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); }, title: 'Yangi labirint' }, [U.icon('lu:refresh-cw'), U.el('span', { class: 'lbl', text: ' Yangi labirint' })])]));
     const sb = U.scoreboard(); sb.classList.add('mz-sb'); root.append(sb);
     const S = 480;
     const cv = U.canvas(root, S, S); const g = cv.ctx;
-    cv.canvas.style.width = 'min(480px, 100%)';
+    cv.canvas.style.width = 'min(480px, 100%)'; cv.canvas.style.touchAction = 'none';
     const pad = U.el('div', { class: 'dpad' }, [
       U.el('button', { class: 'up', onclick: () => slide(0, -1), 'aria-label': 'Yuqoriga' }, U.icon('lu:chevron-up')),
       U.el('button', { class: 'left', onclick: () => slide(-1, 0), 'aria-label': 'Chapga' }, U.icon('lu:chevron-left')),
@@ -50,7 +53,11 @@ Vaqt birinchi yurishdan boshlanadi. Har safar yangi labirint yaratiladi. Rekord 
         const [dx, dy, b, ob] = U.pick(opts), nxt = (y + dy) * N + x + dx;
         cells[cur] |= b; cells[nxt] |= ob; vis[nxt] = 1; stack.push(nxt);
       }
-      px = py = ax = ay = 0; trail = new Set([0]); path = [0]; started = false; done = false; secs = 0; steps = 0; winT = -1;
+      px = py = ax = ay = 0; trail = new Set([0]); path = [0]; started = false; done = false; secs = 0; steps = 0; winT = -1; showSol = false;
+      // shortest path (perfect maze → the unique path) from start to exit
+      const par = new Int32Array(N * N).fill(-1), q = [0]; par[0] = 0;
+      while (q.length) { const cur = q.shift(), x = cur % N, y = cur / N | 0; for (const [dx, dy, b] of DIRS) if ((cells[cur] & b)) { const nx = (y + dy) * N + x + dx; if (par[nx] < 0) { par[nx] = cur; q.push(nx); } } }
+      sol = []; for (let k = N * N - 1; k !== 0; k = par[k]) sol.push(k); sol.push(0); sol.reverse();
       seen = new Uint8Array(N * N); reveal();
       drawScore();
       ctx.status(fog ? 'Tumanda chiqishni toping!' : 'Yashil bayroqqacha yo\'l toping');
@@ -88,6 +95,13 @@ Vaqt birinchi yurishdan boshlanadi. Har safar yangi labirint yaratiladi. Rekord 
         g.lineWidth = cs * 0.28;
         g.strokeStyle = done ? `hsla(${150 + 20 * Math.sin(t * 3)},70%,60%,.55)` : 'rgba(255,181,71,.28)';
         g.beginPath(); path.forEach((p, i) => { const X = (p % N + 0.5) * cs, Y = ((p / N | 0) + 0.5) * cs; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+        g.restore();
+      }
+      // revealed solution
+      if (showSol) {
+        g.save(); g.lineCap = g.lineJoin = 'round'; g.setLineDash([cs * 0.18, cs * 0.22]); g.lineDashOffset = -t * cs;
+        g.lineWidth = Math.max(2, cs * 0.12); g.strokeStyle = 'rgba(90,209,166,.9)';
+        g.beginPath(); sol.forEach((p, i) => { const X = (p % N + 0.5) * cs, Y = ((p / N | 0) + 0.5) * cs; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
         g.restore();
       }
       // walls with shadow
@@ -149,9 +163,15 @@ Vaqt birinchi yurishdan boshlanadi. Har safar yangi labirint yaratiladi. Rekord 
         const key = 'maze-' + size + (fog ? '-fog' : '');
         const old = U.best(key), b = U.best(key, secs, false);
         drawScore();
-        ctx.win(`Chiqish topildi! Vaqt: ${U.fmtTime(secs)}, ${steps} qadam`);
+        const opt = sol.length - 1;
+        ctx.win(`Chiqish topildi! Vaqt: ${U.fmtTime(secs)}, ${steps} qadam` + (steps === opt ? ' — eng qisqa yo\'l!' : ` (eng qisqa yo'l: ${opt})`));
         if (b === secs && old !== secs) ctx.toast('Yangi rekord!');
       }
+    }
+    function giveUp() {
+      if (done) return;
+      done = true; showSol = true; ctx.sound('click'); drawScore();
+      ctx.done(`Yechim ko'rsatildi: eng qisqa yo'l ${sol.length - 1} qadam. «Yangi labirint» bilan qayta urinib ko'ring`, 'lu:route');
     }
     function slide(dx, dy) {
       if (!step(dx, dy)) { if (!done) ctx.sound('error'); return; }

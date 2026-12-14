@@ -10,7 +10,7 @@ GAMES.register({
   rules: 'Har bir o\'yinchida 6 ta chuqurcha (boshida har birida 4 ta don) va o\'ng tomonida katta ombor bor. Sizning chuqurchalaringiz — pastki qator, omboringiz — o\'ngda.\nYurish: o\'z chuqurchangizni bosasiz — undagi barcha donlar soat miliga teskari yo\'nalishda keyingi chuqurchalarga bittadan tarqatiladi. O\'z omboringizga ham don tushadi, raqib omboriga esa tushmaydi.\nOxirgi don o\'z omboringizga tushsa — yana bir marta yurasiz.\nOxirgi don o\'zingizning bo\'sh chuqurchangizga tushsa va qarshisidagi raqib chuqurchasida don bo\'lsa — ikkalasidagi donlar omboringizga o\'tadi (o\'lja).\nBir tomonning chuqurchalari bo\'shab qolsa, o\'yin tugaydi: qolgan donlar egasining omboriga o\'tadi. Omborida ko\'p don to\'plagan yutadi.\nBoshqaruv: yoritilgan (yurish mumkin bo\'lgan) chuqurchani bosing yoki unga teging. «Ikki kishi» rejimida yuqori qator ikkinchi o\'yinchiniki.',
   start(root, ctx) {
     // pits 0..5 player A (bottom, left->right), 6 = A store, 7..12 player B (top, right->left), 13 = B store
-    let b, turn, over, mode = 'ai', busy = false, lastPit = -1, hot = new Set(), capFx = new Set();
+    let b, turn, over, mode = 'ai', busy = false, lastPit = -1, hot = new Set(), capFx = new Set(), gid = 0, moves = 0;
     const tally = [0, 0, 0];
     const vsAI = () => mode === 'ai';
     const store = p => p === 0 ? 6 : 13;
@@ -85,7 +85,7 @@ GAMES.register({
     }
     const nm = p => vsAI() ? (p === 0 ? 'Siz' : 'Kompyuter') : (p === 0 ? 'Pastki o\'yinchi' : 'Yuqori o\'yinchi');
 
-    function reset() { b = Array(14).fill(4); b[6] = b[13] = 0; turn = 0; over = false; busy = false; lastPit = -1; hot.clear(); capFx.clear(); render(); upd(); }
+    function reset() { gid++; moves = 0; b = Array(14).fill(4); b[6] = b[13] = 0; turn = 0; over = false; busy = false; lastPit = -1; hot.clear(); capFx.clear(); render(); upd(); }
     function upd(msg) {
       if (over) return;
       ctx.status((msg ? msg + ' · ' : '') + (vsAI() ? (turn === 0 ? 'Sizning navbatingiz' : 'Kompyuter o\'ylayapti…') : 'Navbat: ' + nm(turn)));
@@ -131,19 +131,20 @@ GAMES.register({
     }
     function finish() {
       over = true; busy = false; render();
-      const sc = ` (${b[6]} : ${b[13]})`;
+      const sc = ` (${b[6]} : ${b[13]}, ${moves} yurish)`;
       if (b[6] === b[13]) { tally[2]++; drawScore(); ctx.draw('Durang!' + sc); return; }
       const w = b[6] > b[13] ? 0 : 1; tally[w]++; drawScore();
       if (vsAI()) w === 0 ? ctx.win('Siz yutdingiz!' + sc) : ctx.lose('Kompyuter yutdi' + sc + '. Yana urinib ko\'ring!');
       else ctx.win(nm(w) + ' yutdi!' + sc);
     }
     function move(i) {
-      const p = turn, r = sow(b, i, p);
-      busy = true; capFx.clear();
+      const p = turn, r = sow(b, i, p), my = gid;
+      busy = true; capFx.clear(); moves++;
       const s = b.slice(); let n = s[i]; s[i] = 0; let k = i;
       b = s; lastPit = i; hot = new Set([i]); render(); ctx.sound('move');
       const delay = n > 12 ? 70 : 120;
       const step = () => {
+        if (my !== gid) return;
         if (n <= 0) return done();
         k = (k + 1) % 14; if (k === store(1 - p)) k = (k + 1) % 14;
         b[k]++; n--; hot = new Set([k]); lastPit = k; render(); ctx.sound('tick');
@@ -155,10 +156,10 @@ GAMES.register({
         if (r.captured) { capFx = new Set([r.last, 12 - r.last, store(p)]); ctx.sound('capture'); msg = nm(p) + ' ' + (r.captured + 1) + ' ta donni oldi!'; }
         else if (r.again) { ctx.sound('pop'); msg = nm(p) + ' yana yuradi!'; }
         b = r.s; lastPit = r.last;
-        if (r.ended) return ctx.after(finish, 250);
+        if (r.ended) return ctx.after(() => { if (my === gid) finish(); }, 250);
         if (!r.again) turn = 1 - p;
         busy = false; render(); upd(msg);
-        if (vsAI() && turn === 1) { busy = true; render(); ctx.after(() => { busy = false; move(aiPick()); }, 650); }
+        if (vsAI() && turn === 1) { busy = true; render(); ctx.after(() => { if (my !== gid) return; busy = false; move(aiPick()); }, 650); }
       };
       ctx.after(step, delay);
     }

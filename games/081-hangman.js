@@ -319,11 +319,11 @@ GAMES.register({
         over = true; streak++; solved++;
         const rec = K.record('hangman', streak);
         render(); ctx.sound('coin'); K.flash(card, 'good'); K.float(card, errors === 0 ? 'Benuqson!' : '+1');
-        ctx.win(`Topdingiz! ${word.toUpperCase()} — seriya ${streak}${rec.isNew ? ' (rekord!)' : ''}`);
+        ctx.win(`Topdingiz! ${word.toUpperCase()} — ${errors ? errors + ' ta xato' : 'xatosiz'}${hintUsed ? ', yordam bilan' : ''}. Seriya: ${streak}${rec.isNew ? ' (rekord!)' : ''}. Enter — keyingi so'z`);
       } else if (errors >= MAXERR) {
-        over = true; streak = 0;
+        over = true; const lostStreak = streak; streak = 0;
         render(); K.flash(card, 'bad');
-        ctx.lose(`Barglar to'kildi. So'z: ${word.toUpperCase()}`);
+        ctx.lose(`Barglar to'kildi. So'z: ${word.toUpperCase()} (${cat.toLowerCase()}).${lostStreak ? ` ${lostStreak} ta so'zlik seriya tugadi.` : ''} Enter — keyingi so'z`);
       } else render();
     }
     newWord();

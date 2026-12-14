@@ -168,7 +168,7 @@ ${[[40,40,'a',1],[90,70,'b',0],[140,34,'c',0],[196,60,'a',1],[66,120,'c',0],[120
       return k;
     })(CSS);
 
-    let qi, score, streak, answered, target, count, results, miss, finished, playing = false;
+    let qi, score, streak, bestStreak = 0, answered, target, count, results, miss, finished, playing = false;
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const dots = K.dots(ROUNDS);
     const ask = U.el('div', { class: 'qc-ask' });
@@ -177,12 +177,12 @@ ${[[40,40,'a',1],[90,70,'b',0],[140,34,'c',0],[196,60,'a',1],[66,120,'c',0],[120
     const startBox = K.card();
     const optsBox = U.el('div', { style: 'width:100%;max-width:520px;display:flex;justify-content:center;min-height:56px' });
     const nextB = U.el('button', { class: 'btn primary lg', onclick: e => { e.currentTarget.blur(); next(); } }, K.lab('lu:arrow-right', ' Keyingi'));
-    root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px' }, K.lab('lu:eye', ' 10 raund')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]),
+    root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px' }, K.lab('lu:eye', ' 10 raund')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]),
       sb, dots, ask, bar, field, startBox, optsBox, nextB);
 
     ctx.on(window, 'keydown', e => {
       if (/^[1-4]$/.test(e.key) && playing && !answered) { const b = optsBox.querySelectorAll('.choice')[+e.key - 1]; if (b) b.click(); }
-      else if (e.key === 'Enter') { e.preventDefault(); if (!playing && !finished) begin(); else if (finished) begin(); else if (answered) next(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (!playing) { if (!startBox.querySelector('.qk-cd')) begin(); } else if (answered) next(); }
     });
     function drawScore() {
       sb.set([
@@ -201,7 +201,7 @@ ${[[40,40,'a',1],[90,70,'b',0],[140,34,'c',0],[196,60,'a',1],[66,120,'c',0],[120
       ctx.status('Tayyormisiz? «Boshlash» ni bosing');
     }
     function begin() {
-      K.cancel(); playing = false; finished = false; qi = -1; score = 0; streak = 0; results = []; miss = [];
+      K.cancel(); playing = false; finished = false; qi = -1; score = 0; streak = 0; bestStreak = 0; results = []; miss = [];
       show(startBox); drawScore(); ctx.status('Diqqat…');
       K.countdown(startBox, () => { playing = true; answered = true; next(); });
     }
@@ -258,13 +258,13 @@ ${[[40,40,'a',1],[90,70,'b',0],[140,34,'c',0],[196,60,'a',1],[66,120,'c',0],[120
       place(items, slots, true);
       results[qi] = ok;
       if (ok) {
-        streak++; const pts = 10 + (streak > 1 ? 2 : 0); score += pts;
+        streak++; bestStreak = Math.max(bestStreak, streak); const pts = 10 + (streak > 1 ? 2 : 0); score += pts;
         ctx.sound('coin'); K.flash(field, 'good'); K.float(field, '+' + pts);
         ctx.status(`To'g'ri! ${count} ta ${target.w}`);
       } else {
         streak = 0; ctx.sound('error'); K.flash(field, 'bad');
         miss.push([`${qi + 1}-raund: nechta ${target.w}?`, String(choices[i]), String(count)]);
-        ctx.status(`Noto'g'ri. ${count} ta ${target.w} bor edi`);
+        ctx.status(`Noto'g'ri. ${count} ta ${target.w} bor edi (siz: ${choices[i]})`);
       }
       nextB.replaceChildren(...(qi === ROUNDS - 1 ? K.lab('lu:flag', ' Natija') : K.lab('lu:arrow-right', ' Keyingi')));
       nextB.style.display = '';
@@ -280,12 +280,13 @@ ${[[40,40,'a',1],[90,70,'b',0],[140,34,'c',0],[196,60,'a',1],[66,120,'c',0],[120
         icon: right === ROUNDS ? 'lu:trophy' : good ? 'gi:eagle-emblem' : right >= 4 ? 'lu:thumbs-up' : 'lu:eye',
         title: right === ROUNDS ? 'Burgut ko\'z!' : good ? 'Ajoyib diqqat!' : right >= 4 ? 'Yomon emas!' : 'Ko\'zni charxlash kerak',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%']],
+        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Eng uzun seriya', bestStreak]],
         miss, again: begin,
       });
       drawScore();
-      if (good || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball!`);
-      else ctx.lose(`${right}/${ROUNDS} to'g'ri. Yana urinib ko'ring!`);
+      // trophy only for a perfect game or a new record; any other score is a neutral ending
+      if (right === ROUNDS || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball${rec.isNew ? ' (yangi rekord!)' : ''}`);
+      else ctx.done(`${right}/${ROUNDS} to'g'ri — ${score} ball. Rekord: ${rec.best}`);
     }
     intro();
   },

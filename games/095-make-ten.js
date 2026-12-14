@@ -18,7 +18,7 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
 </g>
 <g transform="translate(266 36)"><circle r="26" fill="#5ad1a6"/><text y="10" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#06261b">10</text></g>
 </svg>`,
-  rules: "6×6 panjarada 1 dan 9 gacha raqamlar bor.\nRaqamlarni zanjir qilib bosing: har bir keyingi katak oldingisiga yonma-yon (yuqori, past, chap yoki o'ng) bo'lishi kerak. Yonma-yon bo'lmagan katakni bossangiz, yangi zanjir boshlanadi.\nYig'indi aynan 10 bo'lsa — kataklar yo'qoladi, yuqoridagilar pastga tushadi, bo'sh joylar yangi raqamlar bilan to'ladi.\nBall: zanjir uzunligining kvadrati — 2 katak = 4, 3 katak = 9, 4 katak = 16 … Uzun zanjirlar ancha foydali!\nYig'indi 10 dan oshsa, tanlov bekor bo'ladi. Zanjirdagi katakni yana bossangiz — shu joygacha qisqaradi.\nVaqt: 90 soniya. Rekord — eng ko'p ball.",
+  rules: "6×6 panjarada 1 dan 9 gacha raqamlar bor.\nRaqamlarni zanjir qilib bosing: har bir keyingi katak oldingisiga yonma-yon (yuqori, past, chap yoki o'ng) bo'lishi kerak. Yonma-yon bo'lmagan katakni bossangiz, yangi zanjir boshlanadi.\nYig'indi aynan 10 bo'lsa — kataklar yo'qoladi, yuqoridagilar pastga tushadi, bo'sh joylar yangi raqamlar bilan to'ladi.\nBall: zanjir uzunligining kvadrati — 2 katak = 4, 3 katak = 9, 4 katak = 16 … Uzun zanjirlar ancha foydali!\nYig'indi 10 dan oshsa, tanlov bekor bo'ladi. Zanjirdagi katakni yana bossangiz — shu joygacha qisqaradi.\n«Maslahat» (yoki H) bitta mos zanjirni ko'rsatadi, lekin vaqtdan 5 soniya oladi. Esc — tanlovni bekor qilish.\nVaqt: 90 soniya. Rekord — eng ko'p ball.",
   start(root, ctx) {
     const N = 6, TIME = 90;
     const CSS = `
@@ -27,6 +27,8 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
 .mt-board .cell{font-size:clamp(22px,7vw,32px);font-weight:900;border-radius:12px;touch-action:manipulation;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .mt-board .cell.in{background:linear-gradient(180deg,#ffc56b,var(--accent));color:#241703!important;text-shadow:none;transform:scale(.94)}
 .mt-board .cell.head{box-shadow:0 0 0 3px #fff inset}
+.mt-board .cell.mt-hint{box-shadow:0 0 0 3px var(--p3) inset,0 0 16px rgba(110,168,255,.55);animation:mtHint .9s ease-in-out infinite alternate}
+@keyframes mtHint{to{box-shadow:0 0 0 3px #b9d3ff inset,0 0 4px rgba(110,168,255,.2)}}
 .mt-board .cell.new{animation:drop .35s cubic-bezier(.3,1.4,.6,1) both}
 .mt-board .cell.gone{animation:mtGone .3s ease both}
 @keyframes mtGone{to{transform:scale(0) rotate(45deg);opacity:0}}
@@ -158,7 +160,7 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
     })(CSS);
 
     const COLORS = ['', '#ff9ec0', '#ffb547', '#ffe066', '#5ad1a6', '#6fd3ff', '#8fb3ff', '#c39bff', '#ff8a65', '#eef0fb'];
-    let grid, sel = [], score = 0, left = TIME, running = false, chains = 0, longest = 0, tickAt, fresh = new Set();
+    let grid, sel = [], score = 0, left = TIME, running = false, playing = false, endAt = 0, chains = 0, longest = 0, cleared = 0, hints = 0, hintSet = new Set(), tickAt, fresh = new Set();
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
     const meter = U.el('div', { class: 'meter' });
@@ -169,27 +171,38 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
     const ovCard = K.card();
     const ov = U.el('div', { class: 'mt-ov' }, [ovCard]);
     const wrap = U.el('div', { class: 'mt-wrap' }, [board, ov]);
-    root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm', onclick: () => { if (running) { sel = []; draw(); } } }, K.lab('lu:x', ' Tanlovni bekor qilish')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', " Yangi o'yin"))]), sb, bar, sumEl, wrap);
+    root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); if (running) { sel = []; draw(); } } }, K.lab('lu:x', ' Bekor qilish')), U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); hint(); } }, K.lab('lu:lightbulb', ' Maslahat (−5 s)')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', " Yangi o'yin"))]), sb, bar, sumEl, wrap);
     ctx.on(window, 'keydown', e => {
       if (e.key === 'Enter' && !running && !ovCard.querySelector('.qk-cd')) { e.preventDefault(); begin(); }
       else if (e.key === 'Escape' && running) { sel = []; draw(); }
+      else if ((e.key === 'h' || e.key === 'H') && running) hint();
     });
     const rnd = () => U.randInt(1, 9);
     const adj = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c) === 1;
-    function hasMove() {
-      const seen = new Set();
+    // Returns one chain (list of cell keys) whose sum is exactly 10, or null.
+    function findChain() {
+      const seen = new Set(), path = [];
       function dfs(r, c, s) {
         if (s === 10) return true;
         for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const nr = r + dr, nc = c + dc;
           if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue;
           const k = nr * N + nc; if (seen.has(k) || s + grid[nr][nc] > 10) continue;
-          seen.add(k); if (dfs(nr, nc, s + grid[nr][nc])) return true; seen.delete(k);
+          seen.add(k); path.push(k); if (dfs(nr, nc, s + grid[nr][nc])) return true; seen.delete(k); path.pop();
         }
         return false;
       }
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { seen.clear(); seen.add(r * N + c); if (dfs(r, c, grid[r][c])) return true; }
-      return false;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { seen.clear(); seen.add(r * N + c); path.length = 0; path.push(r * N + c); if (dfs(r, c, grid[r][c])) return path.slice(); }
+      return null;
+    }
+    const hasMove = () => !!findChain();
+    function hint() {
+      if (!running) return;
+      const ch = findChain(); if (!ch) return;
+      hints++; endAt -= 5000; sel = []; hintSet = new Set(ch);
+      ctx.sound('pop'); K.float(wrap, '−5 s', true);
+      ctx.status(`Maslahat: ${ch.map(k => grid[Math.floor(k / N)][k % N]).join(' + ')} = 10`);
+      draw();
     }
     function fill() { do grid = Array.from({ length: N }, () => Array.from({ length: N }, rnd)); while (!hasMove()); }
     function drawScore() {
@@ -206,7 +219,7 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
         const i = sel.findIndex(p => p.r === r && p.c === c);
         const v = grid[r][c];
-        const cell = U.el('div', { class: 'cell' + (i >= 0 ? ' in' : '') + (i >= 0 && i === sel.length - 1 ? ' head' : '') + (fresh.has(r * N + c) ? ' new' : ''), style: `color:${COLORS[v]}` }, String(v));
+        const cell = U.el('div', { class: 'cell' + (i >= 0 ? ' in' : '') + (hintSet.has(r * N + c) ? ' mt-hint' : '') + (i >= 0 && i === sel.length - 1 ? ' head' : '') + (fresh.has(r * N + c) ? ' new' : ''), style: `color:${COLORS[v]}` }, String(v));
         cell.addEventListener('pointerdown', e => { e.preventDefault(); tap(r, c); });
         board.append(cell);
       }
@@ -219,6 +232,7 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
     }
     function tap(r, c) {
       if (!running) return;
+      hintSet.clear();
       const i = sel.findIndex(p => p.r === r && p.c === c);
       if (i >= 0) { sel = sel.slice(0, i === sel.length - 1 ? i : i + 1); ctx.sound('click'); draw(); return; }
       const p = { r, c };
@@ -231,7 +245,7 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
     }
     function clearChain() {
       const n = sel.length, pts = n * n;
-      score += pts; chains++; longest = Math.max(longest, n);
+      score += pts; chains++; cleared += n; longest = Math.max(longest, n);
       const gone = new Set(sel.map(q => q.r * N + q.c));
       sel = []; running = false;
       // vanish animation first, then gravity
@@ -248,41 +262,43 @@ ${(()=>{const g=[[5,2,8,1,6,3,9],[7,3,4,6,2,8,1],[1,9,2,1,5,4,7],[6,2,7,3,8,1,5]
         let guard = 0;
         while (!hasMove() && guard++ < 100) grid[U.rand(N)][U.rand(N)] = rnd();
         if (!hasMove()) fill();
-        if (left > 0) running = true;
+        if (playing) running = true;
         draw();
       }, 260);
     }
     function intro() {
-      K.cancel(); running = false; score = 0; left = TIME; chains = 0; sel = [];
+      K.cancel(); running = false; playing = false; score = 0; left = TIME; chains = 0; sel = []; hintSet.clear();
       fill(); draw(); ov.style.display = '';
       K.intro(ovCard, { icon: 'gi:convergence-target', text: 'Yonma-yon raqamlardan yig\'indisi 10 bo\'lgan zanjir tuzing. Uzun zanjir — katta ball! 90 soniya.', onStart: begin });
       ctx.status('Tayyormisiz? «Boshlash» ni bosing');
     }
     function begin() {
-      K.cancel(); running = false; score = 0; left = TIME; chains = 0; longest = 0; sel = []; tickAt = 6;
+      K.cancel(); running = false; playing = false; score = 0; left = TIME; chains = 0; longest = 0; cleared = 0; hints = 0; sel = []; hintSet.clear(); tickAt = 6;
       fill(); draw(); ov.style.display = ''; ctx.status('Diqqat…');
-      K.countdown(ovCard, () => { ov.style.display = 'none'; running = true; fresh = new Set([...Array(N * N).keys()]); draw(); ctx.status("Yig'indisi 10 bo'lgan zanjir tuzing"); });
+      K.countdown(ovCard, () => { ov.style.display = 'none'; running = true; playing = true; endAt = performance.now() + TIME * 1000; fresh = new Set([...Array(N * N).keys()]); draw(); ctx.status("Yig'indisi 10 bo'lgan zanjir tuzing"); });
     }
     ctx.every(() => {
-      if (!running && !(left > 0 && ov.style.display === 'none')) return;
-      left -= 0.1;
+      if (!playing) return;
+      // real elapsed time, so the clock is exact even if timers are throttled
+      left = Math.max(0, (endAt - performance.now()) / 1000);
       if (left <= tickAt && left > 0) { ctx.sound('tick'); tickAt = Math.ceil(left) - 1; }
       if (left <= 0) { left = 0; finish(); return; }
       drawScore();
     }, 100);
     function finish() {
-      K.cancel(); running = false; sel = []; draw();
+      K.cancel(); running = false; playing = false; sel = []; hintSet.clear(); draw();
       const rec = K.record('make-ten', score);
       ov.style.display = '';
       K.summary(ovCard, {
         icon: rec.isNew ? 'lu:trophy' : score >= 120 ? 'lu:flame' : score >= 60 ? 'lu:thumbs-up' : 'lu:alarm-clock',
         title: 'Vaqt tugadi!',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['Zanjirlar', chains, 'good'], ['Eng uzun', longest + ' katak']],
+        stats: [['Ball', score, 'acc'], ['Zanjirlar', chains, 'good'], ['Eng uzun', longest + ' katak'], ['O\'rtacha', (chains ? cleared / chains : 0).toFixed(1) + ' katak'], ['Maslahat', hints]],
         again: begin,
       });
-      if (score >= 120 || rec.isNew) ctx.win(`Vaqt tugadi! ${score} ball`);
-      else ctx.lose(`Vaqt tugadi! ${score} ball. Uzunroq zanjirlarga intiling!`);
+      // time-over is a neutral ending; the trophy is only for a new record
+      if (rec.isNew) ctx.win(`Yangi rekord: ${score} ball!`);
+      else ctx.done(`Vaqt tugadi: ${score} ball, ${chains} ta zanjir. Rekord: ${rec.best}`, 'lu:alarm-clock');
     }
     intro();
   },

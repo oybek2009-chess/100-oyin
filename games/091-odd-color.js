@@ -17,7 +17,7 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
 </g>
 <g transform="translate(176 106)"><circle r="30" fill="url(#odd-color-lens)" stroke="#fff" stroke-width="5"/><path d="M21 21L46 46" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M21 21L46 46" stroke="#ffb547" stroke-width="5" stroke-linecap="round"/></g>
 </svg>`,
-  rules: "Barcha kataklar bir xil rangda, faqat bittasi biroz boshqacha (ochroq yoki to'qroq).\nO'sha katakni bosing! Har bir topilgan katak — 1 ball.\nHar 3 ballda panjara kattalashadi (2×2 dan 8×8 gacha), farq esa asta-sekin kichrayadi.\nVaqt: 60 soniya. Noto'g'ri bosish vaqtdan 3 soniya oladi.\nVaqt tugaganda to'g'ri katak ko'rsatiladi. Enter — qayta boshlash.\nRekord — eng ko'p ball.",
+  rules: "Barcha kataklar bir xil rangda, faqat bittasi biroz boshqacha (ochroq yoki to'qroq).\nO'sha katakni bosing! Har bir topilgan katak — 1 ball.\nHar 3 ballda panjara kattalashadi (2×2 dan 8×8 gacha), farq esa asta-sekin kichrayadi.\nVaqt: 60 soniya. Noto'g'ri bosish vaqtdan 3 soniya oladi.\nKetma-ket 5 ta xatosiz topsangiz — seriya bonusi: +2 soniya.\nVaqt tugaganda to'g'ri katak ko'rsatiladi, so'ng natijalar: o'rtacha va eng tez topish vaqti, eng uzun seriya, aniqlik.\nEnter — boshlash / qayta boshlash.\nRekord — eng ko'p ball. Yangi rekord bo'lsa, kubok beriladi.",
   start(root, ctx) {
     const TIME = 60;
     const CSS = `
@@ -152,6 +152,9 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
     })(CSS);
 
     let score = 0, left = TIME, running = false, odd = -1, n = 3, errors = 0, tickAt, diffNow = 0;
+    let endAt = 0, streak = 0, bestStreak = 0, times = [], roundAt = 0, gen = 0;
+    const now = () => performance.now();
+    const syncLeft = () => { left = Math.max(0, (endAt - now()) / 1000); };
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
     const board = U.el('div', { class: 'oc-board' });
@@ -169,7 +172,14 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
         { label: K.sl('lu:trophy', ' Rekord'), value: U.best('odd-color') ?? 0, cls: 'best' },
       ]);
       bar.set(left / TIME);
-      lvl.textContent = running ? `Farq: ${diffNow.toFixed(0)}% · xatolar: ${errors}` : '';
+      if (running) {
+        const toNext = n < 8 ? 3 - (score % 3) : 0;
+        lvl.replaceChildren(
+          U.el('span', { class: 'qk-sl' }, [U.icon('lu:contrast'), ` Farq: ${diffNow.toFixed(0)}%`]), ' · ',
+          U.el('span', { class: 'qk-sl', style: streak >= 3 ? 'color:var(--accent)' : '' }, [U.icon('lu:flame'), ` Seriya: ${streak}`]), ' · ',
+          U.el('span', { class: 'qk-sl', style: errors ? 'color:var(--bad)' : '' }, [U.icon('lu:x'), ` Xato: ${errors}`]),
+          toNext ? ' · ' : '', toNext ? U.el('span', { class: 'qk-sl' }, [U.icon('lu:grid-3x3'), ` ${n + 1}×${n + 1} gacha: ${toNext}`]) : '');
+      } else lvl.textContent = '';
     }
     function demo() {
       n = 3; board.style.gridTemplateColumns = board.style.gridTemplateRows = 'repeat(3,1fr)'; board.innerHTML = '';
@@ -177,15 +187,15 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
       for (let i = 0; i < 9; i++) board.append(U.el('div', { class: 'oc-c', style: `border-radius:12px;background:hsl(${h},60%,${i === 4 ? 58 : 48}%)` }));
     }
     function intro() {
-      K.cancel(); running = false; score = 0; left = TIME; errors = 0;
+      K.cancel(); gen++; running = false; score = 0; left = TIME; errors = 0; streak = 0; bestStreak = 0; times = [];
       demo(); drawScore(); over.style.display = '';
       K.intro(over, { icon: 'gi:palette', text: 'Bir katak boshqalardan biroz farq qiladi — uni toping! 60 soniya, har xato −3 soniya.', onStart: begin });
       ctx.status('Tayyormisiz? «Boshlash» ni bosing');
     }
     function begin() {
-      K.cancel(); running = false; score = 0; left = TIME; errors = 0; tickAt = 6;
+      K.cancel(); const g = ++gen; running = false; score = 0; left = TIME; errors = 0; tickAt = 6; streak = 0; bestStreak = 0; times = [];
       demo(); drawScore(); over.style.display = ''; ctx.status('Diqqat…');
-      K.countdown(over, () => { over.style.display = 'none'; running = true; level(); ctx.status('Boshqacha katakni toping!'); });
+      K.countdown(over, () => { if (g !== gen) return; over.style.display = 'none'; endAt = now() + TIME * 1000; running = true; level(); ctx.status('Boshqacha katakni toping!'); });
     }
     function level() {
       n = Math.min(8, 2 + Math.floor(score / 3));
@@ -193,8 +203,10 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
       const h = U.rand(360), s = U.randInt(45, 80), l = U.randInt(38, 58);
       const lOdd = Math.max(12, Math.min(88, l + (Math.random() < 0.5 ? diffNow : -diffNow)));
       odd = U.rand(n * n);
+      const grew = board.dataset.n && +board.dataset.n !== n; board.dataset.n = n;
       board.style.gridTemplateColumns = board.style.gridTemplateRows = `repeat(${n},1fr)`;
-      board.innerHTML = '';
+      board.innerHTML = ''; roundAt = now();
+      if (grew) { board.classList.remove('qk-pop'); void board.offsetWidth; board.classList.add('qk-pop'); }
       for (let i = 0; i < n * n; i++) {
         const c = U.el('div', { class: 'oc-c', style: `border-radius:${n > 6 ? 6 : n > 4 ? 9 : 13}px;background:hsl(${h},${s}%,${i === odd ? lOdd : l}%);animation-delay:${(i % n + Math.floor(i / n)) * 12}ms` });
         c.addEventListener('pointerdown', e => { e.preventDefault(); hit(i, c); });
@@ -205,11 +217,14 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
     function hit(i, c) {
       if (!running) return;
       if (i === odd) {
-        score++; ctx.sound('coin'); K.flash(board, 'good'); ctx.after(() => board.classList.remove('good'), 350); K.float(wrap, '+1');
+        score++; streak++; bestStreak = Math.max(bestStreak, streak); times.push(now() - roundAt);
+        ctx.sound('coin'); K.flash(board, 'good'); ctx.after(() => board.classList.remove('good'), 350);
+        if (streak % 5 === 0) { endAt += 2000; syncLeft(); K.float(wrap, `Seriya ${streak}! +2 s`); ctx.toast(`Seriya: ${streak} ta xatosiz — +2 soniya`, 1400, 'lu:flame'); }
+        else K.float(wrap, '+1');
         if (score % 3 === 0 && n < 8) ctx.status(`Daraja oshdi: ${Math.min(8, 2 + Math.floor(score / 3))}×${Math.min(8, 2 + Math.floor(score / 3))}`);
         level();
       } else {
-        errors++; left = Math.max(0, left - 3);
+        errors++; streak = 0; endAt -= 3000; syncLeft();
         ctx.sound('error'); K.float(wrap, '−3 s', true);
         c.classList.remove('miss'); void c.offsetWidth; c.classList.add('miss');
         drawScore();
@@ -217,29 +232,35 @@ ${Array.from({length:30},(_,i)=>{const x=(i%6-3)*34,y=(Math.floor(i/6)-2.5)*34;r
     }
     ctx.every(() => {
       if (!running) return;
-      left -= 0.1;
+      syncLeft();
       if (left <= tickAt && left > 0) { ctx.sound('tick'); tickAt = Math.ceil(left) - 1; }
       if (left <= 0) { left = 0; finish(); return; }
       drawScore();
     }, 100);
     function finish() {
-      running = false;
+      running = false; const g = gen;
       const rec = K.record('odd-color', score);
+      const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length / 1000 : 0;
+      const fast = times.length ? Math.min(...times) / 1000 : 0;
+      const acc = score + errors ? Math.round(score / (score + errors) * 100) : 0;
       if (board.children[odd]) board.children[odd].classList.add('show');
       drawScore();
       ctx.status('Vaqt tugadi! To\'g\'ri katak belgilandi');
       K.later(() => {
+        if (g !== gen) return;
+        if (board.children[odd]) board.children[odd].classList.remove('show');
         over.style.display = '';
         K.summary(over, {
           icon: rec.isNew ? 'lu:trophy' : score >= 20 ? 'gi:eagle-emblem' : score >= 10 ? 'lu:thumbs-up' : 'gi:palette',
-          title: 'Vaqt tugadi!',
-          text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-          stats: [['Ball', score, 'acc'], ['Panjara', `${n}×${n}`], ['Xatolar', errors, errors ? 'bad' : 'good'], ['Eng kichik farq', diffNow.toFixed(0) + '%']],
+          title: rec.isNew ? 'Yangi rekord!' : 'Vaqt tugadi!',
+          text: rec.isNew ? (rec.old != null ? `Oldingi rekord: ${rec.old} ball` : 'Birinchi natijangiz saqlandi!') : (score >= rec.best - 2 && score > 0 ? `Rekordga juda yaqin! Rekord: ${rec.best} ball` : `Rekord: ${rec.best} ball`),
+          stats: [['Ball', score, 'acc'], ['Panjara', `${n}×${n}`], ['Xatolar', errors, errors ? 'bad' : 'good'], ['Aniqlik', acc + '%', acc >= 90 ? 'good' : acc < 60 ? 'bad' : ''],
+            ["O'rtacha vaqt", times.length ? avg.toFixed(2) + ' s' : '—'], ['Eng tez', times.length ? fast.toFixed(2) + ' s' : '—', 'good'], ['Eng uzun seriya', bestStreak], ['Eng kichik farq', diffNow.toFixed(0) + '%']],
           again: begin,
         });
       }, 1400);
-      if (score >= 20 || rec.isNew) ctx.win(`Vaqt tugadi! ${score} ball`);
-      else ctx.lose(`Vaqt tugadi! ${score} ball. Yana urinib ko'ring!`);
+      if (rec.isNew) ctx.win(`Yangi rekord: ${score} ball!`);
+      else ctx.done(`Vaqt tugadi! ${score} ball` + (score >= 20 ? ' — zo\'r natija!' : ''), 'lu:timer');
     }
     intro();
   },

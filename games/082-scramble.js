@@ -28,7 +28,7 @@ GAMES.register({
 </g>
 <path d="M278 30a18 18 0 1 1-6-13" stroke="#5ad1a6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M274 8l-2 11 11-1" fill="#5ad1a6"/>
 </svg>`,
-  rules: "Harflar aralashtirilgan — ulardan to'g'ri so'zni tuzing.\nHarf plitkalarini bosing yoki klaviaturada yozing — ular javob qatoriga tushadi. Javobdagi harfni bossangiz, u (va undan keyingilar) qaytadi. Backspace — oxirgi harfni o'chiradi.\nVaqt: 90 soniya. Har bir topilgan so'z — harflar soni × 10 ball.\n«Yordam» keyingi to'g'ri harfni qo'yadi (har yordam −5 ball), «O'tkazish» so'zni almashtiradi (−3 soniya).\nSo'zlarda o' va g' harflari yo'q.\nOxirida topilgan va o'tkazilgan so'zlar ko'rsatiladi. Rekord — eng ko'p ball.",
+  rules: "Harflar aralashtirilgan — ulardan to'g'ri so'zni tuzing.\nHarf plitkalarini bosing yoki klaviaturada yozing — ular javob qatoriga tushadi. Javobdagi harfni bossangiz, u (va undan keyingilar) qaytadi. Backspace — oxirgi harfni o'chiradi.\nVaqt: 90 soniya. Har bir topilgan so'z — harflar soni × 10 ball.\n«Yordam» keyingi to'g'ri harfni qo'yadi (har yordam −5 ball), «O'tkazish» so'zni almashtiradi (−3 soniya).\nSo'zlarda o' va g' harflari yo'q.\nOxirida topilgan va o'tkazilgan so'zlar, bitta so'zga o'rtacha vaqt va ishlatilgan yordamlar ko'rsatiladi. Rekord — eng ko'p ball.\nEnter — boshlash / qayta o'ynash.",
   start(root, ctx) {
     const WORDS = ('olma anor uzum behi limon banan tarvuz qovun anjir gilos olcha xurmo ' +
       'mushuk kuchuk sigir tulki quyon ayiq zebra jirafa maymun kiyik eshak tovuq burgut kaptar baliq ilon ' +
@@ -174,6 +174,7 @@ GAMES.register({
     })(CSS);
 
     let word, tiles, answer, score, left, running = false, used, hintsUsed, found, skipped, tickAt, busy;
+    let endAt = 0, solvedCur = false, wordT0 = 0, times = [], hintsTotal = 0, wrongTries = 0;
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
     const ansEl = U.el('div', { class: 'sc-row' });
@@ -202,10 +203,10 @@ GAMES.register({
       ctx.status('Tayyormisiz? «Boshlash» ni bosing');
     }
     function begin() {
-      K.cancel(); running = false; score = 0; left = TIME; used = new Set(); found = []; skipped = []; tickAt = 6;
+      K.cancel(); running = false; score = 0; left = TIME; used = new Set(); found = []; skipped = []; tickAt = 6; times = []; hintsTotal = 0; wrongTries = 0;
       acts.style.display = 'none'; drawScore(); ctx.status('Diqqat…');
       K.countdown(card, () => {
-        running = true; acts.style.display = '';
+        running = true; endAt = performance.now() + TIME * 1000; acts.style.display = '';
         card.className = 'qk-card sc-card'; card.innerHTML = '';
         card.append(U.el('div', { class: 'qk-lbl', text: 'Javob' }), ansEl, msg, U.el('div', { class: 'qk-lbl', text: 'Harflar' }), tileEl);
         nextWord(); ctx.status("So'zni tuzing!");
@@ -217,7 +218,7 @@ GAMES.register({
       let letters, guard = 0;
       do { letters = U.shuffle([...word]); guard++; } while (letters.join('') === word && guard < 50);
       tiles = letters.map((ch, i) => ({ ch, i, used: false }));
-      answer = []; hintsUsed = 0; busy = false;
+      answer = []; hintsUsed = 0; busy = false; solvedCur = false; wordT0 = performance.now();
       render();
     }
     function render() {
@@ -256,7 +257,7 @@ GAMES.register({
         const s = answer.map(a => a.t.ch).join('');
         if (s === word || SET.has(s)) {
           const pts = Math.max(0, word.length * 10 - hintsUsed * 5);
-          score += pts; found.push(s); busy = true;
+          score += pts; found.push(s); busy = true; solvedCur = true; times.push(performance.now() - wordT0);
           render();
           ansEl.querySelectorAll('.sc-t').forEach(x => x.classList.add('ok'));
           msg.style.color = 'var(--good)'; msg.textContent = `${s.toUpperCase()}`;
@@ -264,7 +265,7 @@ GAMES.register({
           K.later(() => { msg.textContent = ''; card.classList.remove('good'); nextWord(); }, 650);
           return;
         }
-        msg.style.color = 'var(--bad)'; msg.textContent = "✘ Bu so'z emas — qayta urinib ko'ring";
+        msg.style.color = 'var(--bad)'; msg.textContent = "Bu so'z emas — qayta urinib ko'ring"; wrongTries++;
         ctx.sound('error'); K.flash(ansEl, 'bad');
       } else msg.textContent = '';
       render();
@@ -277,7 +278,7 @@ GAMES.register({
       if (k >= word.length) return render();
       const t = tiles.find(t => !t.used && t.ch === word[k]);
       if (!t) return render();
-      t.used = true; answer.push({ t, hint: true }); hintsUsed++; ctx.sound('pop');
+      t.used = true; answer.push({ t, hint: true }); hintsUsed++; hintsTotal++; ctx.sound('pop');
       msg.style.color = 'var(--info)'; msg.textContent = `${k + 1}-harf: ${word[k].toUpperCase()} (−5 ball)`;
       check();
     }
@@ -285,7 +286,7 @@ GAMES.register({
       if (!running || busy) return;
       skipped.push([tiles.map(t => t.ch).join('').toUpperCase(), null, word.toUpperCase()]);
       msg.style.color = 'var(--muted)'; msg.textContent = `O'tkazildi: ${word.toUpperCase()} (−3 s)`;
-      left = Math.max(0, left - 3); ctx.sound('flip'); nextWord();
+      endAt -= 3000; left = Math.max(0, (endAt - performance.now()) / 1000); ctx.sound('flip'); nextWord(); drawScore();
     }
     ctx.on(window, 'keydown', e => {
       if (!running) { if (e.key === 'Enter' && !card.querySelector('.qk-cd')) { e.preventDefault(); begin(); } return; }
@@ -296,25 +297,25 @@ GAMES.register({
     });
     ctx.every(() => {
       if (!running) return;
-      left = Math.max(0, left - 0.25);
+      left = Math.max(0, (endAt - performance.now()) / 1000);
       if (left <= tickAt && left > 0) { ctx.sound('tick'); tickAt = Math.ceil(left) - 1; }
       if (left <= 0) return finish();
       drawScore();
-    }, 250);
+    }, 100);
     function finish() {
       running = false; K.cancel(); acts.style.display = 'none';
-      if (!found.includes(word)) skipped.push([tiles.map(t => t.ch).join('').toUpperCase(), null, word.toUpperCase()]);
+      if (!solvedCur) skipped.push([tiles.map(t => t.ch).join('').toUpperCase(), null, word.toUpperCase()]);
       const rec = K.record('scramble', score);
       K.summary(card, {
         icon: rec.isNew ? 'lu:trophy' : score >= 150 ? 'lu:sparkles' : score >= 60 ? 'lu:thumbs-up' : 'lu:alarm-clock',
         title: 'Vaqt tugadi!',
-        text: (rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`) + (found.length ? ` · Topilganlar: ${found.join(', ')}` : ''),
-        stats: [['Ball', score, 'acc'], ['So\'zlar', found.length, 'good'], ['O\'tkazilgan', skipped.length]],
+        text: (rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`) + (found.length ? ` · Topilganlar: ${found.join(', ')}` : '') + (wrongTries ? ` · Noto'g'ri urinishlar: ${wrongTries}` : ''),
+        stats: [['Ball', score, 'acc'], ['So\'zlar', found.length, 'good'], ['O\'tkazilgan', skipped.length], ['O\'rtacha', times.length ? (times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1) + ' s' : '—'], ['Yordamlar', hintsTotal]],
         miss: skipped.slice(-8), missTitle: 'Topilmagan so\'zlar', again: begin,
       });
       drawScore();
-      if (score >= 150 || rec.isNew) ctx.win(`Vaqt tugadi! ${found.length} ta so'z — ${score} ball`);
-      else ctx.lose(`Vaqt tugadi! ${found.length} ta so'z — ${score} ball. Yana urinib ko'ring!`);
+      if (rec.isNew) ctx.win(`Yangi rekord! ${found.length} ta so'z — ${score} ball`);
+      else ctx.done(`Vaqt tugadi! ${found.length} ta so'z — ${score} ball (rekord: ${rec.best})`, 'lu:alarm-clock');
     }
     intro();
   },

@@ -27,7 +27,7 @@ GAMES.register({
 </g>
 <g transform="translate(262 150)"><circle r="24" fill="#ffb547"/><circle r="24" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="100 51" transform="rotate(-90)"/><text y="9" text-anchor="middle" font-family="Arial" font-weight="900" font-size="26" fill="#241703">K</text></g>
 </svg>`,
-  rules: "Siz va kompyuter navbatma-navbat ot (narsa nomi) aytasiz.\nHar bir yangi so'z oldingi so'zning oxirgi harfi bilan boshlanishi kerak — kerakli harf katta qilib ko'rsatiladi.\nsh, ch, o' va g' bitta harf hisoblanadi: «qush» dan keyin «sh» bilan boshlanadigan so'z kerak («shahar»), «tog'» dan keyin «g'» bilan («g'isht»).\nBir so'zni ikki marta aytib bo'lmaydi.\nKompyuter 450 dan ortiq o'zbekcha otdan foydalanadi. Sizning so'zingiz ro'yxatda bo'lmasa ham qabul qilinadi (to'g'ri harf bilan boshlansa, ishlatilmagan bo'lsa va kamida 2 harfli bo'lsa) — halol o'ynang!\nHar yurish uchun 30 soniya. Vaqt tugasa yoki «Taslim» bossangiz — yutqazasiz. Kompyuter so'z topa olmasa — siz yutasiz.\nYozish: ekrandagi klaviatura (o', g', sh, ch tugmalari bor) yoki kompyuter klaviaturasi; Enter — yuborish.\nRekord — g'alaba qilgan o'yindagi eng ko'p so'zlaringiz soni.",
+  rules: "Siz va kompyuter navbatma-navbat ot (narsa nomi) aytasiz.\nHar bir yangi so'z oldingi so'zning oxirgi harfi bilan boshlanishi kerak — kerakli harf katta qilib ko'rsatiladi.\nsh, ch, o' va g' bitta harf hisoblanadi: «qush» dan keyin «sh» bilan boshlanadigan so'z kerak («shahar»), «tog'» dan keyin «g'» bilan («g'isht»).\nBir so'zni ikki marta aytib bo'lmaydi.\nKompyuter 450 dan ortiq o'zbekcha otdan foydalanadi. Sizning so'zingiz ro'yxatda bo'lmasa ham qabul qilinadi (to'g'ri harf bilan boshlansa, ishlatilmagan bo'lsa va kamida 2 harfli bo'lsa) — halol o'ynang!\nHar yurish uchun 30 soniya. Vaqt tugasa yoki «Taslim» bossangiz — yutqazasiz. Kompyuter so'z topa olmasa — siz yutasiz.\nYozish: ekrandagi klaviatura (o', g', sh, ch tugmalari bor) yoki kompyuter klaviaturasi; Enter — yuborish.\nRekord — g'alaba qilgan o'yindagi eng ko'p so'zlaringiz soni.\nO'yin oxirida o'rtacha javob vaqtingiz, eng uzun so'zingiz va (yutqazsangiz) aytish mumkin bo'lgan so'zga misol ko'rsatiladi. Enter — yangi o'yin.",
   start(root, ctx) {
     const RAW = `
 ayiq anor asal arava ari ariq avtobus aka ayvon atirgul apelsin anjir archa ajdaho alifbo ark aravakash ahvol aql arqon arslon aeroport
@@ -207,7 +207,8 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
       return k;
     })(CSS);
 
-    let used, need, chain, turn, over, left, playerCount, tickAt;
+    let used, need, chain, turn, over, left, playerCount, tickAt, turnEnd = 0, turnT0 = 0, myTimes = [];
+    const coarse = matchMedia('(pointer:coarse)').matches;
     const giveUp = U.el('button', { class: 'btn sm', onclick: () => end(false, 'Siz taslim bo\'ldingiz.') }, K.lab('lu:flag', ' Taslim'));
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
@@ -216,7 +217,7 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
     const needCard = K.card('wc-need', [letter, whoEl]);
     const log = U.el('div', { class: 'wc-log' });
     const input = U.el('input', { type: 'text', placeholder: "So'zingizni yozing…", autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'send' });
-    const send = U.el('button', { class: 'btn primary', onclick: submit }, 'Yuborish ➤');
+    const send = U.el('button', { class: 'btn primary', onclick: submit }, K.lab('lu:send', ' Yuborish'));
     const err = U.el('div', { class: 'wc-err' });
     const kb = U.el('div', { class: 'kbd-pad wc-kb' });
     const newB = U.el('button', { class: 'btn primary lg', onclick: () => reset() }, K.lab('lu:rotate-ccw', " Yangi o'yin"));
@@ -240,7 +241,7 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
       log.scrollTop = log.scrollHeight;
     }
     function reset() {
-      K.cancel(); used = new Set(); chain = []; over = false; playerCount = 0; log.innerHTML = ''; err.textContent = ''; input.value = '';
+      K.cancel(); used = new Set(); chain = []; over = false; playerCount = 0; myTimes = []; log.innerHTML = ''; err.textContent = ''; input.value = '';
       input.disabled = false; send.disabled = false; giveUp.disabled = false; newB.style.display = 'none';
       const w = U.pick(LIST.filter(x => LIST.some(y => y !== x && firstTok(y) === lastTok(x))));
       play('ai', w);
@@ -249,11 +250,11 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
       used.add(w); chain.push(w); addLog(who, w);
       need = lastTok(w);
       turn = who === 'ai' ? 'me' : 'ai';
-      left = TURN; tickAt = 5; render();
+      left = TURN; tickAt = 5; turnT0 = performance.now(); turnEnd = turnT0 + TURN * 1000; render();
       if (turn === 'ai') {
         log.append(U.el('div', { class: 'wc-typing', html: U.iconSVG('lu:bot') + ' o\'ylayapti <i></i><i></i><i></i>' })); log.scrollTop = log.scrollHeight;
         K.later(aiMove, U.randInt(700, 1300));
-      } else { ctx.sound('pop'); input.focus({ preventScroll: true }); }
+      } else { ctx.sound('pop'); if (!coarse) input.focus({ preventScroll: true }); }
     }
     function aiMove() {
       if (over) return;
@@ -273,7 +274,7 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
       if (/w|c(?!h)/.test(w)) return bad("O'zbek lotin alifbosida bunday yozuv yo'q (w yoki alohida c).");
       if (firstTok(w) !== need) return bad(`So'z «${need.toUpperCase()}» harfi bilan boshlanishi kerak.`);
       if (used.has(w)) return bad("Bu so'z allaqachon aytilgan!");
-      input.value = ''; playerCount++;
+      input.value = ''; playerCount++; myTimes.push(performance.now() - turnT0);
       if (!LISTSET.has(w)) { err.className = 'wc-err info'; err.textContent = "Bu so'z ro'yxatda yo'q, lekin qabul qilindi"; }
       ctx.sound('coin'); K.float(needCard, '+1');
       play('me', w);
@@ -282,8 +283,11 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
       if (over) return;
       over = true; K.cancel();
       input.disabled = true; send.disabled = true; giveUp.disabled = true; newB.style.display = '';
-      if (win) { const rec = K.record('word-chain', playerCount); render(); ctx.win(`${why} Siz yutdingiz! (${playerCount} ta so'z${rec.isNew ? ', rekord!' : ''})`); }
-      else { render(); ctx.lose(`${why} Yutqazdingiz. (${playerCount} ta so'z)`); }
+      const avg = myTimes.length ? ` · o'rtacha javob ${(myTimes.reduce((a, b) => a + b, 0) / myTimes.length / 1000).toFixed(1)} s` : '';
+      const longest = chain.filter((_, i) => i % 2 === 1).sort((a, b) => b.length - a.length)[0];
+      const extra = `${playerCount} ta so'z${avg}${longest ? ` · eng uzuni: ${longest.toUpperCase()}` : ''}`;
+      if (win) { const rec = K.record('word-chain', playerCount); render(); ctx.win(`${why} Siz yutdingiz! (${extra}${rec.isNew ? ', rekord!' : ''})`); }
+      else { render(); const hint = LIST.find(w => !used.has(w) && firstTok(w) === need); ctx.lose(`${why} Yutqazdingiz. (${extra})${hint && turn === 'me' ? ` Masalan: «${hint}» deyish mumkin edi.` : ''}`); }
     }
     function render() {
       sb.set([
@@ -304,11 +308,11 @@ choy choynak chumoli chiroq chelak chaqmoq chang chana chinor cho'pon chumchuq c
     }
     ctx.every(() => {
       if (over || turn !== 'me') return;
-      left -= 0.25;
+      left = Math.max(0, (turnEnd - performance.now()) / 1000);
       if (left <= tickAt && left > 0) { ctx.sound('tick'); tickAt = Math.ceil(left) - 1; }
       if (left <= 0) { left = 0; end(false, 'Vaqt tugadi.'); return; }
       render();
-    }, 250);
+    }, 200);
     reset();
   },
 });

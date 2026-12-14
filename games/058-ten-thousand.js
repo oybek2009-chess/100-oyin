@@ -95,7 +95,8 @@ GAMES.register({
     let score, cur, turnPts, dice, kept, sel, phase, over, anim, gen = 0;
     const later = (fn, ms) => { const g = gen; ctx.after(() => { if (g === gen) fn(); }, ms); };
     const NAMES = ['Siz', 'Kompyuter'];
-    function reset() { gen++; score = [0, 0]; cur = 0; over = false; newTurn(); }
+    let bestTurn = [0, 0], busts = [0, 0];
+    function reset() { gen++; score = [0, 0]; bestTurn = [0, 0]; busts = [0, 0]; cur = 0; over = false; newTurn(); }
     function newTurn() {
       turnPts = 0; dice = []; kept = []; sel = new Set(); phase = 'start';
       render();
@@ -106,7 +107,7 @@ GAMES.register({
       const n = dice.length && phase !== 'start' ? dice.length : 6;
       dice = Array.from({ length: n }, () => U.randInt(1, 6)); sel = new Set(); anim = true; phase = 'pick'; ctx.sound('roll');
       if (!bestSubset(dice).s) {
-        phase = 'farkle'; render(); ctx.after(() => ctx.sound('error'), 300);
+        phase = 'farkle'; busts[cur]++; render(); ctx.after(() => ctx.sound('error'), 300);
         ctx.status(`${NAMES[cur]}: kuydi! ${turnPts} ochko yo'qoldi.`);
         later(() => { cur = 1 - cur; newTurn(); }, 1600);
         return false;
@@ -124,11 +125,12 @@ GAMES.register({
       return pts;
     }
     function bank() {
-      score[cur] += turnPts; ctx.sound('coin');
+      score[cur] += turnPts; bestTurn[cur] = Math.max(bestTurn[cur], turnPts); ctx.sound('coin');
       if (score[cur] >= GOAL) {
         over = true; phase = 'over'; render();
-        if (cur === 0) { const w = (U.best('ten-thousand') || 0) + 1; U.best('ten-thousand', w); render(); ctx.toast('G\'alabalar: ' + w + ''); ctx.win(`Siz yutdingiz! ${score[0]} : ${score[1]}`); }
-        else ctx.lose(`Kompyuter yutdi. ${score[0]} : ${score[1]}`);
+        const det = ` (eng yaxshi navbat: ${bestTurn[0]} / ${bestTurn[1]}, kuyish: ${busts[0]} / ${busts[1]})`;
+        if (cur === 0) { const w = (U.best('ten-thousand') || 0) + 1; U.best('ten-thousand', w); render(); ctx.toast('G\'alabalar: ' + w + ''); ctx.win(`Siz yutdingiz! ${score[0]} : ${score[1]}` + det); }
+        else ctx.lose(`Kompyuter yutdi. ${score[0]} : ${score[1]}` + det);
         return;
       }
       ctx.status(`${NAMES[cur]} ${turnPts} ochkoni saqladi.`);

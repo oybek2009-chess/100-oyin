@@ -368,7 +368,7 @@ GAMES.register({
         if (m) return m.promo ? askPromo(m) : doMove(m);
       }
       if (p && colorOf(p) === st.turn && legal(st).some(x => x.from === i)) { sel = i === sel ? -1 : i; ctx.sound('click'); }
-      else { if (sel >= 0 && p == null) ctx.sound('error'); sel = -1; }
+      else { if (sel >= 0 && !p) ctx.sound('error'); sel = -1; }
       render();
     }
     const fig = t => t.split(/(\{[kqrbnp]\})/).filter(Boolean).map(x => x[0] === '{' ? U.icon(PN[x[1]]) : x);

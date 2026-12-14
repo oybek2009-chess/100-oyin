@@ -22,7 +22,7 @@ GAMES.register({
 <g transform="translate(244 112) rotate(10)"><path d="M-30-38H18L32-24V38H-30Z" fill="#f4f6ff"/><path d="M18-38V-24H32" fill="#c9cde0"/><path d="M-20-18H20M-20-6H20M-20 6H14M-20 18H20" stroke="#9aa3c8" stroke-width="3"/></g>
 </g>
 </svg>`,
-  rules: "Tosh qaychini sindiradi, qaychi qog'ozni qirqadi, qog'oz toshni o'raydi.\nTanlovingizni bosing yoki klaviaturada 1 — tosh, 2 — qaychi, 3 — qog'oz.\nBellashuv 3 yoki 5 g'alabagacha davom etadi (yuqoridagi tugmalar). Durang raundlar hisobga kirmaydi.\nKompyuter oldingi yurishlaringizdan qonuniyat izlaydi va keyingi tanlovingizni taxmin qiladi — har raunddan keyin u nimani kutganini ko'rasiz. Oldindan aytib bo'lmaydigan bo'ling!\nEnter — bellashuv tugagach, yangisini boshlash.\nRekord — ketma-ket yutilgan bellashuvlar soni.",
+  rules: "Tosh qaychini sindiradi, qaychi qog'ozni qirqadi, qog'oz toshni o'raydi.\nTanlovingizni bosing yoki klaviaturada 1 — tosh, 2 — qaychi, 3 — qog'oz.\nBellashuv 3 yoki 5 g'alabagacha davom etadi (yuqoridagi tugmalar). Durang raundlar hisobga kirmaydi.\nKompyuter oldingi yurishlaringizdan qonuniyat izlaydi va keyingi tanlovingizni taxmin qiladi — har raunddan keyin u nimani kutganini ko'rasiz. Oldindan aytib bo'lmaydigan bo'ling!\nEnter — bellashuv tugagach, yangisini boshlash.\nBellashuv oxirida: necha raund o'ynalgani, kompyuter taxminlari qanchasi to'g'ri chiqqani va siz eng ko'p tanlagan shakl ko'rsatiladi.\nRekord — ketma-ket yutilgan bellashuvlar soni. Boshlangan bellashuvni tashlab ketish seriyani uzadi.",
   start(root, ctx) {
     const M = [{ e: 'gi:fist', c: '#ffb547', n: 'Tosh', k: 'toshni' }, { e: 'gi:scissors', c: '#ff6b9a', n: 'Qaychi', k: 'qaychini' }, { e: 'gi:open-palm', c: '#6ec6ff', n: "Qog'oz", k: "qog'ozni" }];
     const hIc = (i, o) => U.icon(M[i].e, Object.assign({ color: M[i].c }, o));
@@ -188,8 +188,10 @@ GAMES.register({
 
     // the model persists across matches in this session
     const trans = [[1, 1, 1], [1, 1, 1], [1, 1, 1]], freq = [1, 1, 1], afterResult = {};
-    let last = null, lastRes = null, me, ai, draws, round, over, streak = 0, busy = false, goal = 3, guess = null;
-    const goalSeg = U.seg([['3', "3 g'alabagacha"], ['5', "5 g'alabagacha"]], '3', v => { goal = +v; reset(); });
+    let last = null, lastRes = null, me, ai, draws, round, over, streak = 0, busy = false, goal = 3, guess = null, guessed, read, picks;
+    // leaving a match that is already under way counts as a loss for the win streak
+    const abandon = () => { if (round > 0 && !over && streak) { streak = 0; ctx.toast('Bellashuv tashlab ketildi — seriya uzildi'); } };
+    const goalSeg = U.seg([['3', "3 g'alabagacha"], ['5', "5 g'alabagacha"]], '3', v => { abandon(); goal = +v; reset(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const handMe = U.el('div', { class: 'rp-hand me' }, [U.el('span', {}, [hIc(0)])]);
     const handAi = U.el('div', { class: 'rp-hand' }, [U.el('span', {}, [hIc(0)])]);
@@ -203,7 +205,7 @@ GAMES.register({
     const btns = U.el('div', { class: 'rp-btns' }, M.map((m, i) => U.el('button', { class: 'rp-btn', onclick: e => { e.currentTarget.blur(); play(i); } }, [U.el('span', {}, [hIc(i)]), U.el('b', { text: m.n }), U.el('small', { text: `klavisha ${i + 1}` })])));
     const log = U.el('div', { class: 'rp-log' });
     const againB = U.el('button', { class: 'btn primary lg', onclick: e => { e.currentTarget.blur(); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi bellashuv'));
-    root.append(U.el('div', { class: 'toolbar' }, [goalSeg, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi bellashuv'))]), sb, arena, msg, think, btns, againB, log);
+    root.append(U.el('div', { class: 'toolbar' }, [goalSeg, U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); ctx.sound('click'); abandon(); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi bellashuv'))]), sb, arena, msg, think, btns, againB, log);
     ctx.on(window, 'keydown', e => { if (['1', '2', '3'].includes(e.key)) play(+e.key - 1); else if (e.key === 'Enter' && over) { e.preventDefault(); reset(); } });
 
     function predict() {
@@ -235,7 +237,7 @@ GAMES.register({
     }
     function setHand(h, e, cls) { h.className = 'rp-hand' + (h === handMe ? ' me' : '') + (cls ? ' ' + cls : ''); h.firstChild.replaceChildren(hIc(e)); }
     function reset() {
-      K.cancel(); me = 0; ai = 0; draws = 0; round = 0; over = false; busy = false;
+      K.cancel(); me = 0; ai = 0; draws = 0; round = 0; over = false; busy = false; guessed = 0; read = 0; picks = [0, 0, 0];
       setHand(handMe, 0); setHand(handAi, 0); arena.className = 'qk-card rp-arena';
       msg.textContent = ''; msg.style.color = ''; think.textContent = 'Tanlang: tosh, qaychi yoki qog\'oz'; log.innerHTML = '';
       drawScore(); ctx.status(`1-raund. ${goal} g'alabagacha!`);
@@ -256,6 +258,8 @@ GAMES.register({
         if (res === 'd') { draws++; msg.textContent = `Durang — ikkalasi ham ${M[i].n.toLowerCase()}`; msg.style.color = 'var(--warn)'; ctx.sound('place'); }
         else if (res === 'w') { me++; msg.textContent = `${M[i].n} ${M[c].k} ${VERB[i]} — raund sizniki!`; msg.style.color = 'var(--p1)'; ctx.sound('coin'); K.float(arena, '+1'); }
         else { ai++; msg.textContent = `${M[c].n} ${M[i].k} ${VERB[c]} — raund kompyuterniki`; msg.style.color = 'var(--p2)'; ctx.sound('error'); K.flash(arena, 'bad'); }
+        if (guess) { guessed++; if (guess.m === i) read++; }
+        picks[i]++;
         think.innerHTML = U.iconSVG('lu:bot') + ' ' + (guess ? `Men sizdan <b>${U.iconSVG(M[guess.m].e, { color: M[guess.m].c })} ${M[guess.m].n.toLowerCase()}</b> kutgandim (${Math.round(guess.conf * 100)}% ishonch)${guess.m === i ? ' — topdim!' : ' — adashdim'}` : 'Bu safar tasodifiy tanladim');
         // learn
         if (last != null) trans[last][i]++;
@@ -267,8 +271,11 @@ GAMES.register({
         busy = false;
         if (me === goal || ai === goal) {
           over = true;
-          if (me === goal) { streak++; const rec = K.record('rps', streak); drawScore(); ctx.win(`Bellashuv sizniki! ${me}:${ai}. Seriya: ${streak}${rec.isNew ? ' — rekord!' : ''}`); }
-          else { streak = 0; drawScore(); ctx.lose(`Kompyuter yutdi ${me}:${ai}. U sizni o'qib oldi!`); }
+          // match summary: how often the bot read you and what you picked
+          const fav = picks.indexOf(Math.max(...picks));
+          think.innerHTML = U.iconSVG('lu:bot') + ` ${round} raund, ${draws} durang. Taxminlarim: ${read}/${guessed} to'g'ri. Siz ko'proq <b>${U.iconSVG(M[fav].e, { color: M[fav].c })} ${M[fav].n.toLowerCase()}</b> tanladingiz (${picks[fav]} marta).`;
+          if (me === goal) { streak++; const rec = K.record('rps', streak); drawScore(); ctx.win(`Bellashuv sizniki! ${me}:${ai}. Seriya: ${streak}${rec.isNew ? ' — yangi rekord' : ''}. Enter — yangi bellashuv`); }
+          else { streak = 0; drawScore(); ctx.lose(`Kompyuter yutdi ${me}:${ai}. ${read > guessed / 2 ? 'U sizni o\'qib oldi!' : 'Omad bu safar unda edi.'} Enter — yangi bellashuv`); }
         } else { drawScore(); ctx.status(`${round + 1}-raund. Hisob ${me}:${ai}`); }
       }, 860);
     }

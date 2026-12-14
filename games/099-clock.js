@@ -28,7 +28,7 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
 <path d="M-62-30A70 70 0 0 1 30-64A84 84 0 0 0-62-30Z" fill="url(#clock-glass)"/>
 </g>
 </svg>`,
-  rules: "Ekranda strelkali soat ko'rsatiladi. Qisqa yo'g'on strelka — soat, uzun ingichka strelka — daqiqa.\nDaqiqa strelkasi har bir katta belgida 5 daqiqani bildiradi: 3 raqami — 15 daqiqa, 6 — 30 daqiqa, 9 — 45 daqiqa.\n4 ta variantdan soat ko'rsatayotgan vaqtni bosing yoki klaviaturada 1–4 raqamini bosing.\nBir o'yin — 10 ta savol. «Bosqichli» rejimda avval chorak soatlar, keyin 5 daqiqalik, oxirida istalgan daqiqa beriladi.\nVaqt 12 soatlik formatda yoziladi (masalan, 3:25).\nTo'g'ri javob — +10 ball, ketma-ket to'g'ri javoblar uchun +2 qo'shimcha. Enter — keyingi savol. Rekord — eng ko'p ball.",
+  rules: "Ekranda strelkali soat ko'rsatiladi. Qisqa yo'g'on strelka — soat, uzun ingichka strelka — daqiqa.\nDaqiqa strelkasi har bir katta belgida 5 daqiqani bildiradi: 3 raqami — 15 daqiqa, 6 — 30 daqiqa, 9 — 45 daqiqa.\n4 ta variantdan soat ko'rsatayotgan vaqtni bosing yoki klaviaturada 1–4 raqamini bosing.\nBir o'yin — 10 ta savol. «Bosqichli» rejimda avval chorak soatlar, keyin 5 daqiqalik, oxirida istalgan daqiqa beriladi.\nVaqt 12 soatlik formatda yoziladi (masalan, 3:25).\nTo'g'ri javob — +10 ball, ketma-ket to'g'ri javoblar uchun +2 qo'shimcha. Enter — keyingi savol.\nOxirida aniqlik, eng uzun seriya, o'rtacha javob vaqti va xato javoblar kichik soat rasmi bilan ko'rsatiladi. Rekord — eng ko'p ball.",
   start(root, ctx) {
     const ROUNDS = 10;
     const CSS = `
@@ -154,7 +154,7 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       return k;
     })(CSS);
 
-    let mode = 'prog', qi, score, streak, answered, cur, results, miss, finished;
+    let mode = 'prog', qi, score, streak, bestStreak = 0, answered, cur, results, miss, finished, qStart = 0, times = [];
     const modeSeg = U.seg([['prog', K.lab('lu:trending-up', ' Bosqichli')], ['5', '5 daqiqa'], ['1', '1 daqiqa']], mode, v => { mode = v; reset(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const dots = K.dots(ROUNDS);
@@ -206,6 +206,11 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       else if (e.key === 'Enter') { e.preventDefault(); if (finished) reset(); else if (answered) next(); }
     });
     const fmt = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+    // small clock for the mistakes list
+    const mini = (h, m) => {
+      const ha = ((h % 12) + m / 60) * Math.PI / 6, ma = m * Math.PI / 30, p = (a, r) => `x2="${(20 + Math.sin(a) * r).toFixed(1)}" y2="${(20 - Math.cos(a) * r).toFixed(1)}"`;
+      return U.el('span', { style: 'display:inline-flex;flex:none', html: `<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#f1ead8" stroke="#d8962f" stroke-width="2.5"/>${[0, 3, 6, 9].map(k => `<circle cx="${20 + Math.sin(k * Math.PI / 6) * 14}" cy="${20 - Math.cos(k * Math.PI / 6) * 14}" r="1.3" fill="#3a3e55"/>`).join('')}<line x1="20" y1="20" ${p(ha, 9)} stroke="#1b1e33" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="20" ${p(ma, 14)} stroke="#2c3a8f" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#e0485c"/></svg>` });
+    };
     function drawScore() {
       sb.set([
         { label: K.sl('lu:star', ' Ball'), value: score },
@@ -215,7 +220,7 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       ]);
       dots.set(results, finished ? -1 : qi);
     }
-    function reset() { K.cancel(); qi = -1; score = 0; streak = 0; results = []; miss = []; finished = false; answered = true; next(); }
+    function reset() { K.cancel(); qi = -1; score = 0; streak = 0; bestStreak = 0; times = []; results = []; miss = []; finished = false; answered = true; next(); }
     function next() {
       if (!answered || finished) return;
       K.cancel(); // drop a pending auto-advance so it cannot skip the next question
@@ -231,11 +236,10 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       cand.add(fmt(wrap(h + 1), m)); cand.add(fmt(wrap(h - 1), m));
       cand.add(fmt(h, (m + 30) % 60)); cand.add(fmt(h, (60 - m) % 60));
       cand.add(fmt(h, (m + 5) % 60)); cand.add(fmt(h, (m + 55) % 60));
-      if (m >= 35) cand.add(fmt(wrap(h + 1), m));
       cand.add(fmt(wrap(12 - h), m));
       cand.delete(right);
       const choices = U.shuffle([right, ...U.shuffle([...cand]).slice(0, 3)]);
-      cur = { right: choices.indexOf(right), choices, txt: right };
+      cur = { right: choices.indexOf(right), choices, txt: right, h, m };
       card.className = 'qk-card ck-q'; card.innerHTML = '';
       card.append(U.el('div', { class: 'qk-lbl', text: 'Soat nechchi bo\'ldi?' }), face);
       setClock(h, m);
@@ -243,6 +247,7 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       optsBox.append(K.choices(choices, pick, 'ck-ch'));
       nextB.style.visibility = 'hidden';
       drawScore();
+      qStart = performance.now();
       ctx.status(`${qi + 1}-savol: soat nechchi?`);
     }
     function pick(i) {
@@ -250,14 +255,14 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       answered = true;
       const ok = i === cur.right;
       K.reveal(optsBox.firstChild, cur.right, i);
-      results[qi] = ok;
+      results[qi] = ok; times.push(performance.now() - qStart);
       if (ok) {
-        streak++; const pts = 10 + (streak > 1 ? 2 : 0); score += pts;
+        streak++; bestStreak = Math.max(bestStreak, streak); const pts = 10 + (streak > 1 ? 2 : 0); score += pts;
         ctx.sound('coin'); K.flash(card, 'good'); K.float(card, '+' + pts);
         ctx.status(`To'g'ri! ${cur.txt}`);
       } else {
         streak = 0; ctx.sound('error'); K.flash(card, 'bad');
-        miss.push([`${qi + 1}-savol`, cur.choices[i], cur.txt]);
+        miss.push([U.el('span', { style: 'display:inline-flex;align-items:center;gap:8px' }, [mini(cur.h, cur.m), `${qi + 1}-savol`]), cur.choices[i], cur.txt]);
         ctx.status(`Noto'g'ri. Soat ${cur.txt} ni ko'rsatyapti`);
       }
       nextB.replaceChildren(...(qi === ROUNDS - 1 ? K.lab('lu:flag', ' Natija') : K.lab('lu:arrow-right', ' Keyingi')));
@@ -271,16 +276,18 @@ ${Array.from({length:12},(_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${(Mat
       const rec = K.record('clock', score);
       optsBox.innerHTML = ''; nextB.style.visibility = 'hidden';
       const good = right >= 7;
+      const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1) : '0';
       K.summary(card, {
         icon: right === ROUNDS ? 'lu:trophy' : good ? 'lu:alarm-clock' : right >= 4 ? 'lu:thumbs-up' : 'gi:alarm-clock',
         title: right === ROUNDS ? 'Soatni a\'lo bilasiz!' : good ? 'Ajoyib natija!' : right >= 4 ? 'Yomon emas!' : 'Mashq qilish kerak',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%']],
+        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Eng uzun seriya', bestStreak], ['O\'rtacha vaqt', avg + ' s']],
         miss, missTitle: 'Xatolar (sizning javobingiz → to\'g\'risi)', again: reset,
       });
       drawScore();
-      if (good || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball!`);
-      else ctx.lose(`${right}/${ROUNDS} to'g'ri. Yana urinib ko'ring!`);
+      // trophy only for a perfect game or a new record; any other score is a neutral ending
+      if (right === ROUNDS || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball${rec.isNew ? ' (yangi rekord!)' : ''}`);
+      else ctx.done(`${right}/${ROUNDS} to'g'ri — ${score} ball. Rekord: ${rec.best}`);
     }
     reset();
   },

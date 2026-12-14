@@ -41,7 +41,7 @@ GAMES.register({
 
     root.classList.add('g-tablut');
     root.append(U.el('style', { text: `
-.g-tablut{--cs:min(9.3vw,50px)}
+.g-tablut{--cs:min(8.8vw,50px)}
 .g-tablut .frame{position:relative;padding:calc(var(--cs)*.3);border-radius:14px;background:linear-gradient(145deg,#6e4421,#3f240c);box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 5px rgba(0,0,0,.5)}
 .g-tablut .tb{position:relative;display:grid;grid-template-columns:repeat(9,var(--cs));grid-auto-rows:var(--cs);gap:2px;padding:2px;background:#4a2e12;border-radius:4px;box-shadow:0 0 0 2px #2e1a07,0 2px 8px rgba(0,0,0,.5)}
 .g-tablut .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;background:linear-gradient(135deg,#d8b98a,#c8a36e)}

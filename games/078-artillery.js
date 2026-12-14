@@ -7,7 +7,7 @@ GAMES.register({
   cover: '<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="artillery-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1233"/><stop offset=".7" stop-color="#2b2a5e"/><stop offset="1" stop-color="#5a3a6a"/></linearGradient><radialGradient id="artillery-moon" cx=".4" cy=".4"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#d8d2b8"/></radialGradient><radialGradient id="artillery-ex"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffb547"/><stop offset=".7" stop-color="#ff5a3a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a3a" stop-opacity="0"/></radialGradient><linearGradient id="artillery-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8a4f"/><stop offset=".15" stop-color="#5a4330"/><stop offset="1" stop-color="#2a1f18"/></linearGradient><linearGradient id="artillery-t1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff0c9"/><stop offset="1" stop-color="#2a8f6b"/></linearGradient><linearGradient id="artillery-t2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb0c8"/><stop offset="1" stop-color="#b3305a"/></linearGradient><filter id="artillery-f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="320" height="200" fill="url(#artillery-sky)"/><g fill="#fff"><circle cx="30" cy="20" r="1.2"/><circle cx="90" cy="40" r="1"/><circle cx="140" cy="14" r="1.4"/><circle cx="200" cy="30" r="1"/><circle cx="300" cy="16" r="1.2"/><circle cx="60" cy="70" r=".9"/></g><circle cx="250" cy="40" r="16" fill="#fffbe8" opacity=".25" filter="url(#artillery-f)"/><circle cx="250" cy="40" r="13" fill="url(#artillery-moon)"/><path d="M0 130 L50 100 L100 120 L160 84 L220 118 L270 96 L320 116 V200 H0z" fill="#232750" opacity=".9"/><path d="M0 170 C30 150 60 140 90 150 C130 165 150 130 190 140 C230 150 250 160 280 148 C300 140 310 142 320 146 V200 H0z" fill="url(#artillery-g)"/><path d="M0 170 C30 150 60 140 90 150 C130 165 150 130 190 140 C230 150 250 160 280 148 C300 140 310 142 320 146" fill="none" stroke="#5ad1a6" stroke-opacity=".6" stroke-width="2"/><path d="M94 116 Q170 -16 236 104" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><g transform="translate(70 142) scale(1.5)"><rect x="12" y="-14" width="26" height="5" rx="2.5" fill="#c9f5e4" transform="rotate(-48 14 -8)"/><path d="M2 0 q0 -12 12 -12 h6 q12 0 12 12z" fill="url(#artillery-t1)"/><rect x="-6" y="-2" width="44" height="10" rx="5" fill="#1d3a32"/><g fill="#6c8a80"><circle cx="2" cy="3" r="3"/><circle cx="12" cy="3" r="3"/><circle cx="22" cy="3" r="3"/><circle cx="32" cy="3" r="3"/></g></g><g transform="translate(262 140) scale(1.5)"><rect x="-26" y="-14" width="22" height="5" rx="2.5" fill="#ffd0e0" transform="rotate(30 -6 -10)"/><path d="M-18 0 q0 -12 12 -12 h6 q12 0 12 12z" fill="url(#artillery-t2)"/><rect x="-24" y="-2" width="42" height="10" rx="5" fill="#3a1d28"/></g><circle cx="236" cy="108" r="30" fill="url(#artillery-ex)"/><g fill="#ffb547"><circle cx="210" cy="94" r="3"/><circle cx="262" cy="90" r="2.6"/><circle cx="250" cy="78" r="2"/><circle cx="222" cy="80" r="2"/></g><g fill="#5a4330"><rect x="222" y="118" width="5" height="4" transform="rotate(30 224 120)"/><rect x="292" y="116" width="6" height="4" transform="rotate(-20 295 118)"/></g><circle cx="236" cy="108" r="7" fill="#fff6c8"/><g fill="#9aa0b8" opacity=".35"><circle cx="104" cy="104" r="6"/><circle cx="112" cy="94" r="4"/></g><circle cx="98" cy="112" r="5" fill="#ffd166" opacity=".8" filter="url(#artillery-f)"/></svg>',
   players: '1 kishi',
   desc: "Burchak va kuchni tanlab, tepaliklar ortidagi raqib zambaragini yo'q qiling.",
-  rules: "Siz (chapda, sariq tank) va kompyuter (o'ngda, qizil tank) navbatma-navbat otasiz.\nBurchak va kuchni tanlang; nuqtali chiziq snaryad yo'lining boshini ko'rsatadi.\nShamolni hisobga oling (yuqoridagi strelka) — u har navbatda o'zgaradi.\nSnaryad yerga tushganda portlaydi, yerni o'yadi va yaqindagi tankka zarar yetkazadi; to'g'ridan-to'g'ri tegish kamida 45 zarar.\nKimning sog'lig'i (100) birinchi bo'lib 0 ga tushsa, o'sha yutqazadi.\nSichqoncha/barmoq: maydonga bosib burchakni tanlang, slayderlar bilan kuchni sozlang va «Otish» ni bosing.\nKlaviatura: ← → — burchak, ↑ ↓ — kuch, Space — otish.\nRekord — ketma-ket g'alabalar soni.",
+  rules: "Siz (chapda, sariq tank) va kompyuter (o'ngda, qizil tank) navbatma-navbat otasiz.\nBurchak va kuchni tanlang; nuqtali chiziq snaryad yo'lining boshini ko'rsatadi.\nShamolni hisobga oling (yuqoridagi strelka) — u har navbatda o'zgaradi.\nSnaryad yerga tushganda portlaydi, yerni o'yadi va yaqindagi tankka zarar yetkazadi; to'g'ridan-to'g'ri tegish kamida 45 zarar.\nKimning sog'lig'i (100) birinchi bo'lib 0 ga tushsa, o'sha yutqazadi.\nSichqoncha/barmoq: maydonga bosib burchakni tanlang, slayderlar bilan kuchni sozlang va «Otish» ni bosing.\nKlaviatura: ← → — burchak, ↑ ↓ — kuch, Space yoki Enter — otish.\nRekord — ketma-ket g'alabalar soni. Darajani o'zgartirsangiz, yangi jang boshlanadi va seriya noldan hisoblanadi.\nJang oxirida otishlar, tegishlar va raqibga berilgan zarar ko'rsatiladi.",
   start(root, ctx) {
     // ---- icon helpers (no emoji): overlay with icon node, labelled buttons/scoreboard
     const OV = (p, o) => { const ic = o.icon; const ov = U.overlay(p, Object.assign({}, o, { icon: null })); if (ic) { const [n, c] = ic.split('|'); ov.prepend(U.el('div', { style: `line-height:0;filter:drop-shadow(0 0 16px ${c}99);animation:pop .35s var(--ease) both` }, [U.icon(n, { size: 60, color: c })])); } return ov; };
@@ -17,9 +17,9 @@ GAMES.register({
     let lvl = 1;
     let gid = 0, state = 'idle', hgt, tanks, wind = 0, proj, acc = 0, aiTurns = 0, streak = 0, msg = '', trail = [];
     let parts = [], smoke = [], flashes = [], pops = [], shake = 0, t = 0, clouds = [], stars = [];
-    let best = U.best('artillery');
+    let best = U.best('artillery'), st = { shots: 0, hits: 0, dmg: 0, taken: 0, turns: 0 };
 
-    const diff = U.seg([['0', 'Oson'], ['1', 'O\'rta'], ['2', 'Qiyin']], '1', v => { lvl = +v; });
+    const diff = U.seg([['0', 'Oson'], ['1', 'O\'rta'], ['2', 'Qiyin']], '1', v => { lvl = +v; if (state !== 'idle') { streak = 0; newGame(); ctx.toast('Daraja o\'zgardi — seriya qaytadan'); } });
     const sb = U.scoreboard();
     root.append(U.el('div', { class: 'toolbar' }, [diff, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); streak = 0; newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi'])]), sb);
     const cv = U.canvas(root, W, H), g = cv.ctx, wrap = U.wrapCanvas(cv);
@@ -62,7 +62,7 @@ GAMES.register({
       const px = 50 + Math.random() * 70, ax = W - 50 - Math.random() * 70;
       flatten(px); flatten(ax);
       tanks = [{ x: px, y: groundAt(px), hp: 100, dir: 1, col: '#ffb547', dark: '#a8701c', ang: 45, hit: 0 }, { x: ax, y: groundAt(ax), hp: 100, dir: -1, col: '#ff6b6b', dark: '#a83a3a', ang: 45, hit: 0 }];
-      aiTurns = 0; parts = []; smoke = []; flashes = []; pops = []; proj = null; trail = [];
+      aiTurns = 0; parts = []; smoke = []; flashes = []; pops = []; proj = null; trail = []; st = { shots: 0, hits: 0, dmg: 0, taken: 0 };
       stars = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H * .55, r: Math.random() * 1.3 + .3, p: Math.random() * 6 }));
       clouds = Array.from({ length: 4 }, () => ({ x: Math.random() * W, y: 40 + Math.random() * 90, s: .6 + Math.random() * .7 }));
       newWind(); state = 'aim'; msg = 'Sizning navbatingiz';
@@ -88,13 +88,14 @@ GAMES.register({
       for (let i = 0; i < 1500; i++) { p.age += DT; const r = stepProj(p); if (r) return r.off ? { x: p.x < 0 ? -500 : W + 500, y: p.y } : r; }
       return { x: p.x, y: p.y };
     }
-    function playerFire() { if (state !== 'aim') return; tanks[0].ang = +angIn.value; fire(tanks[0], +angIn.value, +powIn.value); }
+    function playerFire() { if (state !== 'aim') return; tanks[0].ang = +angIn.value; st.shots++; fire(tanks[0], +angIn.value, +powIn.value); }
     function fire(tk, ang, pow) {
       proj = launch(tk, ang, pow); trail = []; acc = 0; state = 'fly'; msg = '';
       flashes.push({ x: proj.x, y: proj.y, r: 14, life: .15 }); tk.recoil = 1;
       for (let i = 0; i < 6; i++) smoke.push({ x: proj.x, y: proj.y, vx: proj.vx * .05 + (Math.random() - .5) * 20, vy: proj.vy * .05 - 10, r: 4 + Math.random() * 4, life: .8, max: .8 });
       ctx.sound('capture'); board();
     }
+    let proj0 = -1; // index of the tank that fired the exploding shell
     function explode(x, y, direct) {
       flashes.push({ x, y, r: EXR * 1.6, life: .3 }); shake = direct >= 0 ? 16 : 9; ctx.sound('roll');
       for (let i = 0; i < 34 && parts.length < 240; i++) {
@@ -113,7 +114,7 @@ GAMES.register({
         if (direct === i) dmg = Math.max(dmg, 45);
         tk.y = groundAt(tk.x);
         if (tk.y >= H - 6) dmg = tk.hp;
-        if (dmg > 0) { tk.hp = Math.max(0, tk.hp - dmg); tk.hit = .5; pops.push({ x: tk.x, y: tk.y - 40, txt: '−' + dmg, col: i ? '#ffd166' : '#ff6b6b', life: 1.3 }); }
+        if (dmg > 0) { const real = Math.min(tk.hp, dmg); if (i === 1 && proj0 === 0) { st.hits++; st.dmg += real; } if (i === 0) st.taken += real; tk.hp = Math.max(0, tk.hp - dmg); tk.hit = .5; pops.push({ x: tk.x, y: tk.y - 40, txt: '−' + dmg, col: i ? '#ffd166' : '#ff6b6b', life: 1.3 }); }
       });
       if (direct < 0 && !tanks.some(tk => tk.hit > 0)) pops.push({ x, y: y - 20, txt: 'Mo\'ljal o\'tdi', col: '#c9cde6', life: 1 });
     }
@@ -128,12 +129,12 @@ GAMES.register({
           streak++; const old = best; best = U.best('artillery', streak); board();
           const rec = old == null || streak > old;
           if (rec) ctx.toast('Yangi rekord!');
-          ctx.win(`Siz yutdingiz! Ketma-ket: ${streak}`);
-          ctx.after(() => og === gid && OV(wrap, { icon: 'gi:trophy-cup|#ffd166', title: 'G\'alaba!', big: streak, text: `Ketma-ket g'alabalar · Rekord: ${best}`, button: 'Keyingi jang', onClick: () => newGame() }), 900);
+          ctx.win(`Siz yutdingiz! ${st.shots} ta otishda, ${st.hits} ta tegish. Ketma-ket: ${streak}`);
+          ctx.after(() => og === gid && OV(wrap, { icon: 'gi:trophy-cup|#ffd166', title: 'G\'alaba!', big: streak, text: `Ketma-ket g'alabalar · Otishlar: ${st.shots} · Tegishlar: ${st.hits} · Berilgan zarar: ${st.dmg} · Rekord: ${best}`, button: 'Keyingi jang', onClick: () => newGame() }), 900);
         } else {
           const s = streak; streak = 0; board();
-          if (drawn) ctx.draw('Durang!'); else ctx.lose('Yutqazdingiz. Tankingiz yo\'q qilindi.');
-          ctx.after(() => og === gid && OV(wrap, { icon: drawn ? 'lu:handshake|#5ad1a6' : 'gi:bright-explosion|#ff6b6b', title: drawn ? 'Durang' : 'Yutqazdingiz', big: s, text: `Seriya tugadi · Rekord: ${best ?? 0}`, button: 'Qayta o\'ynash', onClick: () => newGame() }), 900);
+          if (drawn) ctx.draw('Durang! Ikkala tank ham yo\'q qilindi.'); else ctx.lose(`Yutqazdingiz. Tankingiz yo'q qilindi (raqibda ${tanks[1].hp} sog'liq qoldi).`);
+          ctx.after(() => og === gid && OV(wrap, { icon: drawn ? 'lu:handshake|#5ad1a6' : 'gi:bright-explosion|#ff6b6b', title: drawn ? 'Durang' : 'Yutqazdingiz', big: s, text: `Seriya tugadi · Otishlar: ${st.shots} · Tegishlar: ${st.hits} · Berilgan zarar: ${st.dmg} · Rekord: ${best ?? 0}`, button: 'Qayta o\'ynash', onClick: () => newGame() }), 900);
         }
         return;
       }
@@ -170,7 +171,7 @@ GAMES.register({
           trail.push({ x: proj.x, y: proj.y }); if (trail.length > 40) trail.shift();
           if (r) {
             const shooter = tanks.indexOf(proj.owner); proj = null;
-            if (!r.off) explode(r.x, r.y, r.tank);
+            proj0 = shooter; if (!r.off) explode(r.x, r.y, r.tank);
             else { msg = 'O\'tib ketdi!'; ctx.sound('error'); }
             board(); const my = gid; ctx.after(() => { if (my === gid) endTurn(shooter); }, 800);
             state = 'wait';

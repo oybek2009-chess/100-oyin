@@ -28,13 +28,15 @@ window.makeCtx = function (statusEl, restart) {
     get alive() { return alive; },
     // Plain status line (turn, score, hints)
     status(t) {
-      t = t ?? ''; if (statusEl.textContent === t && !statusEl.classList.contains('win') && !statusEl.classList.contains('lose')) return;
+      t = t ?? ''; if (statusEl.textContent === t && !statusEl.classList.contains('win') && !statusEl.classList.contains('lose') && !statusEl.classList.contains('done')) return;
       statusEl.className = 'status'; statusEl.textContent = t; void statusEl.offsetWidth; statusEl.classList.add('flash');
     },
     // End states: highlighted status + sound (+ confetti on win). Use these instead of status() when the game ends.
     win(t = 'Siz yutdingiz!') { if (!alive) return; this.status(t); statusEl.classList.add('win'); statusEl.prepend(U.icon('lu:trophy')); U.sound('win'); U.confetti(); },
     lose(t = 'Yutqazdingiz') { if (!alive) return; this.status(t); statusEl.classList.add('lose'); statusEl.prepend(U.icon('lu:circle-x')); U.sound('lose'); },
     draw(t = 'Durang') { if (!alive) return; this.status(t); statusEl.classList.add('win'); statusEl.prepend(U.icon('lu:handshake')); U.sound('place'); },
+    // Neutral end of a score-attack round (time over, final score) that is neither a win nor a loss.
+    done(t = 'O\'yin tugadi', icon = 'lu:flag') { if (!alive) return; this.status(t); statusEl.classList.add('done'); statusEl.prepend(U.icon(icon)); U.sound('coin'); },
     sound: n => U.sound(n),
     toast: (m, ms, icon) => U.toast(m, ms, icon),
     on(target, ev, fn, opt) { target.addEventListener(ev, fn, opt); subs.push(() => target.removeEventListener(ev, fn, opt)); },

@@ -18,7 +18,8 @@ GAMES.register({
     'Rasmlari bir xil bo\'lsa — ular ochiq qoladi. Aks holda bir zumda yana yopiladi.\n' +
     'Barcha juftlarni iloji boricha kam yurishda va tez toping. Ketma-ket topilgan juftlar — «kombo».\n' +
     'O\'lcham: 4×4 (8 juft), 5×4 (10 juft) yoki 6×6 (18 juft). Mavzu: aralash, mevalar yoki hayvonlar.\n' +
-    'Har bir o\'lcham uchun eng kam yurishlar soni rekord sifatida saqlanadi.\n' +
+    'Har bir o\'lcham uchun eng kam yurishlar soni rekord sifatida saqlanadi. «Aniqlik» — topilgan juftlarning yurishlarga nisbati.\n' +
+    'Vaqt birinchi karta ochilganda boshlanadi. Hamma juftlarni topsangiz — g\'alaba.\n' +
     'Boshqaruv: kartani bosing yoki barmoq bilan teging.',
   start(root, ctx) {
     root.append(U.el('style', { text: `
@@ -37,11 +38,12 @@ GAMES.register({
 .mem .t.bad{animation:shake .35s ease}
 @media (max-width:640px){.mem-sb{gap:6px}.mem-sb .score{min-width:70px;padding:6px 8px}.mem-sb .score b{font-size:20px}}
 ` }));
-    const FRUIT = [['shiny-apple', '#ff4d5e'], ['banana', '#ffd23f'], ['grapes', '#9b5cff'], ['watermelon', '#3fbf6a'], ['cherry', '#e0203a'], ['lemon', '#f5d000'], ['kiwi-fruit', '#7cb83a'], ['peach', '#ff9a6b'], ['pear', '#a8c93a'], ['pineapple', '#e8a820'], ['strawberry', '#ff3b5c'], ['orange', '#ff8c1a'], ['coconuts', '#8a5a3a'], ['carrot', '#ff7a1a'], ['corn', '#f0c020'], ['avocado', '#4e8a2a'], ['tomato', '#e83a2a'], ['plum', '#7a3aa8'], ['raspberry', '#d81e5b'], ['pumpkin', '#ff8a1a']];
-    const ANIMAL = [['cat', '#ff9a3c'], ['sitting-dog', '#a0683a'], ['fox-head', '#ff6a1a'], ['panda', '#2a2d3a'], ['frog', '#3fbf4a'], ['lion', '#e0a020'], ['monkey', '#8a5a2a'], ['penguin', '#1e2a4a'], ['tiger-head', '#ff8a00'], ['koala', '#7a8aa0'], ['rabbit', '#c07ad0'], ['bear-face', '#7a4a2a'], ['cow', '#4a4a5a'], ['pig-face', '#ff7aa8'], ['chicken', '#e04a2a'], ['owl', '#9a6a3a'], ['turtle', '#2a9a5a'], ['octopus', '#e0408a'], ['butterfly', '#3a8aff'], ['elephant-head', '#6a7a9a']];
-    const MIX = [['shiny-apple', '#ff4d5e'], ['banana', '#ffd23f'], ['grapes', '#9b5cff'], ['cherry', '#e0203a'], ['cat', '#ff9a3c'], ['fox-head', '#ff6a1a'], ['panda', '#2a2d3a'], ['frog', '#3fbf4a'], ['penguin', '#1e2a4a'], ['soccer-ball', '#2a2d3a'], ['balloons', '#ff3b7a'], ['moon', '#e0a800'], ['cactus', '#2a9a4a'], ['mushroom', '#d83a3a'], ['musical-notes', '#5a4aff'], ['rocket', '#3a6aff'], ['anchor', '#1e5a9a'], ['crown', '#e0a020'], ['key', '#c08a10'], ['umbrella', '#e03a8a'], ['guitar', '#b0602a'], ['sailboat', '#2a7ad0'], ['paper-plane', '#3aa0e0'], ['snail', '#a06a3a']];
+    const FRUIT = [['gi:shiny-apple', '#ff4d5e'], ['gi:banana', '#ffd23f'], ['gi:grapes', '#9b5cff'], ['gi:watermelon', '#3fbf6a'], ['gi:cherry', '#e0203a'], ['gi:lemon', '#f5d000'], ['gi:kiwi-fruit', '#7cb83a'], ['gi:peach', '#ff9a6b'], ['gi:pear', '#a8c93a'], ['gi:pineapple', '#e8a820'], ['gi:strawberry', '#ff3b5c'], ['gi:orange', '#ff8c1a'], ['gi:coconuts', '#8a5a3a'], ['gi:carrot', '#ff7a1a'], ['gi:corn', '#f0c020'], ['gi:avocado', '#4e8a2a'], ['gi:tomato', '#e83a2a'], ['gi:plum', '#7a3aa8'], ['gi:raspberry', '#d81e5b'], ['gi:pumpkin', '#ff8a1a']];
+    const ANIMAL = [['gi:cat', '#ff9a3c'], ['gi:sitting-dog', '#a0683a'], ['gi:fox-head', '#ff6a1a'], ['gi:panda', '#2a2d3a'], ['gi:frog', '#3fbf4a'], ['gi:lion', '#e0a020'], ['gi:monkey', '#8a5a2a'], ['gi:penguin', '#1e2a4a'], ['gi:tiger-head', '#ff8a00'], ['gi:koala', '#7a8aa0'], ['gi:rabbit', '#c07ad0'], ['gi:bear-face', '#7a4a2a'], ['gi:cow', '#4a4a5a'], ['gi:pig-face', '#ff7aa8'], ['gi:chicken', '#e04a2a'], ['gi:owl', '#9a6a3a'], ['gi:turtle', '#2a9a5a'], ['gi:octopus', '#e0408a'], ['gi:butterfly', '#3a8aff'], ['gi:elephant-head', '#6a7a9a']];
+    const MIX = [['gi:shiny-apple', '#ff4d5e'], ['gi:banana', '#ffd23f'], ['gi:grapes', '#9b5cff'], ['gi:cherry', '#e0203a'], ['gi:cat', '#ff9a3c'], ['gi:fox-head', '#ff6a1a'], ['gi:panda', '#2a2d3a'], ['gi:frog', '#3fbf4a'], ['gi:penguin', '#1e2a4a'], ['gi:soccer-ball', '#2a2d3a'], ['gi:balloons', '#ff3b7a'], ['gi:moon', '#e0a800'], ['gi:cactus', '#2a9a4a'], ['gi:mushroom', '#d83a3a'], ['gi:musical-notes', '#5a4aff'], ['gi:rocket', '#3a6aff'], ['gi:anchor', '#1e5a9a'], ['gi:crown', '#e0a020'], ['gi:key', '#c08a10'], ['gi:umbrella', '#e03a8a'], ['gi:guitar', '#b0602a'], ['gi:sailboat', '#2a7ad0'], ['gi:paper-plane', '#3aa0e0'], ['gi:snail', '#a06a3a']];
     const THEMES = { mix: MIX, fruit: FRUIT, animal: ANIMAL };
-    let size = '4x4', theme = 'mix', tiles, open, moves, found, secs, started, lock, over, combo;
+    let size = '4x4', theme = 'mix', tiles, open, moves, found, secs, started, lock, over, combo, maxCombo, misses, gameNo = 0;
+    const later = (fn, ms) => { const g = gameNo; return ctx.after(() => { if (g === gameNo) fn(); }, ms); };
     const dims = () => size.split('x').map(Number);
     const sb = U.scoreboard(); sb.classList.add('mem-sb');
     const board = U.el('div', { class: 'mem' });
@@ -56,16 +58,17 @@ GAMES.register({
       const [cols, rows] = dims(), n = cols * rows / 2;
       const pick = U.shuffle(THEMES[theme].slice()).slice(0, n);
       tiles = U.shuffle([...pick, ...pick]).map(e => ({ e, open: false, done: false, el: null }));
-      open = []; moves = 0; found = 0; secs = 0; started = false; lock = false; over = false; combo = 0;
+      gameNo++;
+      open = []; moves = 0; found = 0; secs = 0; started = false; lock = false; over = false; combo = 0; maxCombo = 0; misses = 0;
       const px = cols === 6 ? 'min(70px,calc((100vw - 100px)/6))' : cols === 5 ? 'min(84px,calc((100vw - 96px)/5))' : 'min(96px,calc((100vw - 90px)/4))';
       board.style.gridTemplateColumns = `repeat(${cols},${px})`;
       board.innerHTML = '';
       tiles.forEach((t, i) => {
         t.el = U.el('div', { class: 't deal', style: `font-size:calc(${px}*.56);animation-delay:${i * 18}ms`, onclick: () => flip(i), 'aria-label': 'yopiq karta' },
-          [U.el('div', { class: 'in' }, [U.el('div', { class: 'bk' }, '?'), U.el('div', { class: 'f' }, [U.icon('gi:' + t.e[0], { color: t.e[1] })])])]);
+          [U.el('div', { class: 'in' }, [U.el('div', { class: 'bk' }, '?'), U.el('div', { class: 'f' }, [U.icon(t.e[0], { color: t.e[1] })])])]);
         board.append(t.el);
       });
-      const my = tiles; ctx.after(() => my.forEach(t => t.el.classList.remove('deal')), 1300);
+      later(() => tiles.forEach(t => t.el.classList.remove('deal')), 1300);
       ctx.sound('flip');
       ctx.status('Ikkita kartani oching. Omad!');
       info();
@@ -76,6 +79,7 @@ GAMES.register({
         { label: 'Yurishlar', value: moves, cls: 'p1', active: !over },
         { label: 'Vaqt', value: U.fmtTime(secs) },
         { label: 'Juftlar', value: found + '/' + tiles.length / 2, cls: 'p2' },
+        { label: 'Aniqlik', value: moves ? Math.round(found / moves * 100) + '%' : '—' },
         { label: 'Rekord', value: b == null ? '—' : b, cls: 'best' },
       ]);
     }
@@ -88,21 +92,23 @@ GAMES.register({
       moves++;
       const [a, b] = open.map(k => tiles[k]);
       if (a.e[0] === b.e[0]) {
-        a.done = b.done = true; open = []; found++; combo++;
-        ctx.after(() => { a.el.classList.add('done'); b.el.classList.add('done'); ctx.sound('coin'); }, 300);
+        a.done = b.done = true; open = []; found++; combo++; maxCombo = Math.max(maxCombo, combo);
+        later(() => { a.el.classList.add('done'); b.el.classList.add('done'); ctx.sound('coin'); }, 300);
         if (combo >= 2) ctx.status(`Kombo ×${combo}!`); else ctx.status('Juft topildi!');
         if (found === tiles.length / 2) {
           over = true;
           const old = U.best('memory-' + size), best = U.best('memory-' + size, moves, false);
-          if (old == null || moves < old) ctx.toast('Yangi rekord!');
+          const rec = old != null && moves < old;
+          if (rec) ctx.toast(`Yangi rekord! ${old} → ${moves} yurish`);
           info();
-          ctx.after(() => ctx.win(`Barcha juftlar topildi! ${moves} yurish, ${U.fmtTime(secs)}. Rekord: ${best}`), 450);
+          const perfect = moves === tiles.length / 2;
+          later(() => ctx.win(`${perfect ? 'Mukammal! ' : ''}Barcha juftlar topildi: ${moves} yurish, ${U.fmtTime(secs)}, aniqlik ${Math.round(found / moves * 100)}%, eng uzun kombo ×${maxCombo}. Rekord: ${best}`), 450);
           return;
         }
       } else {
-        lock = true; combo = 0;
-        ctx.after(() => { a.el.classList.add('bad'); b.el.classList.add('bad'); ctx.sound('error'); }, 380);
-        ctx.after(() => { a.open = b.open = false; for (const x of [a, b]) x.el.classList.remove('open', 'bad'); open = []; lock = false; }, 950);
+        lock = true; combo = 0; misses++;
+        later(() => { a.el.classList.add('bad'); b.el.classList.add('bad'); ctx.sound('error'); }, 380);
+        later(() => { a.open = b.open = false; for (const x of [a, b]) x.el.classList.remove('open', 'bad'); open = []; lock = false; }, 950);
         ctx.status('Juft emas — eslab qoling!');
       }
       info();

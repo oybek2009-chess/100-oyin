@@ -20,7 +20,9 @@ GAMES.register({
     'Kartani tanlasangiz, unga juft bo\'la oladigan kartalar yashil ramka bilan ko\'rsatiladi.\n' +
     'Kolodadan bittadan karta ochiladi; ochiq kartaning ustkisi ham juft uchun ishlatiladi.\n' +
     'Koloda tugasa, uni yana 2 marta qayta aylantirish mumkin (jami 3 aylanish).\n' +
-    'Maqsad: piramidadagi barcha 28 kartani olish. «↶ Bekor» — orqaga, «Maslahat» — mumkin bo\'lgan juftni ko\'rsatadi.',
+    'Yopilgan kartani uni yopib turgan yagona ochiq karta bilan ham juftlash mumkin: avval ustidagi kartani, keyin ostidagisini bosing.\n' +
+    'Maqsad: piramidadagi barcha 28 kartani olish. «Bekor» — orqaga (yurish qolmaganda ham), «Maslahat» — mumkin bo\'lgan juftni ko\'rsatadi.\n' +
+    'Klaviatura: Probel — kolodadan ochish, Z — bekor qilish, H — maslahat, Esc — tanlovni bekor qilish.',
   start(root, ctx) {
     root.append(U.el('style', { text: `
 .py{--cw:min(70px,calc((100vw - 76px)/7.6));display:flex;flex-direction:column;gap:12px;align-items:center;padding:14px min(16px,2vw);width:max-content;max-width:100%;box-sizing:border-box}
@@ -57,14 +59,20 @@ GAMES.register({
       U.el('button', { class: 'btn sm', onclick: hint }, [U.icon('lu:lightbulb'), ' Maslahat'])]), sb, wrap,
       U.el('div', { class: 'hint-text' }, 'Yig\'indisi 13: A+Q · 2+J · 3+10 · 4+9 · 5+8 · 6+7 · K yolg\'iz'));
     wrap.append(pyr, bot);
-    let st, hist, sel, over, fresh = false, hintSet = null;
+    let st, hist, sel, over, fresh = false, hintSet = null, hintNo = 0, hintsUsed = 0, pairs = 0;
     const idx = (r, c) => r * (r + 1) / 2 + c;
     function deal() {
       const d = U.shuffle(U.deck());
       st = { p: d.splice(0, 28), stock: d, waste: [], passes: 0 };
-      hist = []; sel = null; over = false; hintSet = null; fresh = true; ctx.sound('flip'); render(); fresh = false;
+      hist = []; sel = null; over = false; hintSet = null; hintNo++; hintsUsed = 0; busy = false; fresh = true; ctx.sound('flip'); render(); fresh = false;
     }
-    function undo() { if (!hist.length || over) { ctx.sound('error'); return; } st = JSON.parse(hist.pop()); sel = null; ctx.sound('move'); render(); }
+    function undo() {
+      // undo also works after getting stuck (not after a full clear)
+      if (busy || !hist.length || (over && !st.p.some(Boolean))) { ctx.sound('error'); return; }
+      st = JSON.parse(hist.pop()); sel = null; hintSet = null; ctx.sound('move');
+      if (over) { over = false; ctx.status('Orqaga qaytildi — boshqa yo\'lni sinab ko\'ring'); }
+      render();
+    }
     const save = () => { hist.push(JSON.stringify(st)); hintSet = null; };
     function free(r, c) { if (!st.p[idx(r, c)]) return false; return r === 6 || (!st.p[idx(r + 1, c)] && !st.p[idx(r + 1, c + 1)]); }
     function cardOf(s) { return s.t === 'p' ? st.p[s.i] : st.waste[st.waste.length - 1]; }
@@ -72,7 +80,7 @@ GAMES.register({
     function animOut(list, then) {
       list.forEach(s => { const e = s.t === 'p' ? pyr.querySelector(`[data-i="${s.i}"]`) : bot.querySelector('.waste .pcard.top'); if (e) e.classList.add('gone'); });
       ctx.sound(list.length === 1 ? 'pop' : 'coin');
-      busy = true; ctx.after(() => { busy = false; then(); }, 230);
+      const my = st; busy = true; ctx.after(() => { busy = false; if (st !== my) return; then(); }, 230);
     }
     let busy = false;
     function click(s) {
@@ -113,14 +121,24 @@ GAMES.register({
       const a = freeList();
       const k = a.find(s => cardOf(s).rank === 13); if (k) return [k];
       for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) if (cardOf(a[i]).rank + cardOf(a[j]).rank === 13) return [a[i], a[j]];
+      // a covered card together with the only card still covering it
+      for (let r = 0; r < 6; r++) for (let c = 0; c <= r; c++) {
+        const i = idx(r, c); if (!st.p[i] || free(r, c)) continue;
+        const cov = [idx(r + 1, c), idx(r + 1, c + 1)].filter(x => st.p[x]);
+        if (cov.length !== 1) continue;
+        const cr = r + 1, cc = cov[0] === idx(r + 1, c) ? c : c + 1;
+        if (free(cr, cc) && st.p[i].rank + st.p[cov[0]].rank === 13) return [{ t: 'p', i: cov[0] }, { t: 'p', i }];
+      }
       return null;
     }
     function hint() {
       if (over) return;
       const m = findMove(); ctx.sound('click');
-      if (m) { hintSet = m; sel = null; render(); ctx.status('Maslahat: belgilangan kartalarni oling'); }
-      else { hintSet = 'stock'; render(); ctx.status('Juft yo\'q — kolodadan karta oching'); }
-      ctx.after(() => { hintSet = null; if (!over) render(); }, 2000);
+      hintsUsed++;
+      if (m) { hintSet = m; sel = null; render(); ctx.status(m.length === 1 ? 'Maslahat: K ni yolg\'iz oling' : 'Maslahat: belgilangan kartalarni oling (avval pastdagisini tanlang)'); }
+      else { hintSet = 'stock'; render(); ctx.status(st.stock.length || (st.passes < 2 && st.waste.length) ? 'Juft yo\'q — kolodadan karta oching' : 'Juft yo\'q'); }
+      const my = ++hintNo;
+      ctx.after(() => { if (my !== hintNo) return; hintSet = null; if (!over) render(); }, 2200);
     }
     const isHint = s => Array.isArray(hintSet) && hintSet.some(h => h.t === s.t && h.i === s.i);
     function render() {
@@ -169,15 +187,24 @@ GAMES.register({
       if (over) return;
       if (!left) {
         over = true; const old = U.best('pyramid'); U.best('pyramid', 28, true);
-        if (old == null || old < 28) ctx.toast('Yangi rekord!');
-        ctx.win('Piramida butunlay buzildi!'); render();
+        if (old != null && old < 28) ctx.toast('Yangi rekord!');
+        ctx.win(`Piramida butunlay buzildi! Kolodada ${st.stock.length} karta qoldi, aylanish ${st.passes + 1}/3, maslahat: ${hintsUsed}.`); render();
       } else if (!st.stock.length && !canRedeal && !findMove()) {
         over = true; const old = U.best('pyramid'); const bb = U.best('pyramid', 28 - left, true);
-        if (old == null || 28 - left > old) ctx.toast('Yangi rekord!');
-        ctx.lose(`Yurish qolmadi. Olingan: ${28 - left}/28. Rekord: ${bb}/28`); render();
+        if (old != null && 28 - left > old) ctx.toast(`Yangi rekord: ${28 - left}/28!`);
+        ctx.lose(`Yurish qolmadi. Olingan: ${28 - left}/28. Rekord: ${bb}/28. «Bekor» bilan orqaga qaytib boshqa yo'lni sinab ko'rish mumkin.`); render();
       } else if (!sel && !hintSet) ctx.status(`Piramidada ${left} karta · yig'indisi 13 bo'lgan juftni toping`);
       else if (sel) ctx.status(`${U.cardLabel(cardOf(sel))} tanlandi — unga ${U.RANKS[need]} kerak`);
     }
+    // keyboard: Probel — kolodadan ochish, Z/Backspace — bekor, H — maslahat, Esc — tanlovni bekor qilish
+    ctx.on(window, 'keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (k === ' ') { e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); flip(); }
+      else if (k === 'z' || k === 'Z' || k === 'Backspace') { e.preventDefault(); undo(); }
+      else if (k === 'h' || k === 'H') hint();
+      else if (k === 'Escape' && sel) { sel = null; render(); }
+    });
     deal();
   },
 });

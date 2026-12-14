@@ -15,7 +15,7 @@ GAMES.register({
     FRUITS.forEach(f => { f.img = U.iconImage(f[0], f[1]); });
     const heartImg = U.iconImage('lu:heart', '#ff6b9a');
     let state = 'idle', bx = W / 2, bvx = 0, items = [], score = 0, lives = 3, spawnT = 0, t = 0, keys = {}, targetX = null, combo = 0;
-    let best = U.best('catcher'), recordBeaten = false, parts = [], pops = [], shake = 0, wob = 0, redFlash = 0, time = 0;
+    let best = U.best('catcher'), recordBeaten = false, parts = [], pops = [], shake = 0, wob = 0, redFlash = 0, time = 0, gen = 0, caught = 0, dropped = 0, bombsHit = 0, bestCombo = 0, overAt = 0;
     const leaves = Array.from({ length: 12 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 6 + Math.random() * 6, v: 15 + Math.random() * 20, a: Math.random() * 6 }));
 
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
@@ -36,7 +36,7 @@ GAMES.register({
       if (hb) { hb.style.cssText = 'display:flex;gap:3px;align-items:center;height:28px'; hb.replaceChildren(...[0, 1, 2].map(i => { const h = U.icon('lu:heart', { size: 20, color: i < lives ? '#ff6b9a' : '#4a4f6a' }); if (i < lives) { const sv = h.querySelector('svg'); sv.style.fill = '#ff6b9a'; sv.style.filter = 'drop-shadow(0 0 4px rgba(255,107,154,.6))'; } return h; })); }
     }
     function begin() {
-      items = []; parts = []; pops = []; score = 0; lives = 3; spawnT = 0.5; t = 0; combo = 0; recordBeaten = false; bx = W / 2;
+      gen++; caught = 0; dropped = 0; bombsHit = 0; bestCombo = 0; items = []; parts = []; pops = []; score = 0; lives = 3; spawnT = 0.5; t = 0; combo = 0; recordBeaten = false; bx = W / 2;
       state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove()); pbSet(0);
       ctx.status('Mevalarni tuting!'); ctx.sound('click'); board();
     }
@@ -50,18 +50,20 @@ GAMES.register({
       for (let i = 0; i < n && parts.length < 160; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: .7, max: .7, c: U.pick(cols), r: 2 + Math.random() * 3 }); }
     }
     function loseLife(x, y, bomb) {
-      lives--; combo = 0; redFlash = .35; shake = bomb ? 16 : 7;
+      lives--; combo = 0; if (bomb) bombsHit++; else dropped++; redFlash = .35; shake = bomb ? 16 : 7;
       pops.push({ x, y, txt: '−1', heart: true, col: '#ff6b6b', life: 1 });
       ctx.sound(bomb ? 'capture' : 'error'); board();
       if (lives <= 0) gameOver();
     }
     function gameOver() {
-      state = 'over';
+      state = 'over'; overAt = performance.now();
       const old = best; if (score > 0) best = U.best('catcher', score); board();
-      const rec = score > 0 && (old == null || score > old);
+      const rec = old != null && score > old, my = gen;
+      const stats = `tutildi: ${caught} · tushib ketdi: ${dropped} · bomba: ${bombsHit} · eng uzun seriya: ${bestCombo} · vaqt: ${U.fmtTime(t)}`;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('O\'yin tugadi. Ochko: ' + score);
-        ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:basket', '#e0a35a'], title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: 'Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
+        if (my !== gen) return;
+        if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats); else ctx.done('O\'yin tugadi. Ochko: ' + score + ' · ' + stats);
+        ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:basket', '#e0a35a'], title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
       }, 700);
     }
     function update(dt) {
@@ -77,7 +79,7 @@ GAMES.register({
         spawnT = Math.max(0.35, 1.0 - t * 0.012) * (0.7 + Math.random() * 0.6);
         const r = Math.random(), bombP = Math.min(0.3, 0.1 + t * 0.003);
         const kind = r < bombP ? 'bomb' : r < bombP + 0.05 ? 'gold' : 'fruit';
-        items.push({ x: 24 + Math.random() * (W - 48), y: -20, vy: 150 + t * 4 + Math.random() * 80, kind, f: kind === 'fruit' ? U.pick(FRUITS) : null, rot: (Math.random() - 0.5) * 2, a: 0 });
+        items.push({ x: 24 + Math.random() * (W - 48), y: -20, vy: 150 + Math.min(t, 90) * 4 + Math.random() * 80, kind, f: kind === 'fruit' ? U.pick(FRUITS) : null, rot: (Math.random() - 0.5) * 2, a: 0 });
       }
       for (const it of items) {
         const py = it.y; it.y += it.vy * dt; it.a += it.rot * dt;
@@ -85,7 +87,7 @@ GAMES.register({
           it.done = true; wob = .3;
           if (it.kind === 'bomb') { burst(it.x, BY - 10, ['#ff6b6b', '#ffb547', '#ffd166', '#555'], 36, 280); pops.push({ x: it.x, y: BY - 40, txt: 'BUM!', col: '#ffd166', life: .8 }); loseLife(it.x, BY - 20, true); }
           else {
-            const p = it.kind === 'gold' ? 5 : 1; score += p; combo++;
+            const p = it.kind === 'gold' ? 5 : 1; score += p; combo++; caught++; bestCombo = Math.max(bestCombo, combo);
             burst(it.x, BY - 6, it.kind === 'gold' ? ['#ffd166', '#fff3c4'] : ['#5ad1a6', '#b8f5df', '#ffb547'], it.kind === 'gold' ? 22 : 10);
             pops.push({ x: it.x, y: BY - 24, txt: '+' + p, col: it.kind === 'gold' ? '#ffd166' : '#5ad1a6', life: 1 });
             ctx.sound(it.kind === 'gold' ? 'coin' : 'pop');
@@ -170,7 +172,8 @@ GAMES.register({
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
       keys[e.key] = true;
       if ((e.key === ' ' || e.key === 'p' || e.key === 'P') && !e.repeat) { if (state === 'idle') begin(); else togglePause(); }
-      if (e.key === 'Enter' && state === 'idle') begin();
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && state === 'over' && performance.now() - overAt > 900) begin();
+      else if (e.key === 'Enter' && state === 'idle') begin();
     });
     ctx.on(window, 'keyup', e => { keys[e.key] = false; });
     ctx.on(document, 'visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });

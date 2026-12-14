@@ -20,7 +20,7 @@ ${(()=>{const n=[12,15,13,18,6,2,17,4,7,3,1,10,21,20,23,14,19,9,24,25,22,11,16,8
 <g font-family="Arial,sans-serif" font-weight="900" fill="#bff3df" text-anchor="middle" filter="url(#schulte-gl)"><text x="91" y="111" font-size="18">1</text><text x="160" y="104" font-size="18" opacity=".9">2</text><text x="160" y="136" font-size="18" opacity=".8">3</text></g>
 <g transform="translate(270 40)"><ellipse rx="26" ry="16" fill="#fff" opacity=".92"/><circle r="11" fill="#6ea8ff"/><circle r="5" fill="#0b0e1a"/><circle cx="-3" cy="-3" r="2" fill="#fff"/></g>
 </svg>`,
-  rules: "Jadvalda sonlar aralash joylashgan: 4×4 da 1–16, 5×5 da 1–25.\nSonlarni tartib bilan bosing: 1, 2, 3 … Birinchi to'g'ri bosishda sekundomer ishga tushadi.\nNoto'g'ri son bosilsa — +2 soniya jarima.\n«Yordam» rejimida topilgan sonlar xiralashadi. «Yordamsiz» rejimida hamma kataklar bir xil qoladi — qiyinroq!\nMaslahat: ko'zingizni jadval markazida ushlang va periferik ko'rish bilan qidiring.\n«↻ Yangi jadval» — sonlarni qayta aralashtiradi. Rekord — eng tez vaqt (har o'lcham va rejim uchun alohida).",
+  rules: "Jadvalda sonlar aralash joylashgan: 4×4 da 1–16, 5×5 da 1–25.\nSonlarni tartib bilan bosing: 1, 2, 3 … Birinchi to'g'ri bosishda sekundomer ishga tushadi.\nNoto'g'ri son bosilsa — +2 soniya jarima.\n«Yordam» rejimida topilgan sonlar xiralashadi. «Yordamsiz» rejimida hamma kataklar bir xil qoladi — qiyinroq!\nMaslahat: ko'zingizni jadval markazida ushlang va periferik ko'rish bilan qidiring.\n«Yordam» rejimida keyingi son 6 soniya ichida topilmasa, u ramka bilan belgilanadi.\nOxirida umumiy vaqt, xatolar, bitta songa o'rtacha vaqt va eng uzoq qidirilgan son ko'rsatiladi.\nEnter — tugagach yangi jadval.\n«Yangi jadval» — sonlarni qayta aralashtiradi. Rekord — eng tez vaqt (har o'lcham va rejim uchun alohida).",
   start(root, ctx) {
     const CSS = `
 .sh-wrap{position:relative;width:min(92vw,420px)}
@@ -36,7 +36,8 @@ ${(()=>{const n=[12,15,13,18,6,2,17,4,7,3,1,10,21,20,23,14,19,9,24,25,22,11,16,8
 .sh-next b{display:grid;place-items:center;min-width:52px;height:52px;padding:0 8px;border-radius:16px;font-size:28px;font-weight:900;color:#241703;background:linear-gradient(180deg,#ffc56b,var(--accent));box-shadow:0 6px 16px rgba(255,181,71,.3)}
 .sh-ov{position:absolute;inset:0;z-index:4;display:flex}
 .sh-ov .qk-card{max-width:none;height:100%;background:rgba(18,23,49,.94);backdrop-filter:blur(4px);overflow:auto;gap:8px}
-.sh-ov .qk-ic{font-size:40px}`;
+.sh-ov .qk-ic{font-size:40px}
+.sh-ov .qk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}`;
     // ---- UI kit (local to this game): cards, start screen, countdown, feedback, summary ----
     const K = (css => {
       root.append(U.el('style', { text: `
@@ -155,14 +156,14 @@ ${(()=>{const n=[12,15,13,18,6,2,17,4,7,3,1,10,21,20,23,14,19,9,24,25,22,11,16,8
       return k;
     })(CSS);
 
-    let N = 5, fade = true, order, next, t0, running, done, penalty, misses;
+    let N = 5, fade = true, order, next, t0, running, done, penalty, misses, lastHit = 0, splits = [];
     const sizeSeg = U.seg([['4', '4×4'], ['5', '5×5']], '5', v => { N = +v; reset(); });
     const modeSeg = U.seg([['on', K.lab('lu:eye', ' Yordam')], ['off', K.lab('lu:eye-off', ' Yordamsiz')]], 'on', v => { fade = v === 'on'; reset(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const nextEl = U.el('div', { class: 'sh-next' });
     const board = U.el('div', { class: 'board sh-board' });
     const wrap = U.el('div', { class: 'sh-wrap' }, [board]);
-    root.append(U.el('div', { class: 'toolbar' }, [sizeSeg, modeSeg, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi jadval'))]), sb, nextEl, wrap);
+    root.append(U.el('div', { class: 'toolbar' }, [sizeSeg, modeSeg, U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi jadval'))]), sb, nextEl, wrap);
     const fmt = s => s.toFixed(1) + ' s';
     const recId = () => 'schulte' + (N === 5 ? '' : '-4') + (fade ? '' : '-hard');
     const elapsed = () => running ? (performance.now() - t0) / 1000 + penalty : 0;
@@ -180,14 +181,14 @@ ${(()=>{const n=[12,15,13,18,6,2,17,4,7,3,1,10,21,20,23,14,19,9,24,25,22,11,16,8
     function drawNext() { nextEl.innerHTML = ''; if (!done) nextEl.append('Keyingi son:', U.el('b', { class: 'pop', text: next })); }
     function reset() {
       order = U.shuffle(Array.from({ length: total() }, (_, i) => i + 1));
-      next = 1; running = false; done = false; penalty = 0; misses = 0; finalT = 0;
+      next = 1; running = false; done = false; penalty = 0; misses = 0; finalT = 0; splits = []; lastHit = 0;
       wrap.querySelector('.sh-ov')?.remove();
       board.className = 'board sh-board' + (fade ? ' fade' : '');
       board.style.gridTemplateColumns = `repeat(${N},1fr)`;
       board.innerHTML = '';
       const colors = ['#eef0fb', '#ffd58c', '#8de6c4', '#a9c8ff', '#ffb3cb'];
       for (const n of order) {
-        const c = U.el('div', { class: 'cell', style: `color:${U.pick(colors)}`, 'aria-label': String(n) }, String(n));
+        const c = U.el('div', { class: 'cell', style: `color:${U.pick(colors)}`, 'aria-label': String(n), 'data-n': n }, String(n));
         c.addEventListener('pointerdown', e => { e.preventDefault(); hit(n, c); });
         board.append(c);
       }
@@ -197,7 +198,10 @@ ${(()=>{const n=[12,15,13,18,6,2,17,4,7,3,1,10,21,20,23,14,19,9,24,25,22,11,16,8
     function hit(n, c) {
       if (done) return;
       if (n === next) {
-        if (!running) { running = true; t0 = performance.now(); }
+        const now = performance.now();
+        if (!running) { running = true; t0 = now; } else splits.push([n, (now - lastHit) / 1000]);
+        lastHit = now;
+        board.querySelector('.cell.hint')?.classList.remove('hint');
         c.classList.add('done', 'flash'); ctx.after(() => c.classList.remove('flash'), 160);
         ctx.sound('pop');
         next++;
@@ -219,19 +223,26 @@ ${(()=>{const n=[12,15,13,18,6,2,17,4,7,3,1,10,21,20,23,14,19,9,24,25,22,11,16,8
       const rec = K.record(recId(), finalT, false);
       drawScore(); drawNext();
       const ov = U.el('div', { class: 'sh-ov' }); const card = K.card(); ov.append(card); wrap.append(ov);
-      const par = N === 5 ? 30 : 15;
+      const par = (N === 5 ? 30 : 15) + (fade ? 0 : 5);
+      const slow = splits.reduce((m, s) => (s[1] > m[1] ? s : m), [0, 0]);
       K.summary(card, {
         icon: rec.isNew ? 'lu:trophy' : finalT <= par ? 'lu:zap' : 'lu:eye',
         title: `Tayyor! ${fmt(finalT)}`,
-        text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${fmt(rec.best)}`,
-        stats: [['Vaqt', fmt(finalT), 'acc'], ['Xato', misses, misses ? 'bad' : 'good'], ['Bitta songa', (finalT / total()).toFixed(2) + ' s']],
+        text: (rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${fmt(rec.best)}`) + ` · Yaxshi natija: ${par} s dan tez`,
+        stats: [['Vaqt', fmt(finalT), 'acc'], [misses ? `Xato (+${misses * 2} s)` : 'Xato', misses, misses ? 'bad' : 'good'], ['Bitta songa', (finalT / total()).toFixed(2) + ' s'],
+          [slow[0] ? `${slow[0]} ni qidirish` : 'Eng uzoq', slow[0] ? slow[1].toFixed(1) + ' s' : '—']],
         again: reset, againText: K.lab('lu:rotate-ccw', ' Yangi jadval'),
       });
-      if (rec.isNew || finalT <= par) ctx.win(`Tayyor! ${fmt(finalT)}${rec.isNew ? ' — yangi rekord!' : ''}`);
-      else ctx.lose(`Tayyor: ${fmt(finalT)}. ${par} soniyadan tezroq bo'lishga harakat qiling!`);
+      if (rec.isNew) ctx.win(`Yangi rekord! ${fmt(finalT)}${misses ? `, ${misses} ta xato` : ', xatosiz'}`);
+      else ctx.done(`Tayyor: ${fmt(finalT)}${misses ? `, ${misses} ta xato` : ', xatosiz'}. ${finalT <= par ? 'Zo\'r tezlik!' : `${par} soniyadan tezroq bo'lishga harakat qiling`}`, finalT <= par ? 'lu:zap' : 'lu:flag');
     }
     ctx.on(window, 'keydown', e => { if (e.key === 'Enter' && done) { e.preventDefault(); reset(); } });
-    ctx.every(() => { if (running) drawScore(); }, 100);
+    ctx.every(() => {
+      if (!running) return;
+      drawScore();
+      // help mode: after 6 s without finding the next number, outline it
+      if (fade && performance.now() - lastHit > 6000) { const c = board.querySelector(`.cell[data-n="${next}"]`); if (c && !c.classList.contains('hint')) { c.classList.add('hint'); ctx.status(`${next} ni topa olmayapsizmi? U belgilandi`); } }
+    }, 100);
     reset();
   },
 });

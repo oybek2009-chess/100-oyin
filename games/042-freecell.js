@@ -20,7 +20,9 @@ GAMES.register({
     'Bir yo\'la bir nechta kartani ko\'chirish mumkin, lekin soni cheklangan: (bo\'sh kataklar + 1) × 2^(bo\'sh ustunlar). Hozirgi chegara hisoblagichda ko\'rinadi.\n' +
     'Boshqaruv: kartani bosib tanlang (u bilan pastdagi kartalar ham tanlanadi), so\'ng borish joyini bosing — mos joylar yashil ramka bilan ko\'rsatiladi.\n' +
     'Tanlangan kartani yana bir bor bosish — avtomatik joyga yuboradi (uy → ustun → bo\'sh katak).\n' +
-    'Xavfsiz kartalar uylarga o\'zi chiqadi. «↶ Bekor» oxirgi yurishni qaytaradi.\n' +
+    'Xavfsiz kartalar (boshqa kartalarga endi kerak bo\'lmaganlari) uylarga o\'zi chiqadi. «Bekor» oxirgi yurishni qaytaradi, «Maslahat» foydali yurishni ko\'rsatadi.\n' +
+    'Yurish qolmasa, bu holat yuqorida yoziladi — orqaga qayting yoki yangi o\'yin boshlang.\n' +
+    'Klaviatura: H — maslahat, Ctrl+Z (yoki Z) — bekor qilish.\n' +
     'Rekord — eng kam yurishlar soni.',
   start(root, ctx) {
     root.append(U.el('style', { text: `
@@ -61,10 +63,11 @@ GAMES.register({
       st = { cells: [null, null, null, null], found: [[], [], [], []], tab: [[], [], [], [], [], [], [], []] };
       d.forEach((c, i) => st.tab[i % 8].push(c));
       hist = []; moves = 0; sel = null; won = false; secs = 0; timerOn = false; hintMv = null;
+      autoSafe();
       fresh = true; ctx.sound('flip'); render(); fresh = false;
       ctx.status('Kartalar tarqatildi. Omad!');
     }
-    function undo() { if (!hist.length || won) { ctx.sound('error'); return; } st = JSON.parse(hist.pop()); sel = null; moves++; ctx.sound('move'); render(); }
+    function undo() { if (!hist.length || won) { ctx.sound('error'); return; } st = JSON.parse(hist.pop()); sel = null; hintMv = null; moves++; ctx.sound('move'); render(); ctx.status(`Yurish bekor qilindi (bu ham yurish hisoblanadi) · ${moves} yurish`); }
     const freeCells = () => st.cells.filter(c => !c).length;
     const emptyCols = () => st.tab.filter(c => !c.length).length;
     const maxMove = destEmpty => (freeCells() + 1) * Math.pow(2, Math.max(0, emptyCols() - (destEmpty ? 1 : 0)));
@@ -100,6 +103,10 @@ GAMES.register({
       ctx.sound(dest.t === 'f' ? 'pop' : 'place');
       if (autoSafe()) ctx.after(() => ctx.sound('pop'), 120);
       render(); checkWin();
+      if (!won) {
+        if (!findHint(false)) ctx.status('Yurish qolmadi! «Bekor» bilan orqaga qayting yoki yangi o\'yin boshlang');
+        else { const inF = st.found.reduce((a, f) => a + f.length, 0); ctx.status(`Yurish: ${moves} · Uylarda: ${inF}/52 · Bo'sh kataklar: ${freeCells()}`); }
+      }
     }
     function safe(c) {
       if (!fits(c, st.found.find(f => f.length && f[0].suit === c.suit) || [])) return false;
@@ -162,21 +169,50 @@ GAMES.register({
       if (legal(sel, dest)) doMove(sel, dest);
       else { const n = cardsAt(sel).length; sel = null; render(); flash(n > 1 && dest.t === 't' ? `Bu yerga ${n} ta karta sig'maydi yoki mos emas` : 'Bu yurish mumkin emas'); }
     }
-    function findHint() {
+    // Scores every legal move and returns the most useful one. avoid=true skips moves that lead back to a
+    // position already seen (prevents hint ping-pong).
+    function findHint(avoid = true) {
+      const seen = avoid ? new Set(hist) : null;
+      const ok = (s, d) => {
+        if (!avoid) return true;
+        const save = JSON.stringify(st); put(d, take(s)); const k = JSON.stringify(st); st = JSON.parse(save);
+        return !seen.has(k);
+      };
+      const fLen = suit => { const f = st.found.find(f => f.length && f[0].suit === suit); return f ? f.length : 0; };
+      const low = c => c.rank <= fLen(c.suit) + 2; // needed soon by a foundation
+      const depthLow = col => { for (let k = col.length - 1; k >= 0; k--) if (low(col[k])) return col.length - 1 - k; return 99; };
       const srcs = [];
       st.cells.forEach((c, i) => c && srcs.push({ t: 'c', i }));
       st.tab.forEach((col, i) => { for (let idx = col.length - 1; idx >= 0 && isSeq(col.slice(idx)); idx--) srcs.push({ t: 't', i, idx }); });
-      for (const s of srcs) for (let i = 0; i < 4; i++) if (legal(s, { t: 'f', i })) return { s, d: { t: 'f', i } };
-      for (const s of srcs) for (let i = 0; i < 8; i++) if (st.tab[i].length && legal(s, { t: 't', i })) return { s, d: { t: 't', i } };
-      for (const s of srcs) if (s.t === 't' && s.idx > 0) for (let i = 0; i < 8; i++) if (!st.tab[i].length && legal(s, { t: 't', i })) return { s, d: { t: 't', i } };
-      const ci = st.cells.findIndex(c => !c);
-      if (ci >= 0) { const s = st.tab.map((col, i) => ({ t: 't', i, idx: col.length - 1, n: col.length })).filter(x => x.n > 1).sort((a, b) => a.n - b.n)[0]; if (s) return { s, d: { t: 'c', i: ci } }; }
-      return null;
+      let best = null;
+      const consider = (s, d, sc) => { if ((!best || sc > best.sc) && ok(s, d)) best = { s, d, sc }; };
+      for (const s of srcs) {
+        const cards = cardsAt(s), col = s.t === 't' ? st.tab[s.i] : null;
+        const under = col && s.idx > 0 ? col[s.idx - 1] : null;
+        // tableau → tableau: moving a run that already sits on its correct parent is pointless
+        const sitsWell = under && onTop(cards[0], under);
+        let srcGain = 0;
+        if (col) { if (!under) srcGain += 60; else if (st.found.some(f => fits(under, f))) srcGain += 120; else srcGain += 40 - Math.min(40, depthLow(col.slice(0, s.idx)) * 8); }
+        if (s.t === 'c') srcGain += 50;
+        for (let i = 0; i < 4; i++) if (legal(s, { t: 'f', i })) consider(s, { t: 'f', i }, 1000);
+        for (let i = 0; i < 8; i++) {
+          const d = { t: 't', i };
+          if (!legal(s, d)) continue;
+          if (st.tab[i].length) { if (sitsWell) continue; consider(s, d, 100 + srcGain + cards.length * 3 - (depthLow(st.tab[i]) < 99 ? 30 : 0)); }
+          else if (col && s.idx > 0 && !sitsWell) consider(s, d, 20 + srcGain);
+        }
+      }
+      if (!best || best.sc < 100) {
+        const ci = st.cells.findIndex(c => !c);
+        // only park cards in cells when that can actually dig out a soon-needed card
+        if (ci >= 0) st.tab.forEach((col, i) => { if (col.length) { const dl = depthLow(col); if (!avoid || dl <= freeCells()) consider({ t: 't', i, idx: col.length - 1 }, { t: 'c', i: ci }, 90 - dl * 10); } });
+      }
+      return best && { s: best.s, d: best.d };
     }
     function hint() {
       if (won) return;
       const h = findHint(); ctx.sound('click');
-      if (!h) { ctx.status('Yurish topilmadi — «↶ Bekor» bilan orqaga qayting.'); return; }
+      if (!h) { ctx.status(findHint(false) ? 'Aniq foydali yurish topilmadi — o\'zingiz o\'ylab ko\'ring yoki «Bekor» bilan qayting' : 'Yurish qolmadi — «Bekor» bilan orqaga qayting yoki yangi o\'yin boshlang'); return; }
       hintMv = h; sel = null; render(); ctx.status('Maslahat: belgilangan kartani yashil joyga ko\'chiring');
       ctx.after(() => { if (hintMv === h) { hintMv = null; render(); } }, 2200);
     }
@@ -186,8 +222,8 @@ GAMES.register({
         const old = U.best('freecell'); const b = U.best('freecell', moves, false);
         render();
         wrap.querySelectorAll('.pcard').forEach((e, i) => { e.classList.add('done'); e.style.animationDelay = (i * .15) + 's'; });
-        if (old == null || moves < old) ctx.toast('Yangi rekord!');
-        ctx.win(`Pasyans yig'ildi! ${moves} yurish, ${U.fmtTime(secs)}. Rekord: ${b}`);
+        if (old != null && moves < old) ctx.toast('Yangi rekord!');
+        ctx.win(`Pasyans yig'ildi! ${moves} yurish, ${U.fmtTime(secs)}` + (old != null && moves < old ? ' · Yangi rekord!' : ` · Rekord: ${b}`));
       }
     }
     function info() {
@@ -234,6 +270,12 @@ GAMES.register({
       });
       info();
     }
+    ctx.on(window, 'keydown', e => {
+      if (e.altKey || e.metaKey) return;
+      const k = e.key.toLowerCase();
+      if (e.ctrlKey) { if (k === 'z') { e.preventDefault(); undo(); } return; }
+      if (k === 'z') undo(); else if (k === 'h') hint();
+    });
     deal();
   },
 });

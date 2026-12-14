@@ -26,7 +26,7 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
 <g transform="translate(44 92)"><rect width="66" height="30" rx="15" fill="rgba(255,181,71,.15)" stroke="#ffb547" opacity=".7"/><text x="12" y="21" fill="#ffb547" opacity=".7">37 ▼</text></g>
 </g>
 </svg>`,
-  rules: "Kompyuter 1 dan 100 gacha (yoki 1 dan 1000 gacha) bitta son o'ylaydi.\nSon kiriting — kompyuter «Kattaroq» yoki «Kichikroq» deb javob beradi.\nRang chizig'i sonning qayerda bo'lishi mumkinligini ko'rsatadi: oraliq har urinishda torayadi.\nOraliqni har doim teng ikkiga bo'lsangiz, 1–100 da 7 ta, 1–1000 da 10 ta urinish yetarli!\nKiritish: ekrandagi raqamlar yoki klaviatura, OK yoki Enter — tekshirish, ⌫ — o'chirish.\n«Taslim» — sonni ochib ko'rsatadi. Rekord — eng kam urinishlar soni (har oraliq uchun alohida).",
+  rules: "Kompyuter 1 dan 100 gacha (yoki 1 dan 1000 gacha) bitta son o'ylaydi.\nSon kiriting — kompyuter «Kattaroq» yoki «Kichikroq» deb javob beradi.\nRang chizig'i sonning qayerda bo'lishi mumkinligini ko'rsatadi: oraliq har urinishda torayadi.\nOraliqni har doim teng ikkiga bo'lsangiz, 1–100 da 7 ta, 1–1000 da 10 ta urinish yetarli!\nKiritish: ekrandagi raqamlar yoki klaviatura, OK yoki Enter — tekshirish, ⌫ — o'chirish.\nAllaqachon chiqarib tashlangan oraliqdan tashqaridagi son ham urinish sifatida sanaladi — behuda urinishlardan saqlaning.\nEnter — tekshirish; o'yin tugagach — yangi son.\n«Taslim» — sonni ochib ko'rsatadi. Rekord — eng kam urinishlar soni (har oraliq uchun alohida).",
   start(root, ctx) {
     const CSS = `
 .gn-card{gap:12px}
@@ -168,7 +168,8 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
       return k;
     })(CSS);
 
-    let MAX = 100, secret, lo, hi, tries, typed, over, hist;
+    let MAX = 100, secret, lo, hi, tries, typed, over, hist, wasted;
+    const sess = { 100: [], 1000: [] }; // tries of games won this session, per range
     const rangeSeg = U.seg([['100', '1 – 100'], ['1000', '1 – 1000']], '100', v => { MAX = +v; reset(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const hintEl = U.el('div', { class: 'gn-hint' });
@@ -181,8 +182,8 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
     const rows = U.el('div', { class: 'gn-rows' });
     const histHead = U.el('h4');
     const histBox = U.el('div', { class: 'gn-hist' }, [histHead, rows]);
-    const giveB = U.el('button', { class: 'btn sm', onclick: () => giveUp() }, K.lab('lu:flag', ' Taslim'));
-    root.append(U.el('div', { class: 'toolbar' }, [rangeSeg, giveB, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi son'))]), sb,
+    const giveB = U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); giveUp(); } }, K.lab('lu:flag', ' Taslim'));
+    root.append(U.el('div', { class: 'toolbar' }, [rangeSeg, giveB, U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi son'))]), sb,
       U.el('div', { class: 'gn-main' }, [U.el('div', { class: 'gn-left', style: 'flex:1 1 320px;max-width:420px' }, [card, pad]), histBox]));
 
     ctx.on(window, 'keydown', e => {
@@ -192,7 +193,7 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
     });
     const optimal = () => Math.ceil(Math.log2(MAX + 1));
     function reset() {
-      secret = U.randInt(1, MAX); lo = 1; hi = MAX; tries = 0; typed = ''; over = false; hist = [];
+      secret = U.randInt(1, MAX); lo = 1; hi = MAX; tries = 0; typed = ''; over = false; hist = []; wasted = 0;
       card.className = 'qk-card gn-card';
       hintEl.className = 'gn-hint'; hintEl.textContent = "Son o'yladim!";
       giveB.disabled = false;
@@ -227,13 +228,18 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
         if (!n || n < 1 || n > MAX) { hintEl.className = 'gn-hint err'; hintEl.textContent = `1 dan ${MAX} gacha son kiriting`; ctx.sound('error'); K.flash(disp, 'bad'); draw(); return; }
         if (hist.some(h => h.n === n)) { hintEl.className = 'gn-hint err'; hintEl.textContent = `${n} ni allaqachon sinab ko'rdingiz`; ctx.sound('error'); draw(); return; }
         tries++;
+        const outside = n < lo || n > hi; // already excluded by earlier answers
+        if (outside) wasted++;
         if (n === secret) {
           over = true; hist.push({ n, r: 'win' });
           const rec = K.record('guess-number' + (MAX === 100 ? '' : '-1000'), tries, false);
+          const list = sess[MAX]; list.push(tries);
+          const avg = (list.reduce((x, y) => x + y, 0) / list.length).toFixed(1);
           hintEl.className = 'gn-hint win'; hintEl.textContent = `${secret}!`;
           ctx.sound('coin'); K.flash(card, 'good'); K.float(card, tries <= optimal() ? 'A\'lo!' : 'Topildi!');
           giveB.disabled = true; draw();
-          ctx.win(`Topdingiz! ${tries} ta urinishda${rec.isNew ? ' — yangi rekord!' : '.'} Enter — yangi son`);
+          const verdict = (tries <= optimal() ? 'ideal strategiya darajasida' : `ideal: ${optimal()} tagacha`) + (wasted ? `, ${wasted} ta behuda` : '');
+          ctx.win(`Topdingiz! ${tries} ta urinishda (${verdict})${rec.isNew ? ' — yangi rekord' : ''}${list.length > 1 ? ` · O'rtacha: ${avg}` : ''}. Enter — yangi son`);
           return;
         }
         const up = n < secret;
@@ -241,8 +247,8 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
         if (up) lo = Math.max(lo, n + 1); else hi = Math.min(hi, n - 1);
         hintEl.className = 'gn-hint ' + (up ? 'up' : 'down');
         hintEl.textContent = up ? `${n} dan kattaroq` : `${n} dan kichikroq`;
-        ctx.sound('flip'); K.flash(hintEl, 'good');
-        ctx.status(`${tries}-urinish. Son ${lo} va ${hi} oralig'ida`);
+        ctx.sound(outside ? 'error' : 'flip'); K.flash(hintEl, 'good');
+        ctx.status(outside ? `${n} oraliqdan tashqarida edi — bu urinish behuda. Son ${lo} va ${hi} oralig'ida` : `${tries}-urinish. Son ${lo} va ${hi} oralig'ida`);
       } else if (typed.length < String(MAX).length) typed = (typed + k).replace(/^0+/, '');
       draw();
     }
@@ -250,7 +256,7 @@ ${[26,60,90,180,210,238].map(x=>`<path d="M${x} 3V13" stroke="#ffb547" stroke-wi
       if (over) return;
       over = true; giveB.disabled = true;
       hintEl.className = 'gn-hint err'; hintEl.textContent = `Son ${secret} edi`;
-      draw(); ctx.lose(`Taslim bo'ldingiz. Son: ${secret}. Enter — yangi son`);
+      draw(); ctx.lose(`Taslim bo'ldingiz. Son: ${secret} edi${tries ? ` (${tries} ta urinishdan keyin)` : ''}. Enter — yangi son`);
     }
     reset();
   },

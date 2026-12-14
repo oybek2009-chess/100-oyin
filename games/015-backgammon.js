@@ -10,7 +10,8 @@ GAMES.register({
   rules: 'Har bir o\'yinchida 15 ta tosh. Siz — oq toshlar: 24-punktdan 1-punktga qarab yurasiz, uyingiz — pastki o\'ng chorak (1–6). Qora toshlar teskari yo\'nalishda yuradi.\nZar tashlanadi, har bir zar soni alohida yurish. Juft tushsa (masalan 4-4), to\'rt marta yuriladi.\nRaqibning 2 va undan ortiq toshi turgan punktga tushib bo\'lmaydi. Raqibning yolg\'iz toshi turgan punktga tushsangiz, uni urasiz — u o\'rtadagi «bar»ga chiqadi.\nBarda toshingiz bo\'lsa, avval uni raqib uyiga kiritishingiz shart.\nBarcha toshlaringiz uyda bo\'lsa, ularni taxtadan chiqarasiz (o\'ngdagi lotokka). 15 ta toshni birinchi chiqargan yutadi.\nImkon qadar ikkala zarni ham ishlatish shart; faqat bittasini ishlatish mumkin bo\'lsa — kattasini.\nSoddalashtirish: dubl kubigi yo\'q, «mars» hisoblanmaydi, birinchi bo\'lib doim oq yuradi.\nBoshqaruv: «Zar tashlash» tugmasi (yoki taxtani bosing / Probel), so\'ng oltin halqali toshni (yoki bardagi toshni) bosing va yashil yoritilgan punktni yoki lotokni tanlang. Ishlatilgan zarlar xiralashadi.',
   start(root, ctx) {
     const FR = 14, PW = 42, R = 19, BARW = 44, LX = FR, BARX = LX + 6 * PW, RX = BARX + BARW, REND = RX + 6 * PW, TRAYX = REND + 10, TRAYW = 54, W = TRAYX + TRAYW + FR, H = 460, MIDY = H / 2, TOP = FR, BOT = H - FR, TRI = 182;
-    let pts, bar, off, turn, dice, rolled = [], phase, over, busy, sel = null, mode = 'ai', lastTo = [], anim = null, pulse = 0;
+    let pts, bar, off, turn, dice, rolled = [], phase, over, busy, sel = null, mode = 'ai', lastTo = [], anim = null, pulse = 0, gid = 0, hits = [0, 0];
+    const later = (fn, ms) => { const my = gid; ctx.after(() => { if (my === gid) fn(); }, ms); };
     const tally = [0, 0];
     root.append(U.el('style', { html: `
       .g-bg{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
@@ -128,6 +129,7 @@ GAMES.register({
       return v;
     }
     function reset() {
+      gid++; hits = [0, 0];
       pts = Array(25).fill(0);
       pts[24] = 2; pts[13] = 5; pts[8] = 3; pts[6] = 5;
       pts[1] = -2; pts[12] = -5; pts[17] = -3; pts[19] = -5;
@@ -172,7 +174,7 @@ GAMES.register({
     function humanRoll() {
       if (over || busy || phase !== 'roll' || isAI(turn)) return;
       rollDice();
-      if (!sequences(S(), turn, dice).length) { busy = true; upd(nm(turn) + ': ' + rolled.join('-') + ' — yurish imkoni yo\'q.'); diceEl.querySelectorAll('.die').forEach(d => d.classList.add('roll')); ctx.after(() => { busy = false; endTurn(); }, 1400); return; }
+      if (!sequences(S(), turn, dice).length) { busy = true; upd(nm(turn) + ': ' + rolled.join('-') + ' — yurish imkoni yo\'q.'); diceEl.querySelectorAll('.die').forEach(d => d.classList.add('roll')); later(() => { busy = false; endTurn(); }, 1400); return; }
       upd(dice.length === 4 ? 'Juft! To\'rt marta ' + dice[0] + ' yurasiz.' : 'Oltin halqali toshni bosing.');
       diceEl.querySelectorAll('.die').forEach(d => d.classList.add('roll'));
     }
@@ -200,11 +202,12 @@ GAMES.register({
       anim = { s, from, to: topXY(S(), s, m.to), dst: m.to, t: 0 };
       ctx.sound(m.hit ? 'capture' : (m.to === 0 || m.to === 25) ? 'coin' : 'move');
       dice.splice(dice.indexOf(m.d), 1); lastTo.push(m.to); sel = null;
-      if (m.hit) info.textContent = nm(s) + ' raqib toshini urdi — u barga chiqdi!';
+      if (m.hit) { hits[s]++; info.textContent = nm(s) + ' raqib toshini urdi — u barga chiqdi!'; }
       if (off[turn] === 15) {
         over = true; tally[turn]++; upd();
-        if (vsAI()) turn === 0 ? ctx.win('Siz yutdingiz! 15 ta tosh chiqarildi') : ctx.lose('Yutqazdingiz — kompyuter hamma toshlarini chiqardi');
-        else ctx.win(nm(turn) + ' yutdi!');
+        const gammon = off[1 - turn] === 0 ? ' Mars (raqib birorta tosh chiqarmadi)!' : '';
+        if (vsAI()) turn === 0 ? ctx.win('Siz yutdingiz! 15 ta tosh chiqarildi.' + gammon + ` Urishlar: ${hits[0]}`) : ctx.lose(`Yutqazdingiz — kompyuter hamma toshlarini chiqardi. Siz chiqargan: ${off[0]}/15`);
+        else ctx.win(nm(turn) + ' yutdi!' + gammon);
         return true;
       }
       upd();
@@ -216,10 +219,10 @@ GAMES.register({
     }
     function aiTurn() {
       busy = true; upd();
-      ctx.after(() => {
+      later(() => {
         rollDice(); upd('Kompyuter: ' + rolled.join('-'));
         const seqs = sequences(S(), 1, dice);
-        if (!seqs.length) { upd('Kompyuter: ' + rolled.join('-') + ' — yurish yo\'q.'); ctx.after(() => { busy = false; endTurn(); }, 1300); return; }
+        if (!seqs.length) { upd('Kompyuter: ' + rolled.join('-') + ' — yurish yo\'q.'); later(() => { busy = false; endTurn(); }, 1300); return; }
         let best = -Infinity, pick = seqs[0];
         const seen = new Set();
         for (const o of seqs) {
@@ -232,9 +235,9 @@ GAMES.register({
         const step = () => {
           const m = Object.assign({}, pick.seq[k]); k++;
           if (makeMove(m)) { busy = false; return; }
-          if (k < pick.seq.length) ctx.after(step, 600); else ctx.after(() => { busy = false; endTurn(); }, 750);
+          if (k < pick.seq.length) later(step, 600); else later(() => { busy = false; endTurn(); }, 750);
         };
-        ctx.after(step, 750);
+        later(step, 750);
       }, 650);
     }
     function hitTest(e) {
@@ -259,7 +262,7 @@ GAMES.register({
         const cands = firsts.filter(m => m.from === sel && m.to === dst).sort((a, z) => a.d - z.d);
         if (dst !== undefined && cands.length) {
           if (makeMove(Object.assign({}, cands[0]))) return;
-          if (!dice.length || !sequences(S(), turn, dice).length) { busy = true; upd(); ctx.after(() => { busy = false; endTurn(); }, 600); return; }
+          if (!dice.length || !sequences(S(), turn, dice).length) { busy = true; upd(); later(() => { busy = false; endTurn(); }, 600); return; }
           upd(); return;
         }
       }

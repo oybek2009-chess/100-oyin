@@ -10,15 +10,18 @@ GAMES.register({
 Quvur bo'lagini bosing — u soat yo'nalishida 90° ga aylanadi (o'ng tugma — teskari tomonga).
 Manbaga ulangan quvurlarda suv oqadi va ular ko'k rangda yonadi.
 Maqsad: barcha bo'laklarni manbaga ulash — ochiq uchlar qolmasin, hamma uylar suvga ega bo'lsin.
-Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam aylantirish.`,
+«Bekor» (Ctrl+Z) — oxirgi aylantirishni qaytaradi. «Maslahat» — bitta noto'g'ri bo'lakni to'g'ri holatga buradi (yashil ramka).
+Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam aylantirish (maslahatsiz).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="pipes-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#203060"/><stop offset="1" stop-color="#080b18"/></radialGradient><linearGradient id="pipes-p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9e6ff"/><stop offset="1" stop-color="#6b7ab8"/></linearGradient><linearGradient id="pipes-w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fe0ff"/><stop offset="1" stop-color="#2f8de0"/></linearGradient><filter id="pipes-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs><rect width="320" height="200" fill="url(#pipes-bg)"/><rect x="62" y="22" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="102" y="22" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="142" y="22" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="182" y="22" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="222" y="22" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="62" y="62" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="102" y="62" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="142" y="62" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="182" y="62" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="222" y="62" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="62" y="102" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="102" y="102" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="142" y="102" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="182" y="102" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="222" y="102" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="62" y="142" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="102" y="142" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="142" y="142" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="182" y="142" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/><rect x="222" y="142" width="36" height="36" rx="7" fill="#1a2140" stroke="#2c3566"/> <g filter="url(#pipes-s)"><path d="M80 40l0 -20M80 40l20 0M120 40l20 0M120 40l-20 0M160 40l0 20M160 40l-20 0M120 80l0 -20M120 80l0 20M160 80l0 -20M160 80l0 20M80 120l20 0M80 120l0 20M120 120l0 -20M120 120l-20 0M160 120l0 -20M160 120l0 20M200 120l20 0M200 120l0 20M80 160l0 -20M80 160l-20 0M120 160l20 0M120 160l-20 0M160 160l0 -20M160 160l-20 0M200 160l0 -20M200 160l-20 0" stroke="#3a4374" stroke-width="16" stroke-linecap="round"/><path d="M80 40l0 -20M80 40l20 0M120 40l20 0M120 40l-20 0M160 40l0 20M160 40l-20 0M120 80l0 -20M120 80l0 20M160 80l0 -20M160 80l0 20M80 120l20 0M80 120l0 20M120 120l0 -20M120 120l-20 0M160 120l0 -20M160 120l0 20M200 120l20 0M200 120l0 20M80 160l0 -20M80 160l-20 0M120 160l20 0M120 160l-20 0M160 160l0 -20M160 160l-20 0M200 160l0 -20M200 160l-20 0" stroke="url(#pipes-w)" stroke-width="11" stroke-linecap="round"/><path d="M80 40l0 -20M80 40l20 0M120 40l20 0M120 40l-20 0M160 40l0 20M160 40l-20 0M120 80l0 -20M120 80l0 20M160 80l0 -20M160 80l0 20M80 120l20 0M80 120l0 20M120 120l0 -20M120 120l-20 0M160 120l0 -20M160 120l0 20M200 120l20 0M200 120l0 20M80 160l0 -20M80 160l-20 0M120 160l20 0M120 160l-20 0M160 160l0 -20M160 160l-20 0M200 160l0 -20M200 160l-20 0" stroke="#e6f7ff" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round" opacity=".8"/></g> <rect x="224" y="104" width="32" height="32" rx="8" fill="#ffb547" stroke="#fff0c8" stroke-width="2"/><path d="M240 111c6 8 7 11 0 15c-7-4-6-7 0-15z" fill="#2f8de0" stroke="#d8f2ff"/> <g><rect x="68" y="34" width="24" height="18" fill="#c46a4a"/><path d="M65 35l15-12 15 12z" fill="#ff8a6a"/><rect x="75" y="40" width="10" height="7" fill="#ffe27a"/></g> <g><rect x="188" y="154" width="24" height="18" fill="#4a7ac4"/><path d="M185 155l15-12 15 12z" fill="#7aa8ff"/><rect x="195" y="160" width="10" height="7" fill="#ffe27a"/></g></svg>`,
   start(root, ctx) {
-    let N = 5, tile, src, lit, moves, done, secs, started, ang, litT, doneT = 0;
+    let N = 5, tile, sol, src, lit, moves, done, secs, started, ang, litT, flash, hist = [], hints = 0, gid = 0, doneT = 0;
     root.append(U.el('style', { text: `
-      .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}@media (max-width:520px){.pp-sb{gap:6px}.pp-sb .score{min-width:0;flex:1;padding:6px 8px}.pp-sb .score b{font-size:20px}}` }));
+      .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}@media (max-width:520px){.pp-l{display:none}.pp-sb{gap:6px}.pp-sb .score{min-width:0;flex:1;padding:6px 8px}.pp-sb .score b{font-size:20px}}` }));
     const seg = U.seg([[5, '5×5'], [7, '7×7'], [9, '9×9']], N, v => { N = v; reset(); });
     root.append(U.el('div', { class: 'toolbar' }, [seg, U.el('span', { class: 'sep' }),
-      U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:refresh-cw'), ' Yangi'])]));
+      U.el('button', { class: 'btn sm', onclick: undo, title: 'Bekor qilish (Ctrl+Z)' }, [U.icon('lu:undo-2'), U.el('span', { class: 'pp-l', text: ' Bekor' })]),
+      U.el('button', { class: 'btn sm', onclick: hint, title: 'Maslahat' }, [U.icon('lu:lightbulb'), U.el('span', { class: 'pp-l', text: ' Maslahat' })]),
+      U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); }, title: 'Yangi jumboq' }, [U.icon('lu:refresh-cw'), U.el('span', { class: 'pp-l', text: ' Yangi' })])]));
     const sb = U.scoreboard(); sb.classList.add('pp-sb'); root.append(sb);
     const S = 480;
     const cv = U.canvas(root, S, S); const g = cv.ctx;
@@ -45,11 +48,12 @@ Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam ayla
         if (tile[a] && popc(tile[a] | bit) === 4 && Math.random() < 0.85 && frontier.some(f => !inT[f[1]] && f[1] === b && f[0] !== a)) continue;
         tile[a] |= bit; tile[b] |= obit; inT[b] = 1; addF(b);
       }
+      sol = tile.slice();
       do {
         for (let i = 0; i < N * N; i++) { const r = U.rand(4); for (let k = 0; k < r; k++) tile[i] = rotCW(tile[i]); }
         computeLit();
       } while (lit.every(Boolean));
-      ang = new Float32Array(N * N); litT = new Float32Array(N * N);
+      ang = new Float32Array(N * N); litT = new Float32Array(N * N); flash = new Float32Array(N * N); hist = []; hints = 0; gid++;
       for (let i = 0; i < N * N; i++) litT[i] = lit[i] ? 1 : 0;
       moves = 0; done = false; secs = 0; started = false; doneT = 0;
       drawScore();
@@ -71,6 +75,7 @@ Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam ayla
       sb.set([
         { label: 'Ulangan', value: `${n}/${N * N}`, cls: 'p3', active: !done },
         { label: 'Aylantirish', value: moves },
+        { label: U.el('span', { class: 'sbl' }, [U.icon('lu:lightbulb'), ' Maslahat']), value: hints },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:timer'), ' Vaqt']), value: U.fmtTime(secs) },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:trophy'), ' Rekord']), value: b != null ? b : '–', cls: 'best' },
       ]);
@@ -81,6 +86,7 @@ Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam ayla
       for (let i = 0; i < N * N; i++) {
         ang[i] *= Math.max(0, 1 - dt * 16); if (Math.abs(ang[i]) < 0.01) ang[i] = 0;
         const target = lit[i] ? 1 : 0; litT[i] += (target - litT[i]) * Math.min(1, dt * 8);
+        if (flash[i] > 0) flash[i] = Math.max(0, flash[i] - dt * 0.6);
       }
       draw();
     });
@@ -96,6 +102,7 @@ Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam ayla
         U.roundRect(g, x + 2, y + 2, cs - 4, cs - 4, cs * 0.12); g.fill();
         if (wave > 0) { g.fillStyle = `rgba(110,200,255,${wave * 0.35})`; U.roundRect(g, x + 2, y + 2, cs - 4, cs - 4, cs * 0.12); g.fill(); }
         const k = litT[i];
+        if (flash[i] > 0) { g.strokeStyle = `rgba(90,209,166,${Math.min(1, flash[i] * 1.5)})`; g.lineWidth = 3; U.roundRect(g, x + 3, y + 3, cs - 6, cs - 6, cs * 0.12); g.stroke(); }
         g.save(); g.translate(cx, cy); g.rotate(ang[i]);
         const arms = DIRS.filter(d => tile[i] & d[2]);
         const path = () => { g.beginPath(); for (const [dx, dy] of arms) { g.moveTo(0, 0); g.lineTo(dx * cs / 2, dy * cs / 2); } };
@@ -147,25 +154,50 @@ Har bir jumboq yechiladi. O'lcham: 5×5, 7×7 yoki 9×9. Rekord — eng kam ayla
       const x = Math.floor(p.x / cs), y = Math.floor(p.y / cs);
       if (x < 0 || x >= N || y < 0 || y >= N) return;
       const i = y * N + x;
+      hist.push([i, tile[i], 1]);
       tile[i] = ccw ? rotCCW(tile[i]) : rotCW(tile[i]);
       ang[i] += ccw ? Math.PI / 2 : -Math.PI / 2;
       moves++; started = true;
+      afterChange(true);
+    }
+    function afterChange(snd) {
       const before = lit.filter(Boolean).length;
       computeLit();
       const after = lit.filter(Boolean).length;
-      ctx.sound(after > before ? 'pop' : 'tick');
+      if (snd) ctx.sound(after > before ? 'pop' : 'tick');
       drawScore();
       if (lit.every(Boolean)) {
         done = true;
-        const old = U.best('pipes-' + N), b = U.best('pipes-' + N, moves, false);
+        const my = gid, key = 'pipes-' + N, old = U.best(key), b = hints ? old : U.best(key, moves, false);
         ctx.after(() => {
-          if (!done) return; // a new puzzle was started in the meantime
+          if (my !== gid) return; // a new puzzle was started in the meantime
           drawScore();
-          ctx.win(`Hamma uylar suvga ulandi! ${moves} aylantirish, ${U.fmtTime(secs)}`);
-          if (b === moves && old !== moves) ctx.toast('Yangi rekord!');
+          ctx.win(`Hamma uylar suvga ulandi! ${moves} aylantirish, ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta maslahat (rekord hisoblanmaydi)` : ''));
+          if (!hints && b === moves && old !== moves) ctx.toast('Yangi rekord!');
         }, 450);
       } else ctx.status(`Ulangan: ${after}/${N * N}`);
     }
+    function undo() {
+      if (done || !hist.length) { if (!done) ctx.sound('error'); return; }
+      const [i, m, mv] = hist.pop();
+      const wasCW = rotCW(m) === tile[i];
+      tile[i] = m; ang[i] += wasCW ? Math.PI / 2 : -Math.PI / 2;
+      moves = Math.max(0, moves - mv);
+      ctx.sound('move'); afterChange(false);
+    }
+    function hint() {
+      if (done || !tile) return;
+      const wrong = []; for (let i = 0; i < N * N; i++) if (tile[i] !== sol[i]) wrong.push(i);
+      if (!wrong.length) return;
+      // prefer a wrong tile that touches the watered area
+      const near = wrong.filter(i => { const x = i % N, y = i / N | 0; return i === src || lit[i] || DIRS.some(([dx, dy]) => { const nx = x + dx, ny = y + dy; return nx >= 0 && nx < N && ny >= 0 && ny < N && lit[ny * N + nx]; }); });
+      const i = U.pick(near.length ? near : wrong);
+      hist.push([i, tile[i], 0]);
+      tile[i] = sol[i]; ang[i] += Math.PI; flash[i] = 1;
+      hints++; started = true;
+      ctx.sound('coin'); afterChange(false);
+    }
+    ctx.on(window, 'keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
     cv.canvas.addEventListener('click', e => click(e, false));
     cv.canvas.addEventListener('contextmenu', e => { e.preventDefault(); click(e, true); });
     reset();

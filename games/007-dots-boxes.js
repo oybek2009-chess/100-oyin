@@ -11,12 +11,12 @@ GAMES.register({
   start(root, ctx) {
     const COL = ['#e8922a', '#2fa57d'], FILL = ['rgba(255,181,71,.42)', 'rgba(90,209,166,.45)'];
     const GAP = 60, M = 28;
-    let B = 4, N = 5, W, H, V, own, turn, over, vsAI = true, busy = false, lastLine = null, score, lines, newBoxes = [];
+    let B = 4, N = 5, W, H, V, own, turn, over, vsAI = true, busy = false, lastLine = null, score, lines, newBoxes = [], gid = 0;
     const wins = [0, 0];
     const css = U.el('style', { text: `
 .g-dots{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
 .g-dots .paper{position:relative;padding:10px;border-radius:18px;background:linear-gradient(145deg,#8a5a2b,#5b3814);box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,220,170,.25)}
-.g-dots .paper>svg{display:block;width:min(88vw,440px);height:auto;border-radius:10px;touch-action:manipulation;
+.g-dots .paper>svg{display:block;width:min(calc(100vw - 60px),440px);height:auto;border-radius:10px;touch-action:manipulation;
   background:linear-gradient(90deg,transparent 18px,rgba(255,107,107,.35) 18px 19.5px,transparent 19.5px),
   repeating-linear-gradient(0deg,rgba(110,168,255,.22) 0 1px,transparent 1px 15px),repeating-linear-gradient(90deg,rgba(110,168,255,.16) 0 1px,transparent 1px 15px),
   linear-gradient(160deg,#fdf9ee,#eee3c9);box-shadow:inset 0 0 30px rgba(120,90,40,.25)}
@@ -122,6 +122,7 @@ GAMES.register({
       gLine.append(pv);
     }
     function reset() {
+      gid++;
       build();
       H = Array.from({ length: N }, () => Array(N - 1).fill(0));
       V = Array.from({ length: N - 1 }, () => Array(N).fill(0));
@@ -159,11 +160,12 @@ GAMES.register({
       for (const [r, c] of adjBoxes(l)) if (sides(st, r, c) === 4 && own[r][c] < 0) { own[r][c] = turn; got++; newBoxes.push(r * 100 + c); }
       score[turn] += got;
       ctx.sound(got ? 'coin' : 'place');
+      if (got && !(vsAI && turn === 1) && score[0] + score[1] < B * B) ctx.toast(`+${got} quti — yana yurasiz!`, 1100, 'lu:check');
       draw();
       if (score[0] + score[1] === B * B) return finish();
       if (!got) turn = 1 - turn;
       upd();
-      if (vsAI && turn === 1) { busy = true; upd(); ctx.after(() => { busy = false; play(aiLine()); }, got ? 380 : 520); }
+      if (vsAI && turn === 1) { busy = true; upd(); const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; play(aiLine()); }, got ? 380 : 520); }
     }
     function draw() {
       gBox.innerHTML = ''; gLine.innerHTML = ''; pv = null;

@@ -11,7 +11,7 @@ Chiroqni bossangiz, u va uning yuqori, pastki, chap va o'ng qo'shnilari holatini
 Maqsad: barcha chiroqlarni o'chirish. Har bir boshlang'ich holat albatta yechiladi.
 Sichqonchani chiroq ustiga olib borsangiz, qaysi chiroqlar almashishi ko'rsatiladi.
 Yordam — bosish kerak bo'lgan chiroqlardan birini ko'rsatadi. «Bekor» — oxirgi bosishni bekor qilish.
-Boshidan — shu jumboqni qaytadan boshlash. O'lcham: 4×4, 5×5 yoki 6×6. Rekord — eng kam yurish.`,
+Boshidan — shu jumboqni qaytadan boshlash. O'lcham: 4×4, 5×5 yoki 6×6. Rekord — eng kam yurish (yordamsiz yechilganda hisoblanadi).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"> <defs><radialGradient id="lights-out-bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#232a56"/><stop offset="1" stop-color="#070914"/></radialGradient> <radialGradient id="lights-out-on" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".75" stop-color="#ffb547"/><stop offset="1" stop-color="#b8731a"/></radialGradient> <radialGradient id="lights-out-glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc861" stop-opacity=".55"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient> <radialGradient id="lights-out-off" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#3d4578"/><stop offset="1" stop-color="#151935"/></radialGradient> <g id="lights-out-o"><circle r="15" fill="url(#lights-out-off)"/><circle r="9" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/></g> <g id="lights-out-l"><circle r="34" fill="url(#lights-out-glow)"/><circle r="15" fill="url(#lights-out-on)"/><circle r="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></g></defs> <rect width="320" height="200" fill="url(#lights-out-bg)"/> <g transform="translate(160 100) scale(.86) translate(-80 -80)"> <use href="#lights-out-o" x="0" y="0"/><use href="#lights-out-o" x="40" y="0"/><use href="#lights-out-o" x="120" y="0"/><use href="#lights-out-o" x="160" y="0"/> <use href="#lights-out-o" x="0" y="40"/><use href="#lights-out-o" x="120" y="40"/><use href="#lights-out-o" x="160" y="40"/> <use href="#lights-out-o" x="80" y="80"/><use href="#lights-out-o" x="0" y="80"/> <use href="#lights-out-o" x="0" y="120"/><use href="#lights-out-o" x="40" y="120"/><use href="#lights-out-o" x="80" y="120"/><use href="#lights-out-o" x="160" y="120"/> <use href="#lights-out-o" x="0" y="160"/><use href="#lights-out-o" x="80" y="160"/><use href="#lights-out-o" x="120" y="160"/><use href="#lights-out-o" x="160" y="160"/> <use href="#lights-out-l" x="80" y="0"/><use href="#lights-out-l" x="40" y="40"/><use href="#lights-out-l" x="80" y="40"/><use href="#lights-out-l" x="40" y="80"/><use href="#lights-out-l" x="120" y="80"/><use href="#lights-out-l" x="160" y="80"/><use href="#lights-out-l" x="120" y="120"/><use href="#lights-out-l" x="40" y="160"/> <g transform="translate(132 132) rotate(-25)"><path d="M0 0l0 30 8-7 6 13 6-3-6-12 11-1z" fill="#f4f5fb" stroke="#1a1d2e" stroke-width="2" stroke-linejoin="round"/></g> </g></svg>`,
   start(root, ctx) {
     let N = 5, on, startOn, gen, user, moves, done, hist, hints;
@@ -62,7 +62,7 @@ Boshidan — shu jumboqni qaytadan boshlash. O'lcham: 4×4, 5×5 yoki 6×6. Reko
       ctx.status('Barcha chiroqlarni o\'chiring');
     }
     function build() {
-      const W = Math.min((root.clientWidth || innerWidth - 30), 460) - 24;
+      const W = Math.min((root.clientWidth || innerWidth - 30), 460) - 32;
       const cs = Math.min(76, Math.floor((W - 8 * (N - 1)) / N));
       board.style.setProperty('--cs', cs + 'px');
       board.style.gridTemplateColumns = `repeat(${N},var(--cs))`;
@@ -103,7 +103,8 @@ Boshidan — shu jumboqni qaytadan boshlash. O'lcham: 4×4, 5×5 yoki 6×6. Reko
         ctx.after(() => {
           if (!done) return; // a new puzzle was started in the meantime
           draw();
-          ctx.win(`Hammasi o'chdi! ${moves} yurishda`);
+          if (hints) ctx.done(`Hammasi o'chdi: ${moves} yurish, ${hints} ta yordam bilan (rekordga hisoblanmaydi)`, 'lu:lightbulb');
+          else ctx.win(`Hammasi o'chdi! ${moves} yurishda` + (b === moves && old !== moves ? ' — yangi rekord!' : old != null ? ` (rekord: ${old})` : ''));
           if (!hints && b === moves && old !== moves) ctx.toast('Yangi rekord!');
         }, 500);
       }

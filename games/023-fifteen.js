@@ -35,7 +35,7 @@ O'lcham: 3×3, 4×4 yoki 5×5. Aralashtirish har doim yechiladigan holat beradi.
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('roll'); reset(); } }, [U.icon('lu:shuffle'), ' Aralashtirish'])]));
     const sb = U.scoreboard(); sb.classList.add('ft-sb'); root.append(sb);
     const board = U.el('div', { class: 'ft' });
-    root.append(board, U.el('div', { class: 'hint-text', text: 'Plitkani bosing yoki strelkalardan foydalaning' }));
+    root.append(board, U.el('div', { class: 'hint-text', text: 'Plitkani bosing (bir qatordagi bir nechta plitka birga suriladi) · strelkalar · R — aralashtirish' }));
     ctx.every(() => { if (started && !done) { secs++; drawScore(); } }, 1000);
 
     function reset() {
@@ -112,7 +112,7 @@ O'lcham: 3×3, 4×4 yoki 5×5. Aralashtirish har doim yechiladigan holat beradi.
         ctx.after(() => {
           if (!done) return; // reshuffled in the meantime
           drawScore();
-          ctx.win(`Tartiblandi! ${moves} yurish, ${U.fmtTime(secs)}`);
+          ctx.win(`Tartiblandi! ${moves} yurish, ${U.fmtTime(secs)}` + (b === moves && old !== moves ? ' — yangi rekord!' : old != null ? ` (rekord: ${old})` : ''));
           if (b === moves && old !== moves) ctx.toast('Yangi rekord!');
         }, 450);
       }

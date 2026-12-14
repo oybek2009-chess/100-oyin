@@ -187,8 +187,8 @@ Har daraja uchun eng kam yurish soni ko'rsatiladi: shunga erishsangiz — uch yu
         ctx.after(() => {
           if (!won || lvl !== wonLvl) return; // level was reloaded/undone in the meantime
           draw();
-          if (lvl < LEVELS.length - 1) { nextBig.style.display = ''; ctx.win(`${lvl + 1}-daraja yechildi! ${stars} ${moves} yurish`); }
-          else ctx.win(`Barcha 10 daraja yechildi! ${stars}`);
+          if (lvl < LEVELS.length - 1) { nextBig.style.display = ''; ctx.win(`${lvl + 1}-daraja yechildi! ${stars} ${moves} yurish, ${pushes} itarish` + (best != null ? ` (eng qisqa: ${best})` : '')); }
+          else ctx.win(`Barcha 10 daraja yechildi! ${stars} ${moves} yurish` + (best != null ? ` (eng qisqa: ${best})` : ''));
           if (rec === moves && old !== moves) ctx.toast('Yangi rekord!');
         }, 300);
       }

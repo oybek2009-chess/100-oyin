@@ -19,7 +19,7 @@ ${Array.from({length:25},(_,i)=>{const x=(i%5-2.5)*38,y=(Math.floor(i/5)-2.5)*38
 </g>
 <g fill="#ffd58c" opacity=".7">${Array.from({length:10},(_,i)=>`<circle cx="${30+i*29}" cy="${20+(i*53)%40}" r="${1+(i%3)}"/>`).join('')}</g>
 </svg>`,
-  rules: "Panjarada bir nechta katak qisqa vaqt yonadi, so'ng o'chadi.\nYongan kataklarni xotiradan bosing — tartib muhim emas. Nechta katak qolgani yuqorida ko'rsatiladi.\nHammasini topsangiz — keyingi daraja: kataklar soni ortadi, panjara 3×3 dan 6×6 gacha kattalashadi.\nNoto'g'ri katak bosilsa — bitta jon ketadi, to'g'ri kataklar ko'rsatiladi va daraja qaytadan boshlanadi. 3 ta jon bor.\nMaslahat: yongan kataklarni shakl (harf, chiziq, uchburchak) sifatida eslang.\nRekord — erishilgan eng yuqori daraja.",
+  rules: "Panjarada bir nechta katak qisqa vaqt yonadi, so'ng o'chadi.\nYongan kataklarni xotiradan bosing — tartib muhim emas. Nechta katak qolgani yuqorida ko'rsatiladi.\nHammasini topsangiz — keyingi daraja: kataklar soni ortadi, panjara 3×3 dan 6×6 gacha kattalashadi.\nNoto'g'ri katak bosilsa — bitta jon ketadi, to'g'ri kataklar ko'rsatiladi va daraja qaytadan boshlanadi. 3 ta jon bor.\nMaslahat: yongan kataklarni shakl (harf, chiziq, uchburchak) sifatida eslang.\nOxirida o'tilgan darajalar, eng ko'p eslab qolingan kataklar va bosishlar aniqligi ko'rsatiladi. Enter — boshlash.\nRekord — erishilgan eng yuqori daraja.",
   start(root, ctx) {
     const CSS = `
 .gm-wrap{position:relative;width:min(92vw,420px)}
@@ -154,7 +154,7 @@ ${Array.from({length:25},(_,i)=>{const x=(i%5-2.5)*38,y=(Math.floor(i/5)-2.5)*38
       return k;
     })(CSS);
 
-    let level = 1, lives = 3, size = 3, targets = new Set(), found = new Set(), phase = 'idle', best = 0, mistakes = 0;
+    let level = 1, lives = 3, size = 3, targets = new Set(), found = new Set(), phase = 'idle', best = 0, mistakes = 0, hits = 0, maxCells = 0;
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const leftEl = U.el('div', { class: 'gm-left' });
     const board = U.el('div', { class: 'gm-board locked' });
@@ -194,7 +194,7 @@ ${Array.from({length:25},(_,i)=>{const x=(i%5-2.5)*38,y=(Math.floor(i/5)-2.5)*38
       K.intro(ovCard, { icon: 'lu:grid-3x3', text: 'Kataklar bir lahza yonadi. Ularni eslab qoling va qayta bosing. Har daraja qiyinroq!', onStart: begin });
       ctx.status('Tayyormisiz? «Boshlash» ni bosing');
     }
-    function begin() { K.cancel(); level = 1; lives = 3; best = 0; mistakes = 0; ov.style.display = 'none'; round(); }
+    function begin() { K.cancel(); level = 1; lives = 3; best = 0; mistakes = 0; hits = 0; maxCells = 0; ov.style.display = 'none'; round(); }
     function round() {
       build();
       const count = Math.min(size * size - 2, level + 2);
@@ -212,10 +212,10 @@ ${Array.from({length:25},(_,i)=>{const x=(i%5-2.5)*38,y=(Math.floor(i/5)-2.5)*38
     function tap(i) {
       if (phase !== 'input' || found.has(i)) return;
       if (targets.has(i)) {
-        found.add(i); cells[i].classList.add('ok'); ctx.sound('pop'); drawLeft();
+        found.add(i); hits++; cells[i].classList.add('ok'); ctx.sound('pop'); drawLeft();
         if (found.size === targets.size) {
-          phase = 'wait'; best = level; board.classList.add('locked');
-          ctx.sound('coin'); K.float(wrap, `${level}`);
+          phase = 'wait'; best = level; maxCells = Math.max(maxCells, targets.size); board.classList.add('locked');
+          ctx.sound('coin'); K.float(wrap, `${level}-daraja o'tildi`);
           ctx.status(`Barakalla! ${level}-daraja o'tildi`);
           level++; K.later(round, 900);
         }
@@ -236,12 +236,13 @@ ${Array.from({length:25},(_,i)=>{const x=(i%5-2.5)*38,y=(Math.floor(i/5)-2.5)*38
         icon: rec.isNew ? 'lu:trophy' : best >= 8 ? 'gi:brain' : best >= 4 ? 'lu:thumbs-up' : 'lu:grid-3x3',
         title: best >= 8 ? 'Ajoyib xotira!' : 'O\'yin tugadi',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best}-daraja`,
-        stats: [['O\'tilgan daraja', best, 'acc'], ['Panjara', `${size}×${size}`], ['Xatolar', mistakes, 'bad']],
+        stats: [['O\'tilgan daraja', best, 'acc'], ['Eng ko\'p katak', maxCells || '—', 'good'], ['Aniqlik', (hits + mistakes ? Math.round(hits / (hits + mistakes) * 100) : 0) + '%'], ['Xatolar', mistakes, 'bad']],
         again: begin,
       });
       drawScore(); drawLeft();
-      if (best >= 6 || rec.isNew) ctx.win(`${best} ta daraja o'tildi!`);
-      else ctx.lose(`O'yin tugadi. O'tilgan darajalar: ${best}`);
+      // endless game: running out of lives is the normal ending, so it is neutral unless a record was set
+      if (rec.isNew) ctx.win(`Yangi rekord: ${best} ta daraja o'tildi!`);
+      else ctx.done(`Jonlar tugadi. O'tilgan darajalar: ${best}. Rekord: ${rec.best}`, 'lu:heart-crack');
     }
     intro();
   },

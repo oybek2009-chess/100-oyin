@@ -20,7 +20,7 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
 <g filter="url(#make-24-gl)" font-family="Arial,sans-serif" font-weight="900" text-anchor="middle"><text x="160" y="50" font-size="42" fill="#ffe2a8">24</text></g>
 <g font-family="Arial" font-weight="900" font-size="22" fill="#d4f5e6" opacity=".55"><text x="34" y="44">+</text><text x="276" y="48">×</text><text x="40" y="170">÷</text><text x="272" y="168">−</text></g>
 </svg>`,
-  rules: "Sizga 1 dan 9 gacha 4 ta son kartasi beriladi (har doim yechimi bor).\nHar bir sondan aynan bir marta foydalanib, +, −, ×, ÷ amallari bilan 24 hosil qiling.\nQanday o'ynash: kartani tanlang → amalni tanlang → ikkinchi kartani tanlang. Ikki karta natija bilan almashtiriladi (kasr ham bo'lishi mumkin).\nOxirida bitta karta qolsa va u 24 bo'lsa — yutdingiz!\nKlaviatura: + - * / amallarni tanlaydi, Backspace — orqaga, Esc — qaytadan.\n«↶ Orqaga» — oxirgi qadamni bekor qiladi, «↺ Qaytadan» — boshlang'ich kartalarga qaytaradi.\n«Taslim» — bitta yechimni ko'rsatadi (seriya uziladi). Rekord — ketma-ket yechilgan masalalar soni.",
+  rules: "Sizga 1 dan 9 gacha 4 ta son kartasi beriladi (har doim yechimi bor).\nHar bir sondan aynan bir marta foydalanib, +, −, ×, ÷ amallari bilan 24 hosil qiling.\nQanday o'ynash: kartani tanlang → amalni tanlang → ikkinchi kartani tanlang. Ikki karta natija bilan almashtiriladi (kasr ham bo'lishi mumkin).\nOxirida bitta karta qolsa va u 24 bo'lsa — yutdingiz!\nKlaviatura: 1–4 — kartani tanlash (chapdan), + - * / — amal, Backspace — orqaga, Esc — qaytadan, H — maslahat, Enter — keyingi masala.\n«Maslahat» — yechimning birinchi qadamini ko'rsatadi; maslahat bilan yechilgan masala seriyani uzmaydi, lekin oshirmaydi.\n«↶ Orqaga» — oxirgi qadamni bekor qiladi, «↺ Qaytadan» — boshlang'ich kartalarga qaytaradi.\n«Taslim» — bitta yechimni ko'rsatadi (seriya uziladi). Rekord — ketma-ket yechilgan masalalar soni.",
   start(root, ctx) {
     const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
     const F = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
@@ -31,14 +31,14 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
     const OPS = { '+': add, '−': sub, '×': mul, '÷': div };
     const fstr = f => f.d === 1 ? String(f.n) : `${f.n}/${f.d}`;
     function solve(items) {
-      if (items.length === 1) return items[0].v.n === 24 && items[0].v.d === 1 ? items[0].e : null;
+      if (items.length === 1) return items[0].v.n === 24 && items[0].v.d === 1 ? items[0] : null;
       for (let i = 0; i < items.length; i++) for (let j = 0; j < items.length; j++) {
         if (i === j) continue;
         const rest = items.filter((_, k) => k !== i && k !== j), a = items[i], b = items[j];
         for (const op of ['+', '−', '×', '÷']) {
           if ((op === '+' || op === '×') && i > j) continue;
           const v = OPS[op](a.v, b.v); if (!v) continue;
-          const r = solve(rest.concat([{ v, e: `(${a.e} ${op} ${b.e})` }]));
+          const r = solve(rest.concat([{ v, e: `(${a.e} ${op} ${b.e})`, st: (a.st || []).concat(b.st || [], [`${fstr(a.v)} ${op} ${fstr(b.v)} = ${fstr(v)}`]) }]));
           if (r) return r;
         }
       }
@@ -51,8 +51,8 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
 .m24-table.good{box-shadow:0 0 0 3px rgba(90,209,166,.5),inset 0 2px 30px rgba(0,0,0,.45),var(--sh-2)}
 .m24-goal{display:flex;align-items:center;gap:8px;color:#d4f5e6;font-weight:700;font-size:14px}
 .m24-goal b{font-size:24px;color:#ffe2a8}
-.m24-cards{display:flex;gap:clamp(8px,2.4vw,14px);justify-content:center;flex-wrap:wrap;min-height:132px;align-items:center}
-.m24-c{position:relative;width:clamp(70px,19vw,92px);height:clamp(98px,26.6vw,128px);border-radius:12px;background:linear-gradient(160deg,#ffffff,#eef0f6);border:1px solid #d9dbe6;box-shadow:0 3px 0 #c3c7d6,0 8px 16px rgba(0,0,0,.4);color:#1a1d29;cursor:pointer;display:grid;place-items:center;transition:transform .15s var(--ease),box-shadow .15s}
+.m24-cards{display:flex;gap:clamp(8px,2.4vw,14px);justify-content:center;flex-wrap:nowrap;max-width:100%;min-height:132px;align-items:center}
+.m24-c{position:relative;flex:0 1 auto;min-width:0;width:clamp(70px,19vw,92px);height:clamp(98px,26.6vw,128px);border-radius:12px;background:linear-gradient(160deg,#ffffff,#eef0f6);border:1px solid #d9dbe6;box-shadow:0 3px 0 #c3c7d6,0 8px 16px rgba(0,0,0,.4);color:#1a1d29;cursor:pointer;display:grid;place-items:center;transition:transform .15s var(--ease),box-shadow .15s}
 .m24-c.d{animation:deal .3s var(--ease) both}
 .m24-c:nth-child(2){animation-delay:.05s}.m24-c:nth-child(3){animation-delay:.1s}.m24-c:nth-child(4){animation-delay:.15s}
 .m24-c.red{color:#d42a3c}
@@ -191,34 +191,47 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
       return k;
     })(CSS);
 
-    let dealNow = true, nums, tiles, history, sel, selOp, streak = 0, solved = 0, solution, over, startT, gaveUp, nextId = 10;
+    let dealNow = true, nums, suits, tiles, history, sel, selOp, streak = 0, solved = 0, solution, solSteps, over, startT, gaveUp, nextId = 10, hinted, times = [];
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const cardsEl = U.el('div', { class: 'm24-cards' });
     const table = U.el('div', { class: 'm24-table' }, [U.el('div', { class: 'm24-goal', html: 'Maqsad: <b>24</b>' }), cardsEl]);
     const opBtns = {};
     const opRow = U.el('div', { class: 'm24-ops' }, ['+', '−', '×', '÷'].map(op => (opBtns[op] = U.el('button', { class: 'm24-op', onclick: e => { e.currentTarget.blur(); chooseOp(op); } }, op))));
     const steps = U.el('div', { class: 'm24-steps' });
-    const undoB = U.el('button', { class: 'btn sm', onclick: () => undo() }, K.lab('lu:undo-2', ' Orqaga'));
-    const restB = U.el('button', { class: 'btn sm', onclick: () => restart() }, K.lab('lu:eraser', ' Qaytadan'));
-    const giveB = U.el('button', { class: 'btn sm', onclick: () => giveUp() }, K.lab('lu:flag', ' Taslim'));
+    const blurred = fn => e => { e.currentTarget.blur(); fn(); };
+    const undoB = U.el('button', { class: 'btn sm', onclick: blurred(() => undo()) }, K.lab('lu:undo-2', ' Orqaga'));
+    const restB = U.el('button', { class: 'btn sm', onclick: blurred(() => restart()) }, K.lab('lu:eraser', ' Qaytadan'));
+    const hintB = U.el('button', { class: 'btn sm', onclick: blurred(() => hint()) }, K.lab('lu:lightbulb', ' Maslahat'));
+    const giveB = U.el('button', { class: 'btn sm', onclick: blurred(() => giveUp()) }, K.lab('lu:flag', ' Taslim'));
     const newB = U.el('button', { class: 'btn primary lg', onclick: e => { e.currentTarget.blur(); newPuzzle(); } }, K.lab('lu:arrow-right', ' Keyingi masala'));
-    root.append(U.el('div', { class: 'toolbar' }, [undoB, restB, giveB, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); if (!over) streak = 0; newPuzzle(); } }, K.lab('lu:rotate-ccw', ' Yangi masala'))]), sb, table, opRow, steps, newB);
+    root.append(U.el('div', { class: 'toolbar' }, [undoB, restB, hintB, giveB, U.el('button', { class: 'btn sm', onclick: blurred(() => { ctx.sound('click'); if (!over && streak) { streak = 0; ctx.toast('Masala tashlab ketildi — seriya uzildi'); } newPuzzle(); }) }, K.lab('lu:rotate-ccw', ' Yangi masala'))]), sb, table, opRow, steps, newB);
 
     ctx.on(window, 'keydown', e => {
       const m = { '+': '+', '-': '−', '*': '×', 'x': '×', '/': '÷' }[e.key];
       if (m) { e.preventDefault(); chooseOp(m); }
       else if (e.key === 'Backspace') { e.preventDefault(); undo(); }
       else if (e.key === 'Escape') restart();
+      else if (e.key === 'h' || e.key === 'H') hint();
       else if (/^[1-9]$/.test(e.key) && !over) { const t = tiles[+e.key - 1]; if (t) pickTile(t); }
       else if (e.key === 'Enter' && over) { e.preventDefault(); newPuzzle(); }
     });
     function newPuzzle() {
-      do { nums = [0, 0, 0, 0].map(() => U.randInt(1, 9)); solution = solve(nums.map(n => ({ v: F(n), e: String(n) }))); } while (!solution);
-      tiles = nums.map((n, i) => ({ v: F(n), id: i, s: U.rand(4) })); history = []; sel = null; selOp = null; over = false; gaveUp = false; startT = Date.now();
+      let sol;
+      do { nums = [0, 0, 0, 0].map(() => U.randInt(1, 9)); sol = solve(nums.map(n => ({ v: F(n), e: String(n) }))); } while (!sol);
+      solution = sol.e; solSteps = sol.st; suits = nums.map(() => U.rand(4));
+      tiles = nums.map((n, i) => ({ v: F(n), id: i, s: suits[i] })); history = []; sel = null; selOp = null; over = false; gaveUp = false; hinted = false; startT = Date.now();
       table.classList.remove('good'); dealNow = true;
       draw(); ctx.status('Kartani tanlang');
     }
-    function restart() { if (over) return; tiles = nums.map((n, i) => ({ v: F(n), id: i, s: i })); history = []; sel = null; selOp = null; ctx.sound('flip'); draw(); ctx.status('Boshlang\'ich kartalar'); }
+    function restart() { if (over) return; tiles = nums.map((n, i) => ({ v: F(n), id: i, s: suits[i] })); history = []; sel = null; selOp = null; ctx.sound('flip'); draw(); ctx.status('Boshlang\'ich kartalar'); }
+    // first step of a known solution; a puzzle solved with a hint keeps the streak but does not grow it
+    function hint() {
+      if (over) return;
+      if (!hinted) { hinted = true; ctx.toast('Maslahat bilan yechilgan masala seriyani oshirmaydi'); }
+      restart();
+      ctx.sound('pop'); draw();
+      ctx.status(`Maslahat: avval ${solSteps[0]} qiling`);
+    }
     function drawScore() {
       sb.set([
         { label: K.sl('lu:flame', ' Seriya'), value: streak },
@@ -241,9 +254,9 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
       for (const op in opBtns) { opBtns[op].classList.toggle('on', selOp === op); opBtns[op].disabled = !!over; }
       steps.innerHTML = '';
       history.forEach(h => steps.append(U.el('div', { text: h.txt })));
-      if (gaveUp) steps.append(U.el('div', { class: 'sol', text: `Yechim: ${strip(solution)} = 24` }));
-      else if (!history.length && !over) steps.append(U.el('div', { class: 'hint', text: 'Karta → amal → karta' }));
-      undoB.disabled = restB.disabled = giveB.disabled = !!over;
+      if (gaveUp) { steps.append(U.el('div', { class: 'sol', text: `Yechim: ${strip(solution)} = 24` })); solSteps.forEach((s, k) => steps.append(U.el('div', { text: `${k + 1}) ${s}` }))); }
+      else if (!history.length && !over) steps.append(U.el('div', { class: 'hint', text: hinted ? `Maslahat: ${solSteps[0]}` : 'Karta → amal → karta' }));
+      undoB.disabled = restB.disabled = hintB.disabled = giveB.disabled = !!over;
       newB.style.display = over ? '' : 'none';
       drawScore();
     }
@@ -262,10 +275,12 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
       if (tiles.length === 1) {
         if (v.n === 24 && v.d === 1) {
           const sec = Math.round((Date.now() - startT) / 1000);
-          over = { t: Date.now() - startT }; streak++; solved++;
-          const rec = K.record('make-24', streak);
+          over = { t: Date.now() - startT }; solved++; times.push(sec);
+          if (!hinted) streak++;
+          const rec = hinted ? { isNew: false } : K.record('make-24', streak);
+          const avg = Math.round(times.reduce((x, y) => x + y, 0) / times.length);
           draw(); table.classList.add('good'); ctx.sound('coin'); K.float(table, '24!');
-          ctx.win(`24! Yechdingiz (${sec} s). Seriya: ${streak}${rec.isNew ? ' — rekord!' : ''}`); return;
+          ctx.win(`24! Yechdingiz (${sec} s${times.length > 1 ? `, o'rtacha ${avg} s` : ''}${hinted ? ', maslahat bilan' : ''}). Seriya: ${streak}${rec.isNew ? ' — yangi rekord' : ''}. Enter — keyingi`); return;
         }
         draw(); ctx.sound('error'); K.flash(cardsEl, 'bad');
         ctx.status(`Natija ${fstr(v)} — 24 emas. «Orqaga» yoki «Qaytadan» bosing`); return;
@@ -284,7 +299,7 @@ ${[['3','M0-6C3-2 6 0 6 3a3 3 0 0 1-5 2l1 4h-4l1-4a3 3 0 0 1-5-2c0-3 3-5 6-9Z','
     function giveUp() {
       if (over) return;
       over = { t: Date.now() - startT }; gaveUp = true; streak = 0;
-      tiles = nums.map((n, i) => ({ v: F(n), id: i, s: i })); history = []; sel = null; selOp = null;
+      tiles = nums.map((n, i) => ({ v: F(n), id: i, s: suits[i] })); history = []; sel = null; selOp = null;
       draw(); ctx.lose(`Yechim: ${strip(solution)} = 24. Keyingisini sinab ko'ring!`);
     }
     ctx.every(() => { if (!over) drawScore(); }, 1000);

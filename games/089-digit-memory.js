@@ -19,7 +19,7 @@ GAMES.register({
 <g transform="translate(70 142)">${Array.from({length:8},(_,i)=>`<circle cx="${i*24}" cy="0" r="7" fill="${i<5?'#ffb547':'#141833'}" stroke="#3a4374" stroke-width="2"/>`).join('')}</g>
 <g transform="translate(256 46)"><path d="M0-18C12-18 20-8 20 4C20 14 12 20 4 22V30H-4V22C-12 20-20 14-20 4C-20-8-12-18 0-18Z" fill="#ffd166"/><rect x="-6" y="32" width="12" height="6" rx="2" fill="#99a0c7"/><g stroke="#ffd166" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M-30 0H-36M30 0H36M0-26V-32M-22-20L-26-24M22-20L26-24"/></g></g>
 </svg>`,
-  rules: "Ekranda son qisqa vaqt ko'rsatiladi — qolgan vaqt chiziq bilan ko'rsatiladi. Keyin son yashiriladi.\nUni xotiradan yozing: ekrandagi raqamlar yoki klaviatura, ⌫/Backspace — o'chirish, OK/Enter — tekshirish.\nTo'g'ri bo'lsa, keyingi son bitta raqamga uzunroq bo'ladi. Boshlanishi — 3 xonali.\n3 ta jon bor: xato qilsangiz, bitta jon ketadi va shu uzunlikdagi yangi son beriladi.\nMaslahat: raqamlarni 2–3 tadan guruhlab eslang (masalan, 482 917).\nRekord — to'g'ri yozilgan eng uzun son (raqamlar soni).",
+  rules: "Ekranda son qisqa vaqt ko'rsatiladi — qolgan vaqt chiziq bilan ko'rsatiladi. Keyin son yashiriladi.\nUni xotiradan yozing: ekrandagi raqamlar yoki klaviatura, ⌫/Backspace — o'chirish, OK/Enter — tekshirish.\nTo'g'ri bo'lsa, keyingi son bitta raqamga uzunroq bo'ladi. Boshlanishi — 3 xonali.\n3 ta jon bor: xato qilsangiz, bitta jon ketadi va shu uzunlikdagi yangi son beriladi.\nMaslahat: raqamlarni 2–3 tadan guruhlab eslang (masalan, 482 917).\n«Teskari» rejimda sonni oxiridan boshlab yozasiz (482 → 284) — bu ancha qiyin.\nKo'rsatish vaqti son uzunligiga qarab oshib boradi.\nEnter — boshlash yoki qayta o'ynash.\nRekord — to'g'ri yozilgan eng uzun son (raqamlar soni), har bir rejim uchun alohida.",
   start(root, ctx) {
     const CSS = `
 .dm-card{min-height:210px;gap:12px}
@@ -33,7 +33,8 @@ GAMES.register({
 .dm-cmp{display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums;font-size:clamp(22px,6vw,30px);font-weight:800;letter-spacing:.06em}
 .dm-cmp .ok{color:var(--good)}.dm-cmp .no{color:var(--bad);text-decoration:underline wavy}
 .dm-cmp small{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:700}
-.dm-card .qk-disp{min-width:200px;letter-spacing:.08em}`;
+.dm-card .qk-disp{min-width:200px;letter-spacing:.08em}
+.dm-card .qk-stats{grid-template-columns:repeat(4,minmax(0,1fr))}`;
     // ---- UI kit (local to this game): cards, start screen, countdown, feedback, summary ----
     const K = (css => {
       root.append(U.el('style', { text: `
@@ -152,24 +153,26 @@ GAMES.register({
       return k;
     })(CSS);
 
-    let len, lives, phase = 'idle', num, typed, bestLen, rounds, miss;
+    let len, lives, phase = 'idle', num, typed, bestLen, rounds, miss, rev = false, want;
+    const recId = () => 'digit-memory' + (rev ? '-rev' : '');
+    const modeSeg = U.seg([['n', K.lab('lu:arrow-right', ' Oddiy')], ['r', K.lab('lu:arrow-left', ' Teskari')]], 'n', v => { rev = v === 'r'; intro(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
     const card = K.card('dm-card');
     const pad = K.pad(key);
-    root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px;color:#ff8a9a' }, K.lab('lu:heart', ' 3 ta jon')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]), sb, bar, card, pad);
+    root.append(U.el('div', { class: 'toolbar' }, [modeSeg, U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px;color:#ff8a9a' }, K.lab('lu:heart', ' 3 ta jon')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]), sb, bar, card, pad);
 
     ctx.on(window, 'keydown', e => {
       if (/^[0-9]$/.test(e.key)) key(e.key);
       else if (e.key === 'Backspace') { e.preventDefault(); key('⌫'); }
-      else if (e.key === 'Enter') { e.preventDefault(); if (phase === 'input') key('OK'); else if (phase === 'idle' || phase === 'over') begin(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (phase === 'input') key('OK'); else if ((phase === 'idle' && card.querySelector('.btn.primary')) || phase === 'over') begin(); }
     });
     function drawScore() {
       sb.set([
         { label: K.sl('lu:ruler', ' Uzunlik'), value: len },
         { label: K.sl('lu:heart', ' Jonlar'), value: lives + ' / 3' },
-        { label: 'Eng uzun', value: bestLen },
-        { label: K.sl('lu:trophy', ' Rekord'), value: U.best('digit-memory') ?? 0, cls: 'best' },
+        { label: K.sl('lu:star', ' Eng uzun'), value: bestLen },
+        { label: K.sl('lu:trophy', ' Rekord'), value: U.best(recId()) ?? 0, cls: 'best' },
       ]);
     }
     function setPad(on) { pad.querySelectorAll('.key').forEach(k => { k.disabled = !on; }); }
@@ -177,8 +180,8 @@ GAMES.register({
     function intro() {
       K.cancel(); phase = 'idle'; len = 3; lives = 3; bestLen = 0;
       setPad(false); bar.style.visibility = 'hidden'; drawScore();
-      K.intro(card, { icon: 'gi:brain', text: 'Son bir necha soniya ko\'rinadi. Uni eslab qoling va yozing — har safar son uzunlashadi!', onStart: begin });
-      ctx.status('Tayyormisiz? «Boshlash» ni bosing');
+      K.intro(card, { icon: 'gi:brain', text: rev ? 'Teskari rejim: sonni eslab qoling va raqamlarini oxiridan boshlab yozing (482 → 284).' : 'Son bir necha soniya ko\'rinadi. Uni eslab qoling va yozing — har safar son uzunlashadi!', onStart: begin });
+      ctx.status(`Tayyormisiz? Rekord (${rev ? 'teskari' : 'oddiy'}): ${U.best(recId()) ?? 0} ta raqam`);
     }
     function begin() {
       K.cancel(); phase = 'count'; len = 3; lives = 3; bestLen = 0; rounds = 0; miss = [];
@@ -187,6 +190,7 @@ GAMES.register({
     }
     function round() {
       num = String(U.randInt(1, 9)); while (num.length < len) num += U.rand(10);
+      want = rev ? [...num].reverse().join('') : num;
       typed = ''; phase = 'show'; setPad(false); drawScore();
       card.className = 'qk-card dm-card'; card.innerHTML = '';
       const n = U.el('div', { class: 'dm-num' });
@@ -195,7 +199,7 @@ GAMES.register({
       const ms = 900 + len * 450;
       bar.style.visibility = ''; bar.firstChild.style.transition = 'none'; bar.set(1);
       K.later(() => { bar.firstChild.style.transition = `width ${ms - 60}ms linear`; bar.set(0); }, 40);
-      ctx.status(`Eslab qoling! (${len} ta raqam)`);
+      ctx.status(`Eslab qoling! (${len} ta raqam, ${(ms / 1000).toFixed(1)} s)`);
       K.later(input, ms);
     }
     function input() {
@@ -203,8 +207,8 @@ GAMES.register({
       card.innerHTML = '';
       const dots = U.el('div', { class: 'dm-dots' });
       for (let i = 0; i < len; i++) dots.append(U.el('i'));
-      card.append(U.el('div', { class: 'qk-lbl', text: 'Endi yozing' }), dots, U.el('div', { class: 'qk-disp on' }));
-      ctx.sound('pop'); ctx.status('Sonni xotiradan yozing');
+      card.append(U.el('div', { class: 'qk-lbl', text: rev ? 'Endi teskari tartibda yozing' : 'Endi yozing' }), dots, U.el('div', { class: 'qk-disp on' }));
+      ctx.sound('pop'); ctx.status(rev ? 'Sonni oxiridan boshlab yozing' : 'Sonni xotiradan yozing');
     }
     function key(k) {
       if (phase !== 'input') return;
@@ -216,10 +220,12 @@ GAMES.register({
     }
     function check() {
       phase = 'wait'; setPad(false); rounds++;
-      const ok = typed === num;
+      const ok = typed === want;
       card.innerHTML = '';
-      const cmp = U.el('div', { class: 'dm-cmp' }, [U.el('small', { text: 'SON' }), U.el('div', { text: num }), U.el('small', { text: 'SIZ' }),
-        U.el('div', {}, [...typed].map((d, i) => U.el('span', { class: d === num[i] ? 'ok' : 'no', text: d })))]);
+      // show the expected answer and the typed digits; missing digits appear as "_"
+      const shown = typed.padEnd(want.length, '_');
+      const cmp = U.el('div', { class: 'dm-cmp' }, [U.el('small', { text: rev ? 'TESKARI SON' : 'SON' }), U.el('div', { text: want }), U.el('small', { text: 'SIZ' }),
+        U.el('div', {}, [...shown].map((d, i) => U.el('span', { class: d === want[i] ? 'ok' : 'no', text: d })))]);
       card.append(U.el('div', { class: 'qk-lbl', text: ok ? 'To\'g\'ri!' : 'Xato' }), cmp);
       if (ok) {
         bestLen = len;
@@ -227,7 +233,7 @@ GAMES.register({
         ctx.status(`To'g'ri! Keyingisi: ${len + 1} ta raqam`);
         len++; drawScore(); K.later(round, 1100);
       } else {
-        lives--; miss.push([`${len} xonali son`, typed, num]);
+        lives--; miss.push([`${len} xonali son${rev ? ' (teskari)' : ''}`, typed, want]);
         ctx.sound('error'); K.flash(card, 'bad');
         drawScore();
         if (lives <= 0) K.later(finish, 1300);
@@ -236,17 +242,17 @@ GAMES.register({
     }
     function finish() {
       phase = 'over';
-      const rec = K.record('digit-memory', bestLen);
+      const rec = K.record(recId(), bestLen);
       K.summary(card, {
         icon: rec.isNew ? 'lu:trophy' : bestLen >= 8 ? 'gi:brain' : bestLen >= 6 ? 'lu:thumbs-up' : 'lu:smile',
         title: bestLen >= 8 ? 'Ajoyib xotira!' : 'O\'yin tugadi',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ta raqam (o'rtacha odam 7 ± 2 raqam eslaydi)`,
-        stats: [['Eng uzun son', bestLen, 'acc'], ['Raundlar', rounds], ['To\'g\'ri', rounds - miss.length, 'good']],
-        miss, again: begin,
+        stats: [['Eng uzun son', bestLen, 'acc'], ['Raundlar', rounds], ['To\'g\'ri', rounds - miss.length, 'good'], ['Xato', miss.length, 'bad']],
+        miss, missTitle: 'Xatolar: siz yozgan / to\'g\'risi', again: begin,
       });
       drawScore();
-      if (bestLen >= 7 || rec.isNew) ctx.win(`Eng uzun eslab qolingan son: ${bestLen} ta raqam!`);
-      else ctx.lose(`O'yin tugadi. Eng uzun son: ${bestLen} ta raqam`);
+      if (rec.isNew) ctx.win(`Yangi rekord! Eng uzun eslab qolingan son: ${bestLen} ta raqam`);
+      else ctx.done(`O'yin tugadi. Eng uzun son: ${bestLen} ta raqam (rekord: ${rec.best})`, bestLen >= 7 ? 'gi:brain' : 'lu:flag');
     }
     intro();
   },

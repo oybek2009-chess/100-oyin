@@ -12,7 +12,7 @@ GAMES.register({
     const W = 600, H = 400, PW = 12, PH = 74, WIN = 7, R = 7;
     const AI_SPEED = [220, 320, 430], AI_ERR = [45, 25, 10];
     let lvl = 1, state = 'idle', me = { y: H / 2, hit: 0 }, ai = { y: H / 2, hit: 0 }, ball, sMe = 0, sAi = 0, serveT = 0, keys = {}, aiErr = 0, targetY = null;
-    let best = U.best('table-tennis'), parts = [], pops = [], shake = 0, t = 0, rally = 0;
+    let best = U.best('table-tennis'), parts = [], pops = [], shake = 0, t = 0, rally = 0, gen = 0, maxRally = 0, myHits = 0;
 
     // ---- UI
     const diff = U.seg([[0, 'Oson'], [1, 'O\'rta'], [2, 'Qiyin']], 1, v => { lvl = v; if (state !== 'idle') newGame(); });
@@ -33,7 +33,7 @@ GAMES.register({
       ]);
     }
     function newGame() {
-      me.y = ai.y = H / 2; sMe = sAi = 0; parts = []; pops = []; serve(Math.random() < 0.5 ? 1 : -1);
+      gen++; me.y = ai.y = H / 2; sMe = sAi = 0; maxRally = 0; myHits = 0; parts = []; pops = []; serve(Math.random() < 0.5 ? 1 : -1);
       state = 'play'; hideOv(); pauseBtn.replaceChildren(U.icon('lu:pause'), ' Pauza'); board(); ctx.status('7 ochkogacha o\'ynaymiz!');
     }
     function serve(dir) { ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, dir, trail: [] }; serveT = 1.1; rally = 0; }
@@ -55,10 +55,12 @@ GAMES.register({
         const won = sMe > sAi, margin = sMe - sAi; let rec = false;
         if (won) { const old = best; best = U.best('table-tennis', margin); rec = old == null || margin > old; }
         board();
+        const my = gen, stats = `eng uzun ralli: ${maxRally} · zarbalaringiz: ${myHits}`;
         ctx.after(() => {
-          if (won) { ctx.win(`Siz yutdingiz! ${sMe} : ${sAi}`); if (rec) ctx.toast('Yangi rekord!'); }
-          else ctx.lose(`Kompyuter yutdi. ${sMe} : ${sAi}`);
-          ovl({ icon: won ? 'lu:trophy' : 'gi:ping-pong-bat', title: won ? (rec ? 'Yangi rekord!' : 'G\'alaba!') : 'Yutqazdingiz', big: `${sMe} : ${sAi}`, text: won ? 'Farq: +' + margin + ' · Rekord: +' + best : 'Yana bir bor urinib ko\'ring!', button: 'Qayta o\'ynash', onClick: newGame });
+          if (my !== gen) return;
+          if (won) { ctx.win(`Siz yutdingiz! ${sMe} : ${sAi} · ${stats}`); if (rec) ctx.toast('Yangi rekord!', 2000, 'lu:trophy'); }
+          else ctx.lose(`Kompyuter yutdi. ${sMe} : ${sAi} · ${stats}`);
+          ovl({ icon: won ? 'lu:trophy' : 'gi:ping-pong-bat', title: won ? (rec ? 'Yangi rekord!' : 'G\'alaba!') : 'Yutqazdingiz', big: `${sMe} : ${sAi}`, text: (won ? 'Farq: +' + margin + ' · Rekord: +' + best : 'Yana bir bor urinib ko\'ring!') + ' · ' + stats, button: 'Qayta o\'ynash', onClick: newGame });
         }, 500);
         return;
       }
@@ -88,7 +90,7 @@ GAMES.register({
       const sp = Math.min(Math.hypot(ball.vx, ball.vy) * 1.06 + 8, 820);
       ball.vx = Math.cos(off) * sp * side; ball.vy = Math.sin(off) * sp;
       if (side === 1) aiErr = (Math.random() - 0.5) * 2 * AI_ERR[lvl] * (1 + sp / 600);
-      p.hit = 1; rally++; ctx.sound('place'); board();
+      p.hit = 1; rally++; maxRally = Math.max(maxRally, rally); if (side === 1) myHits++; ctx.sound('place'); board();
       burst(ball.x, ball.y, side === 1 ? '#ffd27a' : '#ff9ab8', 10, 150);
       if (Math.abs(off) > .75) pops.push({ x: ball.x + side * 30, y: ball.y - 20, txt: 'Qiya!', col: '#fff', life: .8 });
       if (sp > 600) shake = Math.max(shake, 3);

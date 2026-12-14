@@ -39,7 +39,7 @@ GAMES.register({
 
     root.classList.add('g-hasami');
     root.append(U.el('style', { text: `
-.g-hasami{--cs:min(9.3vw,50px)}
+.g-hasami{--cs:min(8.9vw,50px)}
 .g-hasami .frame{position:relative;padding:calc(var(--cs)*.32);border-radius:14px;background:linear-gradient(145deg,#8a5a2b,#5b3814);box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 5px rgba(0,0,0,.45)}
 .g-hasami .hb{position:relative;display:grid;grid-template-columns:repeat(9,var(--cs));grid-auto-rows:var(--cs);gap:1px;padding:1px;background:#4b2f12;box-shadow:0 0 0 2px #3a220b,0 2px 8px rgba(0,0,0,.5)}
 .g-hasami .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(135deg,#f0cf8c,#e2b96f)}

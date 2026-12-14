@@ -43,6 +43,8 @@ GAMES.register({
 ` }));
     const PAY = [['Royal flesh', 250], ['Strit-flesh', 50], ['Kare', 25], ['Full-xaus', 9], ['Flesh', 6], ['Strit', 4], ['Uchlik', 3], ['Ikki juft', 2], ['J+ juft', 1]];
     let credits = 100, bet = 1, hand = [], held = [], deck, phase = 'bet', lastWin = -1, anim = [], winIdx = [];
+    let hands = 0, wins = 0, bestHand = -1, peak = 100;
+    const resetAll = () => { credits = 100; hand = []; lastWin = -1; winIdx = []; res.textContent = ''; hands = 0; wins = 0; bestHand = -1; peak = 100; bet = 1; betSeg.value = 1; ctx.sound('click'); ctx.status('Yangi o\'yin: 100 ochko. Tikishni tanlang.'); render(); };
     const betSeg = U.seg([[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], 1, v => { if (phase !== 'bet') { betSeg.value = bet; return; } bet = Math.min(v, Math.max(1, credits)); betSeg.value = bet; ctx.sound('coin'); render(); });
     const sb = U.scoreboard(); sb.classList.add('vp-sb');
     const wrap = U.el('div', { class: 'vp' });
@@ -50,7 +52,7 @@ GAMES.register({
     wrap.append(tbl, res, cardsEl);
     root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;font-weight:600' }, 'Tikish:'), betSeg,
       U.el('button', { class: 'btn sm', onclick: () => { if (phase === 'bet') { bet = Math.max(1, Math.min(5, credits)); betSeg.value = bet; ctx.sound('coin'); render(); } } }, 'Maks'),
-      U.el('button', { class: 'btn sm', onclick: () => { if (phase === 'bet') { credits = 100; hand = []; lastWin = -1; res.textContent = ''; ctx.sound('click'); ctx.status('Yangi o\'yin: 100 ochko.'); render(); } } }, [U.icon('lu:rotate-ccw'), ' Yangi'])]),
+      U.el('button', { class: 'btn sm', onclick: () => { if (phase === 'bet') resetAll(); } }, [U.icon('lu:rotate-ccw'), ' Yangi'])]),
       sb, wrap, ctl, U.el('div', { class: 'hint-text' }, '1–5 — ushlash · Enter — tarqatish / almashtirish'));
 
     function evaluate(h) {
@@ -104,11 +106,12 @@ GAMES.register({
       sb.set([
         { label: 'Ochko', value: credits, cls: 'p1', active: true },
         { label: 'Tikish', value: bet, cls: 'p2' },
-        { label: 'Rekord', value: b == null ? 100 : b, cls: 'best' },
+        { label: 'Yutuqli', value: hands ? wins + '/' + hands : '0' },
+        { label: 'Rekord', value: Math.max(100, b == null ? 100 : b), cls: 'best' },
       ]);
       ctl.innerHTML = '';
       if (phase === 'bet') {
-        if (credits < 1) { ctl.append(U.el('button', { class: 'btn primary lg', onclick: () => { credits = 100; hand = []; lastWin = -1; res.textContent = ''; ctx.status('Yangi o\'yin: 100 ochko.'); render(); } }, [U.icon('lu:rotate-ccw'), ' Qaytadan (100 ochko)'])); return; }
+        if (credits < 1) { ctl.append(U.el('button', { class: 'btn primary lg', onclick: resetAll }, [U.icon('lu:rotate-ccw'), ' Qaytadan (100 ochko)'])); return; }
         ctl.append(U.el('button', { class: 'btn primary lg', onclick: deal }, [U.icon('gi:card-draw'), ` Tarqatish · ${bet}`]));
       } else ctl.append(U.el('button', { class: 'btn success lg', onclick: draw }, [U.icon('gi:card-exchange'), ` Almashtirish (${held.filter(x => !x).length})`]));
     }
@@ -134,16 +137,22 @@ GAMES.register({
       held = [false, false, false, false, false];
       const e = evaluate(hand); lastWin = e; phase = 'bet'; winIdx = comboCards(hand, e);
       const old = U.best('poker-draw');
+      hands++;
       if (e >= 0) {
-        const w = payOf(e, bet); credits += w;
+        const w = payOf(e, bet); credits += w; wins++; peak = Math.max(peak, credits);
+        if (bestHand < 0 || e < bestHand) bestHand = e;
         res.textContent = `${PAY[e][0]}! +${w}`; res.classList.remove('pop'); void res.offsetWidth; res.classList.add('pop');
-        U.best('poker-draw', credits, true);
-        if (old != null && credits > old) ctx.toast('Yangi rekord!');
-        if (w > bet) { ctx.sound('coin'); ctx.win(`${PAY[e][0]}! +${w} ochko`); } else ctx.draw(`${PAY[e][0]} — tikish qaytdi (+${w}).`);
+        // the record only counts above the 100-point start
+        const rec = credits > Math.max(100, old == null ? 100 : old);
+        if (rec) U.best('poker-draw', credits, true);
+        if (rec) ctx.toast('Yangi rekord: ' + credits + ' ochko!', 2000, 'lu:trophy');
+        // only big hands (full house or better) or a new record count as a real win; smaller pays are neutral
+        if (e <= 3 || rec) ctx.win(`${PAY[e][0]}! +${w} ochko${rec ? ' — yangi rekord!' : ''}`);
+        else { ctx.sound('coin'); ctx.status(w > bet ? `${PAY[e][0]}! +${w} ochko (sof foyda ${w - bet}).` : `${PAY[e][0]} — tikish qaytdi (+${w}).`); }
       } else {
         res.textContent = '';
-        if (credits < 1) ctx.lose('Ochkolar tugadi — o\'yin tugadi. «Qaytadan» ni bosing.');
-        else ctx.lose('Kombinatsiya yo\'q. Yana urinib ko\'ring!');
+        if (credits < 1) ctx.lose(`Ochkolar tugadi. ${hands} qo'l, ${wins} ta yutuqli, eng ko'p: ${peak} ochko${bestHand >= 0 ? ', eng yaxshi qo\'l: ' + PAY[bestHand][0] : ''}. «Qaytadan» ni bosing.`);
+        else { ctx.sound('error'); ctx.status(`Kombinatsiya yo'q (−${bet}). Yana tarqating!`); }
       }
       if (bet > credits) { bet = Math.max(1, credits); betSeg.value = bet; }
       render();

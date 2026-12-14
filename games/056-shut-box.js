@@ -46,8 +46,8 @@ GAMES.register({
     const wrap = U.el('div', { class: 'stb' }, [U.el('div', { class: 'box' }, [tilesEl, tray]), ctl]);
     root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]), sb, wrap,
       U.el('div', { class: 'hint-text' }, 'Probel — tashlash · 1–9 — plitkani tanlash · yashil — tanlash mumkin'));
-    let open, sel, roll, dice, over, anim;
-    function reset() { open = Array(10).fill(true); open[0] = false; sel = new Set(); roll = 0; dice = []; over = false; render(); ctx.status('Zarlarni tashlang.'); }
+    let open, sel, roll, dice, over, anim, rolls = 0;
+    function reset() { open = Array(10).fill(true); open[0] = false; sel = new Set(); roll = 0; dice = []; over = false; rolls = 0; render(); ctx.status('Zarlarni tashlang.'); }
     const openList = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(i => open[i]);
     const openSum = () => openList().reduce((a, b) => a + b, 0);
     const selSum = () => [...sel].reduce((a, b) => a + b, 0);
@@ -63,13 +63,13 @@ GAMES.register({
       if (over || roll) return;
       const n = openSum() <= 6 ? 1 : 2;
       dice = Array.from({ length: n }, () => U.randInt(1, 6));
-      roll = dice.reduce((a, b) => a + b, 0); sel = new Set(); anim = true; ctx.sound('roll');
+      roll = dice.reduce((a, b) => a + b, 0); sel = new Set(); anim = true; rolls++; ctx.sound('roll');
       if (!canMake(roll, openList())) {
         over = true; render();
         const sc = openSum(); const old = U.best('shut-box'); U.best('shut-box', sc, false);
-        if (old == null || sc < old) ctx.toast('Yangi rekord!');
-        if (sc <= 9) ctx.draw(`Tushdi ${roll} — yopadigan plitka yo'q. Yaxshi natija: ${sc}.`);
-        else ctx.lose(`Tushdi ${roll} — yopadigan plitka yo'q. Hisob: ${sc} (kamroq — yaxshi).`);
+        const shut = 9 - openList().length, det = `${shut}/9 plitka yopildi, ${rolls} tashlash`;
+        if (old != null && sc < old) { ctx.toast('Yangi rekord!', 2000, 'lu:trophy'); ctx.win(`Tushdi ${roll} — yopadigan plitka yo'q. Hisob: ${sc} — yangi rekord! (${det})`); }
+        else ctx.done(`Tushdi ${roll} — yopadigan plitka yo'q. Hisob: ${sc} (kamroq — yaxshi; ${det}). ${old == null ? 'Birinchi natija rekord sifatida saqlandi.' : 'Rekord: ' + Math.min(old, sc)}`);
         return;
       }
       render(); ctx.status(`Tushdi: ${roll}. Yig'indisi ${roll} bo'lgan plitkalarni tanlang.`);
@@ -85,7 +85,7 @@ GAMES.register({
         sel.forEach(k => open[k] = false); sel = new Set(); roll = 0; ctx.sound('place');
         if (!openList().length) {
           over = true; U.best('shut-box', 0, false); render();
-          ctx.sound('coin'); ctx.win('Qutini yopdingiz! Mukammal natija: 0');
+          ctx.sound('coin'); ctx.win(`Qutini yopdingiz! Mukammal natija: 0 (${rolls} tashlash)`);
           return;
         }
         render(); ctx.status(`Yopildi! Ochiq qoldi: ${openSum()}. Yana tashlang.`);
@@ -118,6 +118,7 @@ GAMES.register({
       sb.set([
         { label: 'Ochiq', value: openSum(), cls: 'p1', active: !over },
         { label: 'Yopilgan', value: 9 - openList().length + '/9', cls: 'p2' },
+        { label: 'Tashlash', value: rolls },
         { label: 'Rekord', value: b == null ? '—' : b, cls: 'best' },
       ]);
     }

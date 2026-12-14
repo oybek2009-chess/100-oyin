@@ -13,7 +13,7 @@ GAMES.register({
     const C = [
       { n: 'QIZIL', c: '#ff4d4d' }, { n: 'YASHIL', c: '#3fcf6e' }, { n: "KO'K", c: '#4d8dff' },
       { n: 'SARIQ', c: '#ffd93d' }, { n: 'BINAFSHA', c: '#b46bff' }];
-    let state = 'idle', score = 0, right = 0, wrong = 0, streak = 0, left = DUR, cur = null, best = U.best('stroop'), recordToast = false;
+    let state = 'idle', score = 0, right = 0, wrong = 0, streak = 0, left = DUR, cur = null, best = U.best('stroop'), recordToast = false, bestStreak = 0;
 
     root.append(U.el('style', { text: `
       .st-card{position:relative;width:min(92vw,520px);min-height:270px;border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
@@ -69,7 +69,7 @@ GAMES.register({
       word.classList.remove('pop'); void word.offsetWidth; word.classList.add('pop');
     }
     function begin() {
-      score = 0; right = 0; wrong = 0; streak = 0; left = DUR; cur = null; recordToast = false; state = 'play';
+      score = 0; right = 0; wrong = 0; streak = 0; bestStreak = 0; left = DUR; cur = null; recordToast = false; state = 'play';
       card.querySelectorAll('.overlay').forEach(o => o.remove());
       streakEl.textContent = ''; next(); board(); ctx.sound('click'); ctx.status('Rangni tanlang!'); setPause(false);
     }
@@ -80,7 +80,7 @@ GAMES.register({
     function answer(i) {
       if (state !== 'play') return;
       if (i === cur.ink) {
-        right++; streak++; score++;
+        right++; streak++; score++; bestStreak = Math.max(bestStreak, streak);
         let bonus = streak % 5 === 0;
         if (bonus) score++;
         flash(btnEls[i], 'good'); ctx.sound(bonus ? 'coin' : 'pop');
@@ -96,11 +96,13 @@ GAMES.register({
     function end() {
       state = 'over';
       const old = best; if (score > 0) best = U.best('stroop', score);
-      const rec = score > 0 && (old == null || score > old);
+      const rec = old != null && score > old;
       board();
-      if (rec) ctx.win(`Yangi rekord: ${score}!`); else ctx.lose(`Vaqt tugadi! Ochko: ${score}`);
       const accp = right + wrong ? Math.round(right / (right + wrong) * 100) : 0;
-      ovl({ title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: `To'g'ri: ${right} · Xato: ${wrong} · Aniqlik: ${accp}% · Rekord: ${best ?? '—'}`, button: "Qayta o'ynash", onClick: begin }, rec ? 'gi:trophy' : 'gi:alarm-clock', rec ? '#ffd166' : '#6ea8ff');
+      const per = right + wrong ? (DUR / (right + wrong)).toFixed(2) : '—';
+      const stats = `to'g'ri: ${right} · xato: ${wrong} · aniqlik: ${accp}% · eng uzun seriya: ${bestStreak} · o'rtacha ${per} s/javob`;
+      if (rec) ctx.win(`Yangi rekord: ${score}! ${stats}`); else ctx.done(`Vaqt tugadi! Ochko: ${score} · ${stats}`, 'lu:alarm-clock');
+      ovl({ title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: `${stats} · Rekord: ${best ?? '—'}`, button: "Qayta o'ynash", onClick: begin }, rec ? 'gi:trophy' : 'gi:alarm-clock', rec ? '#ffd166' : '#6ea8ff');
     }
     function pause() {
       if (state !== 'play') return;

@@ -26,7 +26,7 @@ GAMES.register({
 </g>
 ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><ellipse cy="2" rx="5" ry="2" fill="#000" opacity=".35"/><path d="M0 0C-3-8-9-12-9-18a9 9 0 0 1 18 0c0 6-6 10-9 18Z" fill="${c}"/><circle cy="-18" r="3.4" fill="#fff"/></g>`).join('')}
 </svg>`,
-  rules: "Bir o'yin — 10 ta savol, har birida 4 ta javob varianti.\nSavol ikki xil bo'ladi: «Davlatning poytaxti qaysi?» yoki «Bu shahar qaysi davlatning poytaxti?». Yuqoridagi tugmalar bilan faqat bir turini tanlash mumkin.\nJavobni bosing yoki klaviaturada 1–4 raqamini bosing.\nTo'g'ri javob — +10 ball, ketma-ket to'g'ri javoblar uchun qo'shimcha +2 ball.\nJavobdan keyin «Keyingi» tugmasi yoki Enter — keyingi savol.\nOxirida natija, aniqlik foizi va xatolaringiz ro'yxati ko'rsatiladi. Rekord — eng ko'p ball.",
+  rules: "Bir o'yin — 10 ta savol, har birida 4 ta javob varianti.\nSavol ikki xil bo'ladi: «Davlatning poytaxti qaysi?» yoki «Bu shahar qaysi davlatning poytaxti?». Yuqoridagi tugmalar bilan faqat bir turini tanlash mumkin.\nJavobni bosing yoki klaviaturada 1–4 raqamini bosing.\nTo'g'ri javob — +10 ball, ketma-ket to'g'ri javoblar uchun qo'shimcha +2 ball.\nJavobdan keyin «Keyingi» tugmasi yoki Enter — keyingi savol.\nTo'g'ri javobdan keyin keyingi savol avtomatik ochiladi.\nOxirida natija, aniqlik foizi, eng uzun seriya, o'rtacha javob vaqti va xatolaringiz ro'yxati ko'rsatiladi. Rekord — eng ko'p ball.",
   start(root, ctx) {
     const DATA = [
       ["O'zbekiston", 'Toshkent'], ["Qozog'iston", 'Astana'], ["Qirg'iziston", 'Bishkek'], ['Tojikiston', 'Dushanbe'], ['Turkmaniston', 'Ashxobod'],
@@ -174,7 +174,7 @@ ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']
       return k;
     })(CSS);
 
-    let mode = 'mix', qs, qi, score, streak, bestStreak, answered, cur, results, miss, finished;
+    let mode = 'mix', qs, qi, score, streak, bestStreak, answered, cur, results, miss, finished, qStart = 0, times = [];
     const modeSeg = U.seg([['mix', K.lab('lu:shuffle', ' Aralash')], ['cap', K.lab('gi:ionic-column', ' Poytaxt')], ['cty', K.lab('lu:map', ' Davlat')]], mode, v => { mode = v; reset(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const dots = K.dots(ROUNDS);
@@ -200,7 +200,7 @@ ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']
     function reset() {
       K.cancel();
       qs = U.shuffle(DATA.slice()).slice(0, ROUNDS);
-      qi = -1; score = 0; streak = 0; bestStreak = 0; results = []; miss = []; finished = false; answered = true;
+      qi = -1; score = 0; streak = 0; bestStreak = 0; results = []; miss = []; times = []; finished = false; answered = true;
       next();
     }
     function next() {
@@ -225,6 +225,7 @@ ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']
       optsBox.append(K.choices(choices, pick));
       nextB.style.visibility = 'hidden';
       drawScore();
+      qStart = performance.now();
       ctx.status(`${qi + 1}-savol: javobni tanlang`);
     }
     function pick(i) {
@@ -232,7 +233,7 @@ ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']
       answered = true;
       const ok = i === cur.right;
       K.reveal(optsBox.firstChild, cur.right, i);
-      results[qi] = ok;
+      results[qi] = ok; times.push(performance.now() - qStart);
       if (ok) {
         streak++; bestStreak = Math.max(bestStreak, streak);
         const pts = 10 + (streak > 1 ? 2 : 0); score += pts;
@@ -254,16 +255,18 @@ ${[[122,76,'#ff6b6b'],[196,66,'#ffb547'],[162,148,'#ff6b9a'],[212,104,'#ffd166']
       const rec = K.record('capitals', score);
       optsBox.innerHTML = ''; nextB.style.visibility = 'hidden';
       const good = right >= 7;
+      const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1) : '0';
       K.summary(card, {
         icon: right === ROUNDS ? 'lu:trophy' : good ? 'lu:sparkles' : right >= 4 ? 'lu:thumbs-up' : 'lu:book-open',
         title: right === ROUNDS ? 'Mukammal! Hammasi to\'g\'ri!' : good ? 'Ajoyib natija!' : right >= 4 ? 'Yomon emas!' : 'Mashq qilish kerak',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Eng uzun seriya', bestStreak]],
+        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Eng uzun seriya', bestStreak], ['O\'rtacha vaqt', avg + ' s']],
         miss, again: reset,
       });
       drawScore();
-      if (good || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball!`);
-      else ctx.lose(`${right}/${ROUNDS} to'g'ri. Yana urinib ko'ring!`);
+      // trophy only for a perfect game or a new record; any other score is a neutral ending
+      if (right === ROUNDS || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball${rec.isNew ? ' (yangi rekord!)' : ''}`);
+      else ctx.done(`${right}/${ROUNDS} to'g'ri — ${score} ball. Rekord: ${rec.best}`);
     }
     reset();
   },

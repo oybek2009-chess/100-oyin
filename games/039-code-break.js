@@ -10,12 +10,13 @@ GAMES.register({
 Pastdagi rang tugmalarini bosib taxminingizni tering, so'ng «Tekshirish»ni bosing. Qatordagi katakni bosib uni tozalash mumkin.
 Javob belgilari: yashil nuqta — rang ham, joy ham to'g'ri; oq nuqta — rang bor, lekin joyi boshqa; bo'sh — bunday rang yo'q.
 Belgilar tartibi kod joylariga mos kelmaydi. Urinishlar tugaguncha kodni topsangiz — yutasiz.
-Klaviatura: 1–8 rang, Backspace — o'chirish, Enter — tekshirish. Rekord — eng kam urinish.`,
+Pastdagi «Mos kodlar» soni — hozirgacha olingan javoblarga mos keladigan kodlar nechta qolganini ko'rsatadi.
+Klaviatura: 1–8 rang, Backspace — o'chirish, Delete — qatorni tozalash, Enter — tekshirish. Rekord — eng kam urinish.`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="code-break-bg" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#4a3420"/><stop offset="1" stop-color="#0d0a10"/></radialGradient><radialGradient id="code-break-0" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ff9a9a"/><stop offset="1" stop-color="#e03b4a"/></radialGradient><radialGradient id="code-break-1" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffd08a"/><stop offset="1" stop-color="#f08a1c"/></radialGradient><radialGradient id="code-break-2" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#a4f2cf"/><stop offset="1" stop-color="#1fa874"/></radialGradient><radialGradient id="code-break-3" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#a9cdff"/><stop offset="1" stop-color="#2f6fe0"/></radialGradient><radialGradient id="code-break-4" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#dcc2ff"/><stop offset="1" stop-color="#7d4ee0"/></radialGradient><radialGradient id="code-break-5" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#e3bd12"/></radialGradient><linearGradient id="code-break-lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd28a"/><stop offset="1" stop-color="#b8741a"/></linearGradient><filter id="code-break-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs><rect width="320" height="200" fill="url(#code-break-bg)"/> <g filter="url(#code-break-s)"><rect x="74" y="8" width="172" height="28" rx="10" fill="#151a38" stroke="#3d4790"/><circle cx="98" cy="22" r="9" fill="#3a4280"/><text x="98" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#aab3ea">?</text><circle cx="132" cy="22" r="9" fill="#3a4280"/><text x="132" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#aab3ea">?</text><circle cx="166" cy="22" r="9" fill="#3a4280"/><text x="166" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#aab3ea">?</text><circle cx="200" cy="22" r="9" fill="#3a4280"/><text x="200" y="27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#aab3ea">?</text><rect x="74" y="39" width="172" height="38" rx="12" fill="#24190f" stroke="#5a412a"/><circle cx="98" cy="58" r="13" fill="url(#code-break-0)"/><circle cx="132" cy="58" r="13" fill="url(#code-break-1)"/><circle cx="166" cy="58" r="13" fill="url(#code-break-2)"/><circle cx="200" cy="58" r="13" fill="url(#code-break-3)"/><circle cx="221" cy="53" r="4" fill="#5ad1a6"/><circle cx="231" cy="53" r="4" fill="#f0f2ff"/><circle cx="221" cy="63" r="4" fill="#f0f2ff"/><circle cx="231" cy="63" r="4" fill="#140e08"/><rect x="74" y="83" width="172" height="38" rx="12" fill="#24190f" stroke="#5a412a"/><circle cx="98" cy="102" r="13" fill="url(#code-break-3)"/><circle cx="132" cy="102" r="13" fill="url(#code-break-0)"/><circle cx="166" cy="102" r="13" fill="url(#code-break-4)"/><circle cx="200" cy="102" r="13" fill="url(#code-break-5)"/><circle cx="221" cy="97" r="4" fill="#5ad1a6"/><circle cx="231" cy="97" r="4" fill="#5ad1a6"/><circle cx="221" cy="107" r="4" fill="#f0f2ff"/><circle cx="231" cy="107" r="4" fill="#140e08"/><rect x="74" y="127" width="172" height="38" rx="12" fill="#3a2a14" stroke="#5ad1a6"/><circle cx="98" cy="146" r="13" fill="url(#code-break-3)"/><circle cx="132" cy="146" r="13" fill="url(#code-break-2)"/><circle cx="166" cy="146" r="13" fill="url(#code-break-0)"/><circle cx="200" cy="146" r="13" fill="url(#code-break-4)"/><circle cx="221" cy="141" r="4" fill="#5ad1a6"/><circle cx="231" cy="141" r="4" fill="#5ad1a6"/><circle cx="221" cy="151" r="4" fill="#5ad1a6"/><circle cx="231" cy="151" r="4" fill="#5ad1a6"/></g> <g transform="translate(270 70)" filter="url(#code-break-s)"><path d="M-12 0v-12a12 12 0 0 1 24 0v12" fill="none" stroke="#c8d0e8" stroke-width="5"/><rect x="-18" y="0" width="36" height="30" rx="6" fill="url(#code-break-lk)"/><circle cy="13" r="4" fill="#4a2a00"/><rect x="-1.5" y="14" width="3" height="9" fill="#4a2a00"/></g></svg>`,
   start(root, ctx) {
     const MAX = 10;
     const COLORS = [['#ff9a9a', '#e03b4a'], ['#ffd08a', '#f08a1c'], ['#fff3a0', '#e3bd12'], ['#a4f2cf', '#1fa874'], ['#a9cdff', '#2f6fe0'], ['#dcc2ff', '#7d4ee0'], ['#ffc2ec', '#e0559e'], ['#e8ecff', '#8f97c0']];
-    let P = 4, K = 6, secret, rows, cur, over, secs, started;
+    let P = 4, K = 6, secret, rows, cur, over, secs, started, gen = 0, cands;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.best .sbl .icon{color:#ffd166}
       .cb{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:18px;background:linear-gradient(160deg,#3a2a1e,#24190f);border:1px solid #5a412a;box-shadow:var(--sh-2),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -44,6 +45,7 @@ Klaviatura: 1–8 rang, Backspace — o'chirish, Enter — tekshirish. Rekord �
       .cb-main{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
       .cb-side{display:flex;flex-direction:column;align-items:center;gap:6px}
       @media (min-width:760px){.cb-pad{display:grid;grid-template-columns:repeat(2,46px);gap:26px 16px;max-width:none}.cb-act{flex-direction:column}.cb-p{--s:30px}.cb{gap:3px}}
+      .cb-info{font-size:13px;color:var(--dim);text-align:center;margin-top:20px;max-width:260px}.cb-info b{color:var(--text,#fff)}
       .cb-act{display:flex;gap:8px;justify-content:center;margin-top:12px}
       @media (max-width:520px){.cb{padding:8px}.cb-p{--s:28px}.cb-row{gap:6px;padding:4px 6px}.cb-k{width:40px;height:40px}.cb-sb{gap:6px}.cb-sb .score{min-width:0;flex:1;padding:6px 8px}.cb-sb .score b{font-size:20px}.cb-tb .sep{display:none}}
     ` }));
@@ -56,7 +58,8 @@ Klaviatura: 1–8 rang, Backspace — o'chirish, Enter — tekshirish. Rekord �
     const act = U.el('div', { class: 'cb-act' }, [
       U.el('button', { class: 'btn', onclick: back }, [U.icon('lu:delete'), ' O\'chirish']),
       U.el('button', { class: 'btn primary', onclick: submit }, [U.icon('lu:check'), ' Tekshirish'])]);
-    root.append(U.el('div', { class: 'cb-main' }, [boardEl, U.el('div', { class: 'cb-side' }, [pad, act])]));
+    const info = U.el('div', { class: 'cb-info' });
+    root.append(U.el('div', { class: 'cb-main' }, [boardEl, U.el('div', { class: 'cb-side' }, [pad, act, info])]));
     ctx.every(() => { if (started && !over) { secs++; drawScore(); } }, 1000);
 
     function score(guess) {
@@ -65,9 +68,23 @@ Klaviatura: 1–8 rang, Backspace — o'chirish, Enter — tekshirish. Rekord �
       for (let k = 0; k < K; k++) white += Math.min(a[k], b[k]);
       return [black, white];
     }
+    function scoreVs(guess, code) {
+      let black = 0, white = 0; const a = Array(K).fill(0), b = Array(K).fill(0);
+      for (let i = 0; i < P; i++) { if (guess[i] === code[i]) black++; else { a[guess[i]]++; b[code[i]]++; } }
+      for (let k = 0; k < K; k++) white += Math.min(a[k], b[k]);
+      return [black, white];
+    }
+    // All codes still consistent with every answer so far
+    function allCodes() { const out = [], n = K ** P; for (let x = 0; x < n; x++) { const c = []; let y = x; for (let i = 0; i < P; i++) { c.push(y % K); y = Math.floor(y / K); } out.push(c); } return out; }
+    function filterCands(row) { cands = cands.filter(c => { const s = scoreVs(row.g, c); return s[0] === row.s[0] && s[1] === row.s[1]; }); }
+    function drawInfo() {
+      info.innerHTML = '';
+      info.append(U.icon('lu:filter'), ' Mos kodlar: ', U.el('b', { text: cands.length }));
+      if (rows.length) { const r = rows[rows.length - 1].s; info.append(U.el('br'), `Oxirgi javob: ${r[0]} to'g'ri joyda, ${r[1]} boshqa joyda`); }
+    }
     function reset() {
       secret = Array.from({ length: P }, () => U.rand(K));
-      rows = []; cur = []; over = false; secs = 0; started = false;
+      rows = []; cur = []; over = false; secs = 0; started = false; gen++; cands = allCodes();
       pad.innerHTML = '';
       for (let k = 0; k < K; k++) pad.append(U.el('button', { class: 'cb-k', style: `background:radial-gradient(circle at 35% 30%,${COLORS[k][0]},${COLORS[k][1]} 70%)`, onclick: () => add(k), 'aria-label': 'Rang ' + (k + 1) }, U.el('b', { text: k + 1 })));
       draw();
@@ -111,7 +128,7 @@ Klaviatura: 1–8 rang, Backspace — o'chirish, Enter — tekshirish. Rekord �
         row.append(fb);
         boardEl.append(row);
       }
-      drawScore();
+      drawScore(); drawInfo();
       if (!over) ctx.status(`Urinish ${rows.length + 1}/${MAX}: ${cur.filter(x => x != null).length}/${P} rang tanlandi`);
     }
     function add(k) {
@@ -123,21 +140,25 @@ Klaviatura: 1–8 rang, Backspace — o'chirish, Enter — tekshirish. Rekord �
     function submit() {
       if (over) return;
       if (cur.length < P || cur.some(x => x == null)) { ctx.sound('error'); ctx.status(`Avval ${P} ta rangni tanlang`); return; }
-      const s = score(cur); rows.push({ g: cur.slice(), s }); cur = [];
+      const s = score(cur); rows.push({ g: cur.slice(), s }); cur = []; filterCands(rows[rows.length - 1]);
+      const my = gen;
       if (s[0] === P) {
         over = true; draw(rows.length - 1);
         const key = 'code-break-' + P, old = U.best(key), b = U.best(key, rows.length, false);
         ctx.after(() => {
+          if (my !== gen) return;
           drawScore();
-          ctx.win(`Kod ochildi! ${rows.length} urinishda, ${U.fmtTime(secs)}`);
+          ctx.win(`Kod ochildi! ${rows.length} urinishda, ${U.fmtTime(secs)}${b === rows.length && old !== rows.length ? ' · Yangi rekord!' : ''}`);
           if (b === rows.length && old !== rows.length) ctx.toast('Yangi rekord!');
         }, 600);
       } else if (rows.length >= MAX) {
         over = true; draw(rows.length - 1);
-        ctx.after(() => ctx.lose('Urinishlar tugadi — maxfiy kod yuqorida ochildi'), 600);
+        ctx.after(() => { if (my === gen) ctx.lose(`Urinishlar tugadi — maxfiy kod yuqorida ochildi (vaqt: ${U.fmtTime(secs)})`); }, 600);
       } else { ctx.sound(s[0] ? 'coin' : s[1] ? 'tick' : 'error'); draw(rows.length - 1); }
     }
     ctx.on(window, 'keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Delete') { if (!over && cur.some(x => x != null)) { cur = []; ctx.sound('click'); draw(); } return; }
       if (e.key >= '1' && e.key <= String(K)) add(+e.key - 1);
       else if (e.key === 'Backspace') { e.preventDefault(); back(); }
       else if (e.key === 'Enter') { e.preventDefault(); submit(); }

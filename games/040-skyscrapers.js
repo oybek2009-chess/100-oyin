@@ -14,7 +14,7 @@ Yordam tanlangan katakka to'g'ri balandlikni qo'yadi, «Bekor» — oxirgi o'zga
 Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="skyscrapers-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a5a"/><stop offset="1" stop-color="#3a2a5a"/></linearGradient><linearGradient id="skyscrapers-b0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a7ad8"/><stop offset="1" stop-color="#2a3170"/></linearGradient><linearGradient id="skyscrapers-b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6ad8"/><stop offset="1" stop-color="#352a70"/></linearGradient><linearGradient id="skyscrapers-b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9ad8"/><stop offset="1" stop-color="#243f70"/></linearGradient><radialGradient id="skyscrapers-m" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#ffd166"/></radialGradient></defs><pattern id="skyscrapers-win" width="7" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="2" width="3" height="5" fill="#ffe7a0" opacity=".85"/></pattern><rect width="320" height="200" fill="url(#skyscrapers-bg)"/> <circle cx="250" cy="38" r="16" fill="url(#skyscrapers-m)"/><circle cx="250" cy="38" r="30" fill="#ffd166" opacity=".12"/><circle cx="30" cy="20" r="1.3" fill="#fff" opacity=".7"/><circle cx="90" cy="40" r="1.3" fill="#fff" opacity=".7"/><circle cx="150" cy="16" r="1.3" fill="#fff" opacity=".7"/><circle cx="200" cy="50" r="1.3" fill="#fff" opacity=".7"/><circle cx="300" cy="24" r="1.3" fill="#fff" opacity=".7"/><circle cx="120" cy="70" r="1.3" fill="#fff" opacity=".7"/> <rect x="20" y="120" width="34" height="60" fill="url(#skyscrapers-b0)"/><rect x="46" y="120" width="8" height="60" fill="#000" opacity=".25"/><rect x="24" y="126" width="20" height="50" fill="url(#skyscrapers-win)"/><rect x="60" y="70" width="30" height="110" fill="url(#skyscrapers-b1)"/><rect x="82" y="70" width="8" height="110" fill="#000" opacity=".25"/><rect x="64" y="76" width="16" height="100" fill="url(#skyscrapers-win)"/><rect x="96" y="100" width="36" height="80" fill="url(#skyscrapers-b2)"/><rect x="124" y="100" width="8" height="80" fill="#000" opacity=".25"/><rect x="100" y="106" width="22" height="70" fill="url(#skyscrapers-win)"/><rect x="138" y="30" width="32" height="150" fill="url(#skyscrapers-b0)"/><rect x="162" y="30" width="8" height="150" fill="#000" opacity=".25"/><rect x="142" y="36" width="18" height="140" fill="url(#skyscrapers-win)"/><rect x="176" y="80" width="30" height="100" fill="url(#skyscrapers-b1)"/><rect x="198" y="80" width="8" height="100" fill="#000" opacity=".25"/><rect x="180" y="86" width="16" height="90" fill="url(#skyscrapers-win)"/><rect x="212" y="50" width="38" height="130" fill="url(#skyscrapers-b2)"/><rect x="242" y="50" width="8" height="130" fill="#000" opacity=".25"/><rect x="216" y="56" width="24" height="120" fill="url(#skyscrapers-win)"/><rect x="256" y="110" width="30" height="70" fill="url(#skyscrapers-b0)"/><rect x="278" y="110" width="8" height="70" fill="#000" opacity=".25"/><rect x="260" y="116" width="16" height="60" fill="url(#skyscrapers-win)"/><rect x="290" y="85" width="28" height="95" fill="url(#skyscrapers-b1)"/><rect x="310" y="85" width="8" height="95" fill="#000" opacity=".25"/><rect x="294" y="91" width="14" height="85" fill="url(#skyscrapers-win)"/><rect y="178" width="320" height="22" fill="#0b0e1a"/></svg>`,
   start(root, ctx) {
-    let N = 4, hard = false, sol, val, given, clues, sel, done = true, secs, started, hist = [], hints = 0, hinted = new Set();
+    let moves = 0, N = 4, hard = false, sol, val, given, clues, sel, done = true, secs, started, hist = [], hints = 0, hinted = new Set(), gen = 0;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p3 .sbl .icon{color:var(--p3)}.score.best .sbl .icon{color:#ffd166}
       .sk{--cs:64px;display:grid;gap:5px;padding:10px;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#36407a,#151a38 70%);border:1px solid var(--line2);box-shadow:var(--sh-2);touch-action:manipulation}
@@ -127,10 +127,12 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
     }
     function newGame() {
       done = true; board.style.opacity = '.4'; ctx.status('Jumboq tayyorlanmoqda…');
+      const my = ++gen;
       ctx.after(() => {
+        if (my !== gen) return;
         const p = makePuzzle();
         sol = p.sol; clues = p.clues; val = p.g.slice(); given = p.g.map(Boolean);
-        sel = given.indexOf(false); done = false; secs = 0; started = false; hist = []; hints = 0; hinted = new Set();
+        sel = given.indexOf(false); done = false; secs = 0; started = false; hist = []; hints = 0; moves = 0; hinted = new Set();
         board.style.opacity = '';
         const avail = Math.min((root.clientWidth || innerWidth - 30), 480) - 20;
         const cs = Math.min(72, Math.floor((avail - 5 * (N + 1) - 2 * 32) / N));
@@ -196,7 +198,7 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
     }
     function input(d) {
       if (done || sel < 0 || given[sel] || val[sel] === d) return;
-      hist.push({ i: sel, v: val[sel] });
+      hist.push({ i: sel, v: val[sel] }); moves++;
       val[sel] = d; started = true; hinted.delete(sel);
       const errs = draw(d ? sel : -1);
       ctx.sound(!d ? 'click' : errs ? 'error' : 'place');
@@ -206,10 +208,12 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
       if (val.every((v, i) => v === sol[i])) {
         done = true; draw();
         const k = `sky-${N}${hard ? 'q' : 'o'}`, old = U.best(k), b = hints ? old : U.best(k, secs, false);
+        const my = gen;
         ctx.after(() => {
+          if (my !== gen) return;
           drawScore();
-          ctx.win(`Shahar qurildi! Vaqt: ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam` : ''));
-          if (!hints && b === secs && old !== secs) ctx.toast('Yangi rekord!');
+          ctx.win(`Shahar qurildi! Vaqt: ${U.fmtTime(secs)} · ${moves} yurish` + (hints ? ` · ${hints} ta yordam (rekord hisoblanmaydi)` : old != null && secs < old ? ' · Yangi rekord!' : ''));
+          if (!hints && old != null && secs < old) ctx.toast('Yangi rekord!');
         }, 600);
       } else if (errs) ctx.status('Takrorlangan balandliklar bor (qizil)');
       else if (val.every(Boolean)) ctx.status('Jadval to\'ldi, lekin ba\'zi ko\'rsatmalar mos emas');

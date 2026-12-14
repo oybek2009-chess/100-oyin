@@ -10,13 +10,14 @@ GAMES.register({
 Quyish faqat bo'sh probirkaga yoki yuqori qatlami bir xil rangli probirkaga mumkin, va joy bo'lishi kerak.
 Bir xil rangdagi ustma-ust qatlamlar sig'guncha birga quyiladi. Har bir probirka 4 qatlam sig'diradi.
 Maqsad: har bir probirkada faqat bitta rang (to'la) yoki bo'sh bo'lsin. To'lgan probirka yopiladi ✓.
-«Bekor» — yurishni bekor qilish, «Boshidan» — darajani boshidan boshlash, «Probirka» — qo'shimcha bo'sh probirka (bir marta, rekordsiz).
+«Bekor» (Ctrl+Z) — yurishni bekor qilish, «Boshidan» — darajani boshidan boshlash, «Probirka» — qo'shimcha bo'sh probirka (bir marta, rekordsiz).
+«Maslahat» — kompyuter yechimga olib boradigan keyingi quyishni ko'rsatadi (rekordsiz). Yechim qolmagan bo'lsa, ogohlantiradi.
 Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam yurish.`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="water-sort-bg" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#2a2f66"/><stop offset="1" stop-color="#080a1a"/></radialGradient><linearGradient id="water-sort-0" x1="0" x2="1"><stop offset="0" stop-color="#e03b4a"/><stop offset=".45" stop-color="#ff9a9a"/><stop offset="1" stop-color="#e03b4a"/></linearGradient><linearGradient id="water-sort-1" x1="0" x2="1"><stop offset="0" stop-color="#f08a1c"/><stop offset=".45" stop-color="#ffd08a"/><stop offset="1" stop-color="#f08a1c"/></linearGradient><linearGradient id="water-sort-2" x1="0" x2="1"><stop offset="0" stop-color="#1fa874"/><stop offset=".45" stop-color="#a4f2cf"/><stop offset="1" stop-color="#1fa874"/></linearGradient><linearGradient id="water-sort-3" x1="0" x2="1"><stop offset="0" stop-color="#2f6fe0"/><stop offset=".45" stop-color="#a9cdff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient><linearGradient id="water-sort-4" x1="0" x2="1"><stop offset="0" stop-color="#7d4ee0"/><stop offset=".45" stop-color="#dcc2ff"/><stop offset="1" stop-color="#7d4ee0"/></linearGradient><filter id="water-sort-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs><rect width="320" height="200" fill="url(#water-sort-bg)"/><ellipse cx="160" cy="176" rx="140" ry="10" fill="#000" opacity=".35"/><g filter="url(#water-sort-s)"><clipPath id="water-sort-k0"><path d="M46 40v87a17 17 0 0 0 34 0v-87z"/></clipPath><g clip-path="url(#water-sort-k0)"><rect x="46" y="135" width="34" height="27" fill="url(#water-sort-0)"/><rect x="46" y="109" width="34" height="27" fill="url(#water-sort-3)"/><rect x="46" y="83" width="34" height="27" fill="url(#water-sort-1)"/><rect x="46" y="57" width="34" height="27" fill="url(#water-sort-2)"/></g><path d="M46 40v87a17 17 0 0 0 34 0v-87" fill="#fff" fill-opacity=".05" stroke="#c8d0ff" stroke-opacity=".6" stroke-width="2"/><rect x="52" y="46" width="4" height="84" rx="2" fill="#fff" opacity=".35"/><rect x="42" y="35" width="42" height="7" rx="3.5" fill="#9aa4e0"/><clipPath id="water-sort-k1"><path d="M96 40v87a17 17 0 0 0 34 0v-87z"/></clipPath><g clip-path="url(#water-sort-k1)"><rect x="96" y="135" width="34" height="27" fill="url(#water-sort-2)"/><rect x="96" y="109" width="34" height="27" fill="url(#water-sort-2)"/><rect x="96" y="83" width="34" height="27" fill="url(#water-sort-4)"/></g><path d="M96 40v87a17 17 0 0 0 34 0v-87" fill="#fff" fill-opacity=".05" stroke="#c8d0ff" stroke-opacity=".6" stroke-width="2"/><rect x="102" y="46" width="4" height="84" rx="2" fill="#fff" opacity=".35"/><rect x="92" y="35" width="42" height="7" rx="3.5" fill="#9aa4e0"/><clipPath id="water-sort-k2"><path d="M146 40v87a17 17 0 0 0 34 0v-87z"/></clipPath><g clip-path="url(#water-sort-k2)"><rect x="146" y="135" width="34" height="27" fill="url(#water-sort-3)"/><rect x="146" y="109" width="34" height="27" fill="url(#water-sort-0)"/><rect x="146" y="83" width="34" height="27" fill="url(#water-sort-1)"/><rect x="146" y="57" width="34" height="27" fill="url(#water-sort-1)"/></g><path d="M146 40v87a17 17 0 0 0 34 0v-87" fill="#fff" fill-opacity=".05" stroke="#c8d0ff" stroke-opacity=".6" stroke-width="2"/><rect x="152" y="46" width="4" height="84" rx="2" fill="#fff" opacity=".35"/><rect x="142" y="35" width="42" height="7" rx="3.5" fill="#9aa4e0"/><clipPath id="water-sort-k3"><path d="M196 40v87a17 17 0 0 0 34 0v-87z"/></clipPath><g clip-path="url(#water-sort-k3)"><rect x="196" y="135" width="34" height="27" fill="url(#water-sort-4)"/><rect x="196" y="109" width="34" height="27" fill="url(#water-sort-4)"/><rect x="196" y="83" width="34" height="27" fill="url(#water-sort-4)"/><rect x="196" y="57" width="34" height="27" fill="url(#water-sort-4)"/></g><path d="M196 40v87a17 17 0 0 0 34 0v-87" fill="#fff" fill-opacity=".05" stroke="#c8d0ff" stroke-opacity=".6" stroke-width="2"/><rect x="202" y="46" width="4" height="84" rx="2" fill="#fff" opacity=".35"/><rect x="192" y="35" width="42" height="7" rx="3.5" fill="#9aa4e0"/><clipPath id="water-sort-k4"><path d="M246 40v87a17 17 0 0 0 34 0v-87z"/></clipPath><g clip-path="url(#water-sort-k4)"><rect x="246" y="135" width="34" height="27" fill="url(#water-sort-3)"/></g><path d="M246 40v87a17 17 0 0 0 34 0v-87" fill="#fff" fill-opacity=".05" stroke="#c8d0ff" stroke-opacity=".6" stroke-width="2"/><rect x="252" y="46" width="4" height="84" rx="2" fill="#fff" opacity=".35"/><rect x="242" y="35" width="42" height="7" rx="3.5" fill="#9aa4e0"/></g></svg>`,
   start(root, ctx) {
     const CAP = 4;
     const COLORS = [['#ff9a9a', '#e03b4a'], ['#ffd08a', '#f08a1c'], ['#fff3a0', '#e3bd12'], ['#a4f2cf', '#1fa874'], ['#a9cdff', '#2f6fe0'], ['#dcc2ff', '#7d4ee0'], ['#ffc2ec', '#e0559e'], ['#d6b393', '#8a5f3a']];
-    let K = 5, tubes, startTubes, sel, hist, moves, done, busy = false, extra = false, gen = 0;
+    let K = 5, tubes, startTubes, sel, hist, moves, done, busy = false, extra = false, gen = 0, hints = 0, tipTo = -1;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}
       .ws{display:flex;flex-wrap:wrap;gap:14px 12px;justify-content:center;max-width:640px;touch-action:manipulation;padding:26px 6px 8px}
@@ -32,6 +33,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       .ws-t.full .rim{background:linear-gradient(180deg,#9af0c8,#2fae7e)}
       .ws-t.full::after{content:"✓";position:absolute;top:-20px;left:0;right:0;text-align:center;font-weight:900;color:#5ad1a6;animation:pop .3s var(--ease)}
       .ws-t.no{animation:shake .35s}
+      .ws-t.tip .glass{border-color:#5ad1a6;box-shadow:inset 0 -6px 14px rgba(0,0,0,.35),0 0 18px rgba(90,209,166,.55)}
       .ws-t.pour{z-index:5}
       .ws-t.win{animation:wsWin .7s ease both}
       @keyframes wsWin{40%{transform:translateY(-16px)}}
@@ -44,6 +46,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
     root.append(U.el('div', { class: 'toolbar ws-tb' }, [seg, U.el('span', { class: 'sep' }),
       U.el('button', { class: 'btn sm', onclick: undo, title: 'Bekor qilish' }, lbl(U.icon('lu:undo-2'), 'Bekor')),
       U.el('button', { class: 'btn sm', onclick: restart, title: 'Boshidan' }, lbl(U.icon('lu:rotate-ccw'), 'Boshidan')),
+      U.el('button', { class: 'btn sm', onclick: hint, title: 'Maslahat' }, lbl(U.icon('lu:lightbulb'), 'Maslahat')),
       extraBtn,
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); }, title: 'Yangi' }, lbl(U.icon('lu:refresh-cw'), 'Yangi'))]));
     const sb = U.scoreboard(); sb.classList.add('ws-sb'); root.append(sb);
@@ -74,6 +77,35 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       }
       return dfs(T0.map(t => t.slice())) === true;
     }
+    // first move of a solution from state T0 (null: no solution / search too big)
+    function firstMove(T0) {
+      const seen = new Set(); let nodes = 0, first = null;
+      const key = T => T.map(t => t.join('')).sort().join('|');
+      function dfs(T, depth) {
+        if (solvedState(T)) return true;
+        if (++nodes > 120000) return null;
+        const k = key(T); if (seen.has(k)) return false; seen.add(k);
+        for (let i = 0; i < T.length; i++) for (let j = 0; j < T.length; j++) {
+          if (!canPour(T[i], T[j])) continue;
+          if (!T[j].length && topRun(T[i]) === T[i].length) continue;
+          const U2 = T.map(t => t.slice()); pour(U2, i, j);
+          const r = dfs(U2, depth + 1);
+          if (r) { if (!depth) first = [i, j]; return true; }
+          if (r === null) return null;
+        }
+        return false;
+      }
+      const r = dfs(T0.map(t => t.slice()), 0);
+      return r ? first : r;
+    }
+    function hint() {
+      if (done || busy) return;
+      const m = firstMove(tubes);
+      if (m === null) { ctx.toast('Maslahat topilmadi — «Bekor» bilan biroz orqaga qayting', 2500, 'lu:lightbulb'); return; }
+      if (m === false) { ctx.sound('error'); ctx.status('Bu holatdan yechim yo\'q — «Bekor» yoki «Boshidan» tugmasini bosing'); return; }
+      hints++; sel = m[0]; tipTo = m[1]; ctx.sound('coin'); render();
+      ctx.status('Maslahat: ko\'tarilgan probirkani yashil probirkaga quying');
+    }
     function newGame() {
       tubes = null;
       for (let attempt = 0; attempt < 50; attempt++) {
@@ -89,7 +121,7 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       restart(true);
     }
     function restart(silent) {
-      tubes = startTubes.map(t => t.slice()); hist = []; moves = 0; sel = -1; done = false; busy = false; extra = false; gen++; nextBig.style.display = 'none';
+      tubes = startTubes.map(t => t.slice()); hist = []; moves = 0; sel = -1; done = false; busy = false; extra = false; gen++; hints = 0; tipTo = -1; nextBig.style.display = 'none';
       if (silent !== true) ctx.sound('click');
       build();
       ctx.status('Probirkani tanlang, so\'ng quyiladigan joyni bosing');
@@ -123,18 +155,21 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
           l.classList.toggle('top', k === t.length - 1);
         }
         el.classList.toggle('sel', i === sel);
+        el.classList.toggle('tip', i === tipTo && sel >= 0);
         el.classList.toggle('full', isFull(t));
       });
       const b = U.best('water-sort-' + K);
       sb.set([
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:footprints'), ' Yurish']), value: moves, cls: 'p1' },
         { label: 'Tayyor', value: `${tubes.filter(isFull).length}/${K}`, cls: 'p2' },
+        { label: U.el('span', { class: 'sbl' }, [U.icon('lu:lightbulb'), ' Maslahat']), value: hints },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:trophy'), ' Rekord']), value: b != null ? b : '–', cls: 'best' },
       ]);
       extraBtn.disabled = extra || done;
     }
     function click(i) {
       if (done || busy) return;
+      tipTo = -1;
       if (sel < 0) { if (tubes[i].length && !isFull(tubes[i])) { sel = i; ctx.sound('tick'); render(); } else if (tubes[i].length) { ctx.sound('click'); } return; }
       if (sel === i) { sel = -1; ctx.sound('click'); render(); return; }
       if (!canPour(tubes[sel], tubes[i])) {
@@ -176,31 +211,34 @@ Har bir daraja kompyuter tomonidan yechilishi tekshirilgan. Rekord — eng kam y
       if (solvedState(tubes)) {
         done = true; render();
         els.forEach((e, i) => { e.style.animationDelay = i * 70 + 'ms'; e.classList.add('win'); });
-        const key = 'water-sort-' + K, old = U.best(key), best = extra ? old : U.best(key, moves, false);
+        const key = 'water-sort-' + K, old = U.best(key), noRec = extra || hints, best = noRec ? old : U.best(key, moves, false);
         ctx.after(() => {
           if (!done) return;
           render(); nextBig.style.display = '';
-          ctx.win(`Hammasi saralandi! ${moves} yurishda` + (extra ? ' (qo\'shimcha probirka bilan)' : ''));
-          if (!extra && best === moves && old !== moves) ctx.toast('Yangi rekord!');
+          ctx.win(`Hammasi saralandi! ${moves} yurishda` + (extra ? ' (qo\'shimcha probirka bilan)' : '') + (hints ? ` · ${hints} ta maslahat` : ''));
+          if (!noRec && best === moves && old !== moves) ctx.toast('Yangi rekord!');
         }, 700);
         return;
       }
       let any = false;
       for (let x = 0; x < tubes.length && !any; x++) for (let y = 0; y < tubes.length; y++) if (canPour(tubes[x], tubes[y]) && !(!tubes[y].length && topRun(tubes[x]) === tubes[x].length)) { any = true; break; }
-      ctx.status(any ? `Yurishlar: ${moves}` : 'Yurish qolmadi! «Bekor» bilan orqaga qayting yoki «Probirka» tugmasi bilan probirka qo\'shing.');
+      ctx.status(any ? `Yurishlar: ${moves}` : extra ? 'Yurish qolmadi! «Bekor» bilan orqaga qayting yoki «Boshidan» boshlang.' : 'Yurish qolmadi! «Bekor» bilan orqaga qayting yoki «Probirka» tugmasi bilan probirka qo\'shing.');
       if (!any) ctx.sound('error');
     }
     function undo() {
       if (!hist.length || done || busy) return;
       const prev = hist.pop();
-      if (prev.length !== tubes.length) { tubes = prev; build(); } else { tubes = prev; render(); }
-      sel = -1; moves = Math.max(0, moves - 1); ctx.sound('move'); render();
+      const wasAdd = prev.length !== tubes.length;
+      tubes = prev; if (wasAdd) build();
+      sel = -1; tipTo = -1; if (!wasAdd) moves = Math.max(0, moves - 1); ctx.sound('move'); render();
+      ctx.status(`Yurishlar: ${moves}`);
     }
     function addTube() {
       if (extra || done || busy) return;
       extra = true; hist.push(tubes.map(t => t.slice())); tubes.push([]); sel = -1; ctx.sound('place'); build();
       ctx.toast('Qo\'shimcha probirka qo\'shildi (rekord hisoblanmaydi)');
     }
+    ctx.on(window, 'keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
     newGame();
   },
 });

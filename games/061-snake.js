@@ -16,7 +16,7 @@ GAMES.register({
     const N = 20, CS = 24, W = N * CS, H = N * CS;
     const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
     let state = 'idle', snake, prev, dir, queue, food, gold, score, stepT, interval, best = U.best('snake'), recordBeaten, eaten;
-    let parts = [], pops = [], shake = 0, t = 0, flash = 0;
+    let parts = [], pops = [], shake = 0, t = 0, flash = 0, gen = 0, golds = 0, playT = 0;
 
     // ---- UI: toolbar → scoreboard → canvas → dpad
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
@@ -37,7 +37,7 @@ GAMES.register({
     }
     function reset() {
       snake = [[10, 10], [9, 10], [8, 10]]; prev = snake.map(s => s.slice()); dir = 'right'; queue = [];
-      score = 0; eaten = 0; stepT = 0; interval = 0.14; gold = null; parts = []; pops = []; recordBeaten = false;
+      gen++; score = 0; eaten = 0; golds = 0; playT = 0; stepT = 0; interval = 0.14; gold = null; parts = []; pops = []; recordBeaten = false;
       placeFood(); board();
     }
     function free() { let p; do { p = [U.rand(N), U.rand(N)]; } while (snake.some(s => s[0] === p[0] && s[1] === p[1]) || (food && p[0] === food[0] && p[1] === food[1]) || (gold && p[0] === gold.x && p[1] === gold.y)); return p; }
@@ -82,7 +82,7 @@ GAMES.register({
       prev = snake.map(s => s.slice());
       snake.unshift(nh);
       if (eat || eatGold) {
-        const pts = eatGold ? 5 : 1; score += pts; eaten++;
+        const pts = eatGold ? 5 : 1; score += pts; eaten++; if (eatGold) golds++;
         interval = Math.max(0.06, interval * 0.97);
         burst(cx(nh[0]), cx(nh[1]), eatGold ? '#ffd166' : '#ff6b6b', eatGold ? 26 : 14);
         pop(cx(nh[0]), cx(nh[1]) - 8, '+' + pts, eatGold ? '#ffd166' : '#5ad1a6');
@@ -100,12 +100,15 @@ GAMES.register({
       const h = snake[0]; burst(cx(h[0]), cx(h[1]), '#ffb547', 30, 240);
       for (let i = 0; i < snake.length; i += 2) burst(cx(snake[i][0]), cx(snake[i][1]), '#5ad1a6', 3, 90);
       const old = best; if (score > 0) best = U.best('snake', score); board();
-      const rec = old == null ? score > 0 : score > old;
+      // a trophy only for a real record (the very first game just sets the record)
+      const rec = old != null && score > old;
+      const my = gen, stats = `Olma: ${eaten - golds} · oltin: ${golds} · uzunlik: ${snake.length} · vaqt: ${U.fmtTime(playT)}`;
       ctx.after(() => {
-        if (won) ctx.win('Ajoyib! Maydon to\'ldi!');
-        else if (rec) { ctx.win('Yangi rekord: ' + score + '!'); }
-        else ctx.lose('O\'yin tugadi. Ochko: ' + score);
-        OV(wrap, { icon: won ? 'gi:trophy-cup|#ffd166' : rec ? 'gi:trophy-cup|#ffd166' : 'gi:bright-explosion|#ff6b6b', title: won ? 'G\'alaba!' : rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: 'Rekord: ' + (best ?? '—') + ' · Uzunlik: ' + snake.length, button: 'Qayta o\'ynash', onClick: () => begin() });
+        if (my !== gen) return; // a new game was already started
+        if (won) ctx.win('Ajoyib! Maydon to\'ldi! Ochko: ' + score);
+        else if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats);
+        else ctx.done('O\'yin tugadi. Ochko: ' + score + ' · ' + stats);
+        OV(wrap, { icon: won || rec ? 'gi:trophy-cup|#ffd166' : 'gi:bright-explosion|#ff6b6b', title: won ? 'G\'alaba!' : rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
       }, 650);
     }
 
@@ -208,7 +211,7 @@ GAMES.register({
     ctx.loop(dt => {
       t += dt;
       if (state === 'play') {
-        stepT += dt; while (stepT >= interval && state === 'play') { stepT -= interval; step(); }
+        playT += dt; stepT += dt; while (stepT >= interval && state === 'play') { stepT -= interval; step(); }
         if (gold && (gold.ttl -= dt) <= 0) { burst(cx(gold.x), cx(gold.y), '#ffd166', 8, 60); gold = null; }
       }
       if (state !== 'pause') {

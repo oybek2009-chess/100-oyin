@@ -14,7 +14,7 @@ GAMES.register({
     const ADJ = PTS.map(() => []);
     for (const [a, b, c] of MILLS) { ADJ[a].push(b); ADJ[b].push(a, c); ADJ[c].push(b); }
     const pct = v => (7 + v * 86 / 6) + '%';
-    let lastFrom = -1, removedAt = -1, pos, hand, turn, over, vsAI = true, sel = -1, removing = false, plies = 0, busy = false, last = -1, millLine = null, anim = null;
+    let lastFrom = -1, removedAt = -1, pos, hand, turn, over, vsAI = true, sel = -1, removing = false, plies = 0, busy = false, last = -1, millLine = null, anim = null, gid = 0;
     const wins = [0, 0, 0];
 
     const css = U.el('style', { text: `
@@ -110,7 +110,7 @@ GAMES.register({
       return pick;
     }
 
-    function reset() { pos = Array(24).fill(0); hand = [0, 9, 9]; turn = 1; over = false; sel = -1; removing = false; plies = 0; busy = false; last = -1; lastFrom = -1; removedAt = -1; millLine = null; anim = null; draw(); upd(); }
+    function reset() { gid++; pos = Array(24).fill(0); hand = [0, 9, 9]; turn = 1; over = false; sel = -1; removing = false; plies = 0; busy = false; last = -1; lastFrom = -1; removedAt = -1; millLine = null; anim = null; draw(); upd(); }
     const nm = p => vsAI ? (p === 1 ? 'Siz' : 'Kompyuter') : (p === 1 ? 'Oqlar' : 'Qoralar');
     const human = () => !over && !busy && !(vsAI && turn === 2);
     function upd() {
@@ -150,7 +150,7 @@ GAMES.register({
       if (mill && onBoard(pos, 3 - turn) > 0) {
         removing = true; draw(); upd();
         ctx.after(() => ctx.sound('pop'), 160);
-        if (vsAI && turn === 2) { busy = true; ctx.after(() => { busy = false; doRemove(aiRemove(2)); }, 800); }
+        if (vsAI && turn === 2) { busy = true; const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; doRemove(aiRemove(2)); }, 800); }
         return;
       }
       nextTurn();
@@ -169,7 +169,7 @@ GAMES.register({
       if (!moves(pos, hand, turn).length) return endWith(3 - turn, '(raqib yura olmaydi)');
       if (plies >= 200) { over = true; draw(); upd(); ctx.draw('Durang! (200 yurish)'); return; }
       draw(); upd();
-      if (vsAI && turn === 2) { busy = true; upd(); ctx.after(() => { busy = false; doMove(aiChoose(2)); }, 550); }
+      if (vsAI && turn === 2) { busy = true; upd(); const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; doMove(aiChoose(2)); }, 550); }
     }
     function click(i) {
       if (!human()) return;

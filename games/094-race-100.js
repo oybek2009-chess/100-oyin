@@ -26,7 +26,7 @@ GAMES.register({
 <g transform="translate(202 132)"><circle r="12" fill="#5ad1a6"/><text y="5" text-anchor="middle" fill="#06261b" font-size="12">78</text></g>
 </g>
 </svg>`,
-  rules: "Hisob 0 dan boshlanadi. O'yinchilar navbatma-navbat umumiy hisobga 1 dan 10 gacha son qo'shadi.\nHisobni aynan 100 ga yetkazgan o'yinchi yutadi (100 dan oshirib bo'lmaydi).\nRejimlar: «Kompyuter» (Oson / O'rta / Qiyin) yoki «Ikki kishi» — bitta qurilmada navbat bilan.\nQiyin darajada kompyuter mukammal strategiyani biladi — uni yengish uchun siz ham sirni topishingiz kerak! (Maslahat: 89 ga birinchi bo'lib yetgan kishi albatta yutadi. Undan oldin-chi?)\nKim birinchi yurishi har o'yinda almashadi.\nBoshqaruv: +1 … +10 tugmalari yoki klaviatura 1–9 va 0 (= +10). Enter — yangi o'yin.\nRekord — tanlangan darajada ketma-ket g'alabalar soni.",
+  rules: "Hisob 0 dan boshlanadi. O'yinchilar navbatma-navbat umumiy hisobga 1 dan 10 gacha son qo'shadi.\nHisobni aynan 100 ga yetkazgan o'yinchi yutadi (100 dan oshirib bo'lmaydi).\nRejimlar: «Kompyuter» (Oson / O'rta / Qiyin) yoki «Ikki kishi» — bitta qurilmada navbat bilan.\nQiyin darajada kompyuter mukammal strategiyani biladi — uni yengish uchun siz ham sirni topishingiz kerak! (Maslahat: 89 ga birinchi bo'lib yetgan kishi albatta yutadi. Undan oldin-chi?)\nKim birinchi yurishi har o'yinda almashadi.\nBoshqaruv: +1 … +10 tugmalari yoki klaviatura 1–9 va 0 (= +10). Enter — yangi o'yin.\n«Maslahat» (yoki H tugmasi) kalit sonlarni chiziqda ko'rsatadi va yutuvchi yurish bo'lsa, uni ajratib qo'yadi.\nRekord — tanlangan darajada ketma-ket g'alabalar soni.",
   start(root, ctx) {
     const DIFF = { easy: 'Oson', mid: "O'rta", hard: 'Qiyin' };
     const CSS = `
@@ -36,7 +36,8 @@ GAMES.register({
 .r1-track{position:relative;width:100%;height:22px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
 .r1-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .45s var(--ease)}
 .r1-tick{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;background:rgba(255,255,255,.12)}
-.r1-tick.key{background:rgba(110,168,255,.45)}
+.r1-tick.r1-k{display:none;background:#6ea8ff;width:3px;margin-left:-1.5px;top:0;bottom:0}
+.r1-track.show-keys .r1-tick.r1-k{display:block}
 .r1-scale{display:flex;justify-content:space-between;width:100%;font-size:11px;color:var(--dim);margin-top:-6px;font-variant-numeric:tabular-nums}
 .r1-turn{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;min-height:28px}
 .r1-turn i{width:12px;height:12px;border-radius:50%}
@@ -173,6 +174,7 @@ GAMES.register({
     const fill = U.el('div', { class: 'r1-fill' });
     const track = U.el('div', { class: 'r1-track' }, [fill]);
     for (let v = 10; v < 100; v += 10) track.append(U.el('i', { class: 'r1-tick', style: `left:${v}%` }));
+    for (let v = 1; v < 100; v += 11) track.append(U.el('i', { class: 'r1-tick r1-k', title: 'Kalit son: ' + v, style: `left:${v}%` }));
     const turnEl = U.el('div', { class: 'r1-turn' });
     const card = K.card('r1-card', [U.el('div', { class: 'qk-lbl', text: 'Umumiy hisob' }), totalEl, track, U.el('div', { class: 'r1-scale' }, ['0', '25', '50', '75', '100'].map(t => U.el('span', { text: t }))), turnEl]);
     const pad = U.el('div', { class: 'kbd-pad r1-pad' });
@@ -180,10 +182,11 @@ GAMES.register({
     for (let k = 1; k <= 10; k++) { const b = U.el('button', { class: 'key', onclick: e => { e.currentTarget.blur(); human(k); } }, [U.el('span', { class: 'p', text: '+' }), String(k)]); btns.push(b); pad.append(b); }
     const histEl = U.el('div', { class: 'r1-hist' });
     const againB = U.el('button', { class: 'btn primary lg', onclick: e => { e.currentTarget.blur(); reset(); } }, K.lab('lu:rotate-ccw', " Yana o'ynash"));
-    root.append(U.el('div', { class: 'toolbar' }, [modeSeg, diffSeg, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', " Yangi o'yin"))]), sb, card, pad, againB, histEl);
+    root.append(U.el('div', { class: 'toolbar' }, [modeSeg, diffSeg, U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); hint(); } }, K.lab('lu:lightbulb', ' Maslahat')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', " Yangi o'yin"))]), sb, card, pad, againB, histEl);
     ctx.on(window, 'keydown', e => {
       if (/^[0-9]$/.test(e.key)) human(e.key === '0' ? 10 : +e.key);
       else if (e.key === 'Enter' && over) { e.preventDefault(); reset(); }
+      else if (e.key === 'h' || e.key === 'H') hint();
     });
     const name = p => mode === 'ai' ? (p === 0 ? 'Siz' : 'Kompyuter') : `${p + 1}-o'yinchi`;
     const recId = () => 'race-100-' + diff;
@@ -196,14 +199,16 @@ GAMES.register({
       ]);
       totalEl.textContent = total;
       fill.style.width = total + '%';
-      btns.forEach((b, i) => { b.disabled = over || total + i + 1 > 100 || (mode === 'ai' && turn === 1); });
+      btns.forEach((b, i) => { b.disabled = over || total + i + 1 > 100 || (mode === 'ai' && turn === 1); b.classList.remove('near'); });
       histEl.innerHTML = '';
       hist.forEach(h => histEl.append(U.el('span', { class: h.p ? 'b' : 'a', text: `+${h.k} → ${h.t}` })));
       againB.style.display = over ? '' : 'none';
       turnEl.innerHTML = '';
       if (over) return;
       turnEl.append(U.el('i', { style: `background:var(--${turn ? 'p2' : 'p1'})` }), mode === 'ai' && turn === 1 ? U.el('span', {}, K.lab('lu:bot', ' Kompyuter o\'ylayapti…')) : `Navbat: ${name(turn)}`);
-      ctx.status(mode === 'ai' && turn === 1 ? "Kompyuter o'ylayapti…" : `${name(turn)}: 1 dan ${Math.min(10, 100 - total)} gacha qo'shing`);
+      const last = hist[hist.length - 1];
+      const pre = last && mode === 'ai' && last.p === 1 ? `Kompyuter +${last.k} qo'shdi (${last.t}). ` : '';
+      ctx.status(mode === 'ai' && turn === 1 ? "Kompyuter o'ylayapti…" : `${pre}${name(turn)}: 1 dan ${Math.min(10, 100 - total)} gacha qo'shing`);
     }
     function add(k) {
       total += k; hist.push({ p: turn, k, t: total });
@@ -218,6 +223,15 @@ GAMES.register({
         return;
       }
       turn = 1 - turn; draw(); maybeAI();
+    }
+    // Hint: reveal the key numbers 1, 12, 23 … 89 and highlight the winning move, if there is one
+    function hint() {
+      if (over || (mode === 'ai' && turn === 1)) return;
+      ctx.sound('pop'); track.classList.add('show-keys');
+      btns.forEach(b => b.classList.remove('near'));
+      const opt = (100 - total) % 11;
+      if (opt >= 1 && opt <= 10) { btns[opt - 1].classList.add('near'); ctx.status(`Maslahat: +${opt} qo'shing — hisob ${total + opt} bo'ladi (kalit son)`); }
+      else ctx.status("Maslahat: hozir yutuvchi yurish yo'q. Kichik son qo'shib, raqib xato qilishini kuting");
     }
     function human(k) {
       if (over || total + k > 100 || (mode === 'ai' && turn === 1)) return;

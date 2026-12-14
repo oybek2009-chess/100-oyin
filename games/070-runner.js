@@ -11,7 +11,7 @@ GAMES.register({
   start(root, ctx) {
     const W = 600, H = 300, GY = 250, PX = 90, PW = 26, PH = 36;
     let state = 'idle', py = GY, vy = 0, onGround = true, holdT = 0, holding = false, obs = [], dist = 0, speed = 300, nextT = 1, runPh = 0, t = 0;
-    let best = U.best('runner'), recordBeaten = false, parts = [], pops = [], shake = 0, squash = 0, lastMark = 0;
+    let best = U.best('runner'), recordBeaten = false, parts = [], pops = [], shake = 0, squash = 0, lastMark = 0, gen = 0, jumps = 0, cleared = 0, overAt = 0;
     const stars = Array.from({ length: 50 }, () => ({ x: Math.random() * W, y: Math.random() * 150, r: Math.random() * 1.4 + .3, p: Math.random() * 6 }));
     const clouds = Array.from({ length: 5 }, () => ({ x: Math.random() * W, y: 30 + Math.random() * 80, w: 50 + Math.random() * 60 }));
     // parallax hill profiles
@@ -36,7 +36,7 @@ GAMES.register({
       ]);
     }
     function begin() {
-      py = GY; vy = 0; onGround = true; holdT = 0; obs = []; dist = 0; speed = 300; nextT = 1; parts = []; pops = []; recordBeaten = false; lastMark = 0;
+      gen++; jumps = 0; cleared = 0; py = GY; vy = 0; onGround = true; holdT = 0; obs = []; dist = 0; speed = 300; nextT = 1; parts = []; pops = []; recordBeaten = false; lastMark = 0;
       state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove()); pbSet(0);
       ctx.status('Yuguring! Bosing — sakrang'); ctx.sound('click'); board();
     }
@@ -50,7 +50,7 @@ GAMES.register({
       if (state === 'idle') begin();
       if (state !== 'play') return;
       if (onGround) {
-        vy = -560; onGround = false; holdT = 0.22; ctx.sound('flip');
+        vy = -560; onGround = false; holdT = 0.22; jumps++; ctx.sound('flip');
         for (let i = 0; i < 6; i++) parts.push({ x: PX + (Math.random() - .5) * 16, y: GY, vx: -60 - Math.random() * 80, vy: -Math.random() * 60, life: .4, max: .4, c: '#c9b8ff', r: 2 + Math.random() * 2 });
       }
     }
@@ -62,13 +62,15 @@ GAMES.register({
       nextT = 0.55 + 140 / speed + Math.random() * 0.9;
     }
     function crash() {
-      state = 'over'; shake = 16; holding = false; ctx.sound('capture');
+      state = 'over'; shake = 16; holding = false; overAt = performance.now(); ctx.sound('capture');
       for (let i = 0; i < 34; i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 260; parts.push({ x: PX, y: py - PH / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: .8, max: .8, c: U.pick(['#ffb547', '#ff6b6b', '#ffd166']), r: 2 + Math.random() * 3, gr: 1 }); }
       const s = sc(), old = best; if (s > 0) best = U.best('runner', s); board();
-      const rec = s > 0 && (old == null || s > old);
+      const rec = old != null && s > old, my = gen;
+      const stats = `${cleared} to'siqdan o'tdingiz · ${jumps} sakrash · tezlik ×${(speed / 300).toFixed(1)}`;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + s + ' m!'); else ctx.lose('Urildingiz! Masofa: ' + s + ' m');
-        ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:spiky-explosion', '#ff6b6b'], title: rec ? 'Yangi rekord!' : 'Urildingiz!', big: s + ' m', text: 'Rekord: ' + (best != null ? best + ' m' : '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
+        if (my !== gen) return;
+        if (rec) ctx.win('Yangi rekord: ' + s + ' m! ' + stats); else ctx.done('Urildingiz! Masofa: ' + s + ' m · ' + stats);
+        ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:spiky-explosion', '#ff6b6b'], title: rec ? 'Yangi rekord!' : 'Urildingiz!', big: s + ' m', text: stats + ' · Rekord: ' + (best != null ? best + ' m' : '—') + ' · Space — qayta', button: 'Qayta o\'ynash', onClick: () => begin() });
       }, 600);
     }
     function update(dt) {
@@ -80,6 +82,7 @@ GAMES.register({
       if (py >= GY) { if (!onGround) { squash = .18; for (let i = 0; i < 5; i++) parts.push({ x: PX + (Math.random() - .5) * 20, y: GY, vx: (Math.random() - .5) * 120, vy: -Math.random() * 50, life: .35, max: .35, c: '#9aa3d6', r: 2 }); } py = GY; vy = 0; onGround = true; }
       nextT -= dt; if (nextT <= 0) spawn();
       for (const o of obs) o.x -= speed * dt;
+      for (const o of obs) if (!o.done && o.x + o.w < PX - PW / 2) { o.done = true; cleared++; }
       obs = obs.filter(o => o.x + o.w > -10);
       for (const c of clouds) { c.x -= speed * 0.08 * dt; if (c.x + c.w < -60) { c.x = W + 40; c.y = 30 + Math.random() * 80; } }
       if (onGround && Math.random() < dt * 20) parts.push({ x: PX - 8, y: GY - 2, vx: -speed * .4, vy: -20 - Math.random() * 30, life: .3, max: .3, c: 'rgba(200,190,255,.6)', r: 1.5 });
@@ -187,7 +190,7 @@ GAMES.register({
       if (e.key === 'p' || e.key === 'P') return togglePause();
       if (JK.includes(e.key) && !e.repeat) {
         if (state === 'pause') return togglePause();
-        if (state === 'over') return;
+        if (state === 'over') { if (performance.now() - overAt > 700) begin(); return; }
         holding = true; jump();
       }
     });

@@ -60,7 +60,7 @@ GAMES.register({
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin']),
       U.el('button', { class: 'btn sm', onclick: () => { U.shuffle(hands[0]); fresh = null; ctx.sound('flip'); render(); } }, [U.icon('lu:shuffle'), ' Aralashtirish'])]), sb, wrap);
     const NAMES = ['Siz', 'Komp. 1', 'Komp. 2'];
-    let hands, turn, over, logs, fresh, busy, pairsOut, gen = 0;
+    let hands, turn, over, logs, fresh, busy, pairsOut, draws = 0, myPairs = 0, gen = 0;
     const later = (fn, ms) => { const g = gen; ctx.after(() => { if (g === gen) fn(); }, ms); };
     const active = p => hands[p].length > 0;
     const nextActive = p => { for (let k = 1; k <= 2; k++) { const q = (p + k) % 3; if (active(q)) return q; } return -1; };
@@ -74,7 +74,7 @@ GAMES.register({
       return n;
     }
     function newGame() {
-      gen++; pairsOut = 0;
+      gen++; pairsOut = 0; draws = 0; myPairs = 0;
       const d = U.shuffle(U.deck().filter(c => !(c.rank === 12 && c.suit === 3)));
       hands = [[], [], []]; d.forEach((c, i) => hands[i % 3].push(c));
       [0, 1, 2].forEach(discardPairs);
@@ -88,7 +88,7 @@ GAMES.register({
       if (living.length <= 1) return finish(living[0]);
       while (!active(turn)) turn = (turn + 1) % 3;
       if (turn === 0) { busy = false; render(); ctx.status(`Sizning navbatingiz: ${NAMES[nextActive(0)]} kartalaridan birini tanlang.`); }
-      else { busy = true; render(); ctx.status(`${NAMES[turn]} karta tortmoqda…`); later(aiTurn, 1000); }
+      else { busy = true; render(); ctx.status(`${NAMES[turn]} karta tortmoqda…`); later(aiTurn, active(0) ? 1000 : 450); }
     }
     function take(p, from, idx) {
       const c = hands[from].splice(idx, 1)[0];
@@ -106,7 +106,7 @@ GAMES.register({
       if (el) el.classList.add('took');
       later(() => {
         const { c, paired } = take(0, from, i);
-        fresh = paired ? null : c;
+        fresh = paired ? null : c; draws++; if (paired) myPairs++;
         log(`Siz ${NAMES[from]} dan ${U.cardLabel(c)} oldingiz` + (paired ? ' — juft bo\'ldi, tashlandi.' : '.'));
         if (paired) ctx.toast('Juft! ' + U.cardLabel(c));
         if (!active(from)) log(`${NAMES[from]} kartalarini tugatdi — o'yindan chiqdi.`);
@@ -131,8 +131,8 @@ GAMES.register({
     }
     function finish(loser) {
       over = true; busy = true;
-      if (loser === 0) { render(); ctx.lose('Juftsiz malika sizda qoldi — yutqazdingiz.'); }
-      else { const w = (U.best('odd-card') || 0) + 1; U.best('odd-card', w); render(); ctx.toast('G\'alabalar: ' + w); ctx.win(`Siz yutdingiz! Juftsiz malika ${NAMES[loser]} da qoldi.`); }
+      if (loser === 0) { render(); ctx.lose(`Juftsiz malika sizda qoldi — yutqazdingiz. (Siz ${draws} karta tortdingiz, ${myPairs} juft tashladingiz.)`); }
+      else { const w = (U.best('odd-card') || 0) + 1; U.best('odd-card', w); render(); ctx.toast('G\'alabalar: ' + w); ctx.win(`Siz yutdingiz! Juftsiz malika ${NAMES[loser]} da qoldi. (${draws} karta tortdingiz, ${myPairs} juft tashladingiz.)`); }
     }
     function render() {
       sb.set([

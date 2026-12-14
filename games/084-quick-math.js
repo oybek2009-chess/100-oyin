@@ -32,7 +32,7 @@ GAMES.register({
 <path d="M0 0L18-26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
 </g>
 </svg>`,
-  rules: "Darajani tanlang: Oson (+ va − 20 gacha), O'rta (+, −, ×), Qiyin (+, −, ×, ÷ katta sonlar bilan).\n«Boshlash» ni bosing — 3, 2, 1 dan keyin 60 soniya boshlanadi.\nJavobni ekrandagi raqamlar yoki klaviatura bilan yozing. To'g'ri javob yozilishi bilan keyingi misol chiqadi.\n⌫ yoki Backspace — oxirgi raqamni o'chirish. OK yoki Enter — javobni yuborish: noto'g'ri bo'lsa, misol o'tkaziladi va xato sanaladi.\nHar to'g'ri javob +1 ball. Oxirida natija, aniqlik va xatolaringiz ko'rsatiladi.\nHar bir daraja uchun alohida rekord saqlanadi.",
+  rules: "Darajani tanlang: Oson (+ va − 20 gacha), O'rta (+, −, ×), Qiyin (+, −, ×, ÷ katta sonlar bilan).\n«Boshlash» ni bosing — 3, 2, 1 dan keyin 60 soniya boshlanadi.\nJavobni ekrandagi raqamlar yoki klaviatura bilan yozing. To'g'ri javob yozilishi bilan keyingi misol chiqadi.\n⌫ yoki Backspace — oxirgi raqamni o'chirish. OK yoki Enter — javobni yuborish: noto'g'ri bo'lsa, misol o'tkaziladi va xato sanaladi.\nHar to'g'ri javob +1 ball. Ketma-ket to'g'ri javoblar seriya bo'lib sanaladi.\nOxirida natija, aniqlik, eng uzun seriya, o'rtacha javob vaqti va barcha xatolaringiz ko'rsatiladi.\nEnter — boshlash yoki qayta o'ynash.\nHar bir daraja uchun alohida rekord saqlanadi.",
   start(root, ctx) {
     const TIME = 60;
     const LV = { oson: 'Oson', orta: "O'rta", qiyin: 'Qiyin' };
@@ -41,6 +41,7 @@ GAMES.register({
 .qm-eq{font-size:clamp(44px,12vw,68px);font-weight:850;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .qm-eq .op{color:var(--accent)}.qm-eq .eq{color:var(--dim)}
 .qm-card .qk-disp{min-width:150px}
+.qm-card .qk-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:640px){.qm-card{min-height:0;gap:8px}}`;
     // ---- UI kit (local to this game): cards, start screen, countdown, feedback, summary ----
     const K = (css => {
@@ -160,7 +161,7 @@ GAMES.register({
       return k;
     })(CSS);
 
-    let level = 'oson', a, b, op, ans, typed = '', score, wrong, left, running = false, miss, tickAt, disp;
+    let level = 'oson', a, b, op, ans, typed = '', score, wrong, left, running = false, miss, tickAt, disp, endAt = 0, streak = 0, maxStreak = 0, qAt = 0, times = [], lastQ = '';
     const lvlSeg = U.seg(Object.entries(LV), level, v => { level = v; intro(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
@@ -181,15 +182,19 @@ GAMES.register({
       else if (op === '−') { a = R(2, level === 'oson' ? 20 : big ? 150 : 60); b = R(1, a); ans = a - b; }
       else if (op === '×') { a = R(2, big ? 15 : 10); b = R(2, big ? 12 : 10); ans = a * b; }
       else { b = R(2, 12); ans = R(2, 12); a = b * ans; }
-      typed = '';
+      // never show the exact same problem twice in a row
+      if (lastQ === `${a}${op}${b}`) return gen();
+      lastQ = `${a}${op}${b}`;
+      typed = ''; qAt = performance.now();
       card.className = 'qk-card qm-card'; card.innerHTML = '';
       disp = U.el('div', { class: 'qk-disp on' });
       card.append(U.el('div', { class: 'qk-lbl', text: `${score + wrong + 1}-misol` }), U.el('div', { class: 'qm-eq pop', html: `${a} <span class="op">${op}</span> ${b} <span class="eq">=</span>` }), disp);
     }
     function drawScore() {
       sb.set([
-        { label: 'To\'g\'ri', value: score ?? 0 },
+        { label: K.sl('lu:circle-check', ' To\'g\'ri'), value: score ?? 0 },
         { label: K.sl('lu:circle-x', ' Xato'), value: wrong ?? 0 },
+        { label: K.sl('lu:flame', ' Seriya'), value: streak },
         { label: K.sl('lu:timer', ' Vaqt'), value: Math.ceil(left), cls: running && left <= 10 ? 'p4' : '', active: running && left <= 10 },
         { label: K.sl('lu:trophy', ' Rekord'), value: U.best('quick-math-' + level) ?? 0, cls: 'best' },
       ]);
@@ -197,15 +202,15 @@ GAMES.register({
     }
     function setPad(on) { pad.querySelectorAll('.key').forEach(k => { k.disabled = !on; }); }
     function intro() {
-      K.cancel(); running = false; score = 0; wrong = 0; left = TIME;
+      K.cancel(); running = false; score = 0; wrong = 0; left = TIME; streak = 0;
       setPad(false); drawScore();
       K.intro(card, { icon: 'gi:abacus', text: `${LV[level]} daraja: 60 soniyada iloji boricha ko'p misol yeching.`, onStart: begin });
       ctx.status(`Tayyormisiz? Rekord (${LV[level]}): ${U.best('quick-math-' + level) ?? 0}`);
     }
     function begin() {
-      K.cancel(); running = false; score = 0; wrong = 0; left = TIME; miss = []; tickAt = 6;
+      K.cancel(); running = false; score = 0; wrong = 0; left = TIME; miss = []; tickAt = 5; streak = 0; maxStreak = 0; times = []; lastQ = '';
       setPad(false); drawScore(); ctx.status('Diqqat…');
-      K.countdown(card, () => { running = true; setPad(true); gen(); drawScore(); ctx.status('Yeching!'); });
+      K.countdown(card, () => { running = true; endAt = performance.now() + TIME * 1000; setPad(true); gen(); drawScore(); ctx.status('Yeching!'); });
     }
     function key(k) {
       if (!running) return;
@@ -213,7 +218,7 @@ GAMES.register({
       else if (k === 'OK') {
         if (!typed) { K.flash(disp, 'bad'); disp.classList.add('on'); return; }
         if (+typed === ans) return correct();
-        wrong++; miss.push([`${a} ${op} ${b}`, typed, String(ans)]);
+        wrong++; streak = 0; miss.push([`${a} ${op} ${b}`, typed, String(ans)]);
         ctx.status(`Xato! ${a} ${op} ${b} = ${ans}`);
         gen(); drawScore(); ctx.sound('error'); K.flash(card, 'bad'); K.float(card, '✘', true); return;
       } else if (typed.length < 4) typed += k;
@@ -221,12 +226,14 @@ GAMES.register({
       if (typed && +typed === ans) correct();
     }
     function correct() {
-      score++; ctx.status("To'g'ri!");
-      gen(); drawScore(); ctx.sound('coin'); K.flash(card, 'good'); K.float(card, '+1');
+      score++; streak++; maxStreak = Math.max(maxStreak, streak); times.push((performance.now() - qAt) / 1000);
+      ctx.status(streak >= 5 && streak % 5 === 0 ? `Zo'r! Ketma-ket ${streak} ta to'g'ri` : "To'g'ri!");
+      gen(); drawScore(); ctx.sound('coin'); K.flash(card, 'good'); K.float(card, streak >= 3 ? `+1 ×${streak}` : '+1');
     }
     ctx.every(() => {
       if (!running) return;
-      left -= 0.1;
+      // real elapsed time (setInterval drifts and is throttled in background tabs)
+      left = Math.max(0, (endAt - performance.now()) / 1000);
       if (left <= tickAt && left > 0) { ctx.sound('tick'); tickAt = Math.ceil(left) - 1; }
       if (left <= 0) { left = 0; finish(); return; }
       drawScore();
@@ -240,12 +247,14 @@ GAMES.register({
         icon: rec.isNew ? 'lu:trophy' : score >= goal ? 'lu:zap' : score >= goal / 2 ? 'lu:thumbs-up' : 'lu:alarm-clock',
         title: 'Vaqt tugadi!',
         text: (rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best}`) + ` · ${LV[level]} daraja`,
-        stats: [['To\'g\'ri', score, 'good'], ['Xato', wrong, wrong ? 'bad' : ''], ['Aniqlik', acc + '%', 'acc'], ['Tezlik', (score ? (TIME / score).toFixed(1) : '—') + ' s']],
-        miss: miss.slice(-8), again: begin,
+        stats: [['To\'g\'ri', score, 'good'], ['Xato', wrong, wrong ? 'bad' : ''], ['Aniqlik', acc + '%', 'acc'], ['Eng uzun seriya', maxStreak],
+          ['O\'rtacha javob', times.length ? (times.reduce((x, y) => x + y, 0) / times.length).toFixed(1) + ' s' : '—'], ['Eng tez', times.length ? Math.min(...times).toFixed(1) + ' s' : '—']],
+        miss, missTitle: `Xatolar ustida ishlash (${miss.length})`, again: begin,
       });
       drawScore();
-      if (score >= goal || rec.isNew) ctx.win(`Vaqt tugadi! ${score} ta to'g'ri, aniqlik ${acc}%`);
-      else ctx.lose(`Vaqt tugadi! ${score} ta to'g'ri. Yana urinib ko'ring!`);
+      if (rec.isNew) ctx.win(`Yangi rekord! ${score} ta to'g'ri, aniqlik ${acc}%`);
+      else if (score >= goal) ctx.done(`Vaqt tugadi! ${score} ta to'g'ri, aniqlik ${acc}%. Ajoyib natija!`, 'lu:zap');
+      else ctx.done(`Vaqt tugadi! ${score} ta to'g'ri, aniqlik ${acc}%. Maqsad: ${goal} ta`, 'lu:alarm-clock');
     }
     intro();
   },

@@ -30,6 +30,7 @@ The user forbids emoji anywhere in the UI (titles, buttons, status, toasts, over
 ## ctx (from js/registry.js)
 - `ctx.status(text)` — status pill above the game (turn, score, hint).
 - `ctx.win(text)`, `ctx.lose(text)`, `ctx.draw(text)` — **use for every end state**: coloured status + sound (+ confetti on win). Call once per game end.
+- `ctx.done(text, icon='lu:flag')` — neutral end of a score-attack round (time over, final score) that is NOT a win and NOT a loss: blue status. Use `ctx.win` only for real wins or a new record; never show a trophy for an ordinary score.
 - `ctx.sound(name)` — `click move place capture flip roll pop coin tick error win lose`. Use sparingly for meaningful actions (placing a piece, capture, card flip, dice roll, wrong answer). The user can mute globally.
 - `ctx.toast(text)` — short floating message (e.g. "Yangi rekord! 🏆").
 - `ctx.on(target, ev, fn)`, `ctx.every(fn, ms)`, `ctx.after(fn, ms)`, `ctx.loop(dt => …)` — auto-cleaned on exit. Never use raw setInterval/requestAnimationFrame/window listeners.

@@ -13,14 +13,14 @@ GAMES.register({
     const W = C * S + BP * 2, H = TOP + R * S + BP * 2 + LAB;
     const BX = 0, BY = TOP; // top-left of the hole grid
     const COL = { 1: ['#ffb3b3', '#f0434d', '#8f1520'], 2: ['#fff2b0', '#ffcc33', '#b07a00'] };
-    let b, turn, over, mode = 'ai', level = 'hard', winCells = null, anim = null, hoverCol = -1, kbCol = 3, busy = false, lastCell = null, hist = [], winT = 0;
+    let b, turn, over, mode = 'ai', level = 'hard', winCells = null, anim = null, hoverCol = -1, kbCol = 3, busy = false, lastCell = null, hist = [], winT = 0, gid = 0, moves = 0;
     const tally = { 1: 0, 2: 0, D: 0 };
     const vsAI = () => mode === 'ai';
 
     // ---------- UI ----------
     const wrap = U.el('div', { class: 'g-four', style: 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%' });
     wrap.append(U.el('style', { text: `
-      .g-four canvas{background:transparent!important;border:0!important;box-shadow:none!important;width:min(100%,${W}px)!important;cursor:pointer;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+      .g-four canvas{background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
       .g-four .score.p1{--pc:#ff5a64}.g-four .score.p2{--pc:#ffcc33}
     ` }));
     const modeSeg = U.seg([['ai', [U.icon('lu:cpu'), ' Kompyuter']], ['pvp', [U.icon('lu:users'), ' Ikki kishi']]], 'ai', v => { mode = v; levelSeg.style.display = v === 'ai' ? '' : 'none'; tally[1] = tally[2] = tally.D = 0; reset(); });
@@ -46,6 +46,7 @@ GAMES.register({
           if (cells.length === 4) {
             // extend to include 5+ in a row
             let k = 4; while (true) { const cc = c + dc * k, rr = r + dr * k; if (cc < 0 || cc >= C || rr < 0 || rr >= R || s[idx(cc, rr)] !== p) break; cells.push([cc, rr]); k++; }
+            k = 1; while (true) { const cc = c - dc * k, rr = r - dr * k; if (cc < 0 || cc >= C || rr < 0 || rr >= R || s[idx(cc, rr)] !== p) break; cells.unshift([cc, rr]); k++; }
             return { p, cells };
           }
         }
@@ -111,7 +112,7 @@ GAMES.register({
     }
 
     const nm = p => vsAI() ? (p === 1 ? 'Siz' : 'Kompyuter') : (p === 1 ? 'Qizil' : 'Sariq');
-    function reset() { b = new Array(C * R).fill(0); turn = 1; over = false; winCells = null; anim = null; busy = false; lastCell = null; hist = []; upd(); }
+    function reset() { gid++; moves = 0; b = new Array(C * R).fill(0); turn = 1; over = false; winCells = null; anim = null; busy = false; lastCell = null; hist = []; upd(); }
     function upd() {
       sb.set([
         { label: vsAI() ? 'Siz' : 'Qizil', value: tally[1], cls: 'p1', active: !over && turn === 1 },
@@ -119,6 +120,7 @@ GAMES.register({
         { label: vsAI() ? 'Kompyuter' : 'Sariq', value: tally[2], cls: 'p2', active: !over && turn === 2 },
       ]);
       undoBtn.disabled = !hist.length || busy || !!anim;
+      hintTx.textContent = lastCell ? `Yurishlar: ${moves} · Oxirgi: ${lastCell[0] + 1}-ustun · Bo'sh joy: ${C * R - moves}` : 'Ustunni bosing yoki 1–7 tugmalarini bosing (← → va Enter ham ishlaydi).';
       if (over) return;
       if (vsAI()) ctx.status(turn === 1 ? 'Sizning navbatingiz (qizil)' : 'Kompyuter o\'ylayapti…');
       else ctx.status('Navbat: ' + (turn === 1 ? 'Qizil' : 'Sariq'));
@@ -132,8 +134,8 @@ GAMES.register({
     }
     function landed() {
       const { c, r, p } = anim; anim = null;
-      hist.push({ b: b.slice(), turn, lastCell });
-      b[idx(c, r)] = p; lastCell = [c, r];
+      hist.push({ b: b.slice(), turn, lastCell, moves });
+      b[idx(c, r)] = p; lastCell = [c, r]; moves++;
       const w = findWin(b);
       if (w) { winCells = w.cells; over = true; winT = performance.now(); }
       else if (b.every(Boolean)) over = true;
@@ -148,7 +150,7 @@ GAMES.register({
       upd();
       if (!over && vsAI() && turn === 2) {
         busy = true; upd();
-        ctx.after(() => { busy = false; drop(aiMove()); }, 380);
+        const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; drop(aiMove()); }, 380);
       }
     }
     function undo() {
@@ -157,14 +159,14 @@ GAMES.register({
       else if (over) tally.D = Math.max(0, tally.D - 1);
       let h = hist.pop();
       if (vsAI()) while (h.turn !== 1 && hist.length) h = hist.pop();
-      b = h.b; turn = h.turn; lastCell = h.lastCell; over = false; winCells = null;
+      b = h.b; turn = h.turn; lastCell = h.lastCell; moves = h.moves; over = false; winCells = null;
       ctx.sound('click'); upd();
     }
     function human(c) {
       if (over || busy || anim || (vsAI() && turn === 2)) return;
       kbCol = c; drop(c);
     }
-    const colAt = e => { const p = U.pos(canvas, e, W, H); const c = Math.floor((p.x - BX) / S); return c >= 0 && c < C ? c : -1; };
+    const colAt = e => { const p = U.pos(canvas, e, W, H); if (p.x < BX || p.x > BX + C * S + BP * 2) return -1; return Math.max(0, Math.min(C - 1, Math.floor((p.x - BX - BP) / S))); };
     ctx.on(canvas, 'pointerdown', e => { e.preventDefault(); const c = colAt(e); if (c >= 0) human(c); });
     ctx.on(canvas, 'pointermove', e => { if (e.pointerType === 'mouse') hoverCol = colAt(e); });
     ctx.on(canvas, 'pointerleave', () => { hoverCol = -1; });

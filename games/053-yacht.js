@@ -113,8 +113,10 @@ GAMES.register({
       if (scores.every(s => s != null)) {
         over = true; const t = total(); const old = U.best('yacht'); const b = U.best('yacht', t, true);
         render();
-        if (old == null || t > old) { ctx.toast('Yangi rekord!'); ctx.win(`O'yin tugadi! Jami: ${t} ochko — yangi rekord!`); }
-        else ctx.draw(`O'yin tugadi. Jami: ${t} ochko. Rekord: ${b}`);
+        const u = upper(), zeros = scores.filter(s => s === 0).length;
+        const det = `yuqori ${u}${u >= 63 ? ' (+35 bonus)' : ''}, nol kataklar: ${zeros}`;
+        if (old != null && t > old) { ctx.toast('Yangi rekord!', 2000, 'lu:trophy'); ctx.win(`O'yin tugadi! Jami: ${t} ochko — yangi rekord! (${det})`); }
+        else ctx.done(`O'yin tugadi. Jami: ${t} ochko (${det}). Rekord: ${b}`);
         return;
       }
       render(); ctx.status(`${round}-raund: zarlarni tashlang.`);

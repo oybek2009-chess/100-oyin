@@ -28,11 +28,11 @@ GAMES.register({
 <path d="M-62 -60L62 62" stroke="#fff6dc" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 10" opacity=".85"/>
 </g>
 </svg>`,
-  rules: 'Navbatma-navbat bo\'sh kataklarga belgi qo\'yasiz. Birinchi bo\'lib X yuradi.\nGorizontal, vertikal yoki diagonal bo\'yicha 3 ta belgini birinchi bo\'lib tergan yutadi.\nHamma kataklar to\'lib, hech kim tera olmasa — durang.\n«Kompyuter» rejimida siz X bilan o\'ynaysiz; kompyuter hech qachon xato qilmaydi — durangga erishish ham yutuq!\n«Ikki kishi» rejimida bitta qurilmada navbat bilan o\'ynaysiz. Hisob seriya davomida saqlanadi.',
+  rules: 'Navbatma-navbat bo\'sh kataklarga belgi qo\'yasiz. Birinchi bo\'lib X yuradi.\nGorizontal, vertikal yoki diagonal bo\'yicha 3 ta belgini birinchi bo\'lib tergan yutadi.\nHamma kataklar to\'lib, hech kim tera olmasa — durang.\n«Kompyuter» rejimida siz X bilan o\'ynaysiz; «Mukammal» darajadagi kompyuter hech qachon xato qilmaydi — durangga erishish ham yutuq! «Oson» darajada u ba\'zan tasodifiy yuradi.\n«Ikki kishi» rejimida bitta qurilmada navbat bilan o\'ynaysiz. Hisob seriya davomida saqlanadi.',
   start(root, ctx) {
     const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
     const COL = { X: 'var(--p1)', O: 'var(--p2)' };
-    let b, turn, over, vsAI = true, winLine = null;
+    let b, turn, over, vsAI = true, winLine = null, gid = 0, level = 'hard';
     const tally = { X: 0, O: 0, D: 0 };
     const winner = s => { for (const l of LINES) { const [a,c,d] = l; if (s[a] && s[a] === s[c] && s[a] === s[d]) return { w: s[a], l }; } return s.every(Boolean) ? { w: 'draw' } : null; };
     function minimax(s, p, depth = 0) {
@@ -46,9 +46,10 @@ GAMES.register({
 
     // --- UI: toolbar (mode) → scoreboard → board
     const mode = U.seg([['ai', [U.icon('lu:cpu'), ' Kompyuter']], ['pvp', [U.icon('lu:users'), ' Ikki kishi']]], 'ai', v => { vsAI = v === 'ai'; tally.X = tally.O = tally.D = 0; reset(); });
+    const diff = U.seg([['easy', 'Oson'], ['hard', 'Mukammal']], 'hard', v => { level = v; tally.X = tally.O = tally.D = 0; reset(); });
     const sb = U.scoreboard();
     const board = U.el('div', { class: 'board', style: 'grid-template-columns:repeat(3,min(26vw,104px));gap:6px;padding:8px' });
-    root.append(U.el('div', { class: 'toolbar' }, [mode, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]), sb, board);
+    root.append(U.el('div', { class: 'toolbar' }, [mode, diff, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]), sb, board);
 
     // SVG marks look crisper than letters
     const mark = (p, anim) => p === 'X'
@@ -56,7 +57,7 @@ GAMES.register({
       : `<svg viewBox="0 0 100 100" width="62%" class="${anim ? 'pop' : ''}"><circle cx="50" cy="50" r="30" stroke="${COL.O}" stroke-width="12" fill="none" style="filter:drop-shadow(0 3px 6px rgba(90,209,166,.45))"/></svg>`;
 
     let lastMove = -1;
-    function reset() { b = Array(9).fill(null); turn = 'X'; over = false; winLine = null; lastMove = -1; draw(); }
+    function reset() { gid++; b = Array(9).fill(null); turn = 'X'; over = false; winLine = null; lastMove = -1; diff.style.display = vsAI ? '' : 'none'; draw(); ctx.status(vsAI ? 'Sizning navbatingiz (X) — bo\'sh katakni bosing' : 'Navbat: X'); }
     function drawScore() {
       sb.set([
         { label: vsAI ? 'Siz (X)' : 'X', value: tally.X, cls: 'p1', active: !over && turn === 'X' },
@@ -76,7 +77,7 @@ GAMES.register({
     function finish() {
       const r = winner(b); if (!r) return false;
       over = true;
-      if (r.w === 'draw') { tally.D++; ctx.draw('Durang! Yana bir bor?'); }
+      if (r.w === 'draw') { tally.D++; ctx.draw(vsAI && level === 'hard' ? 'Durang — mukammal kompyuterga qarshi bu ham yutuq!' : 'Durang! Yana bir bor?'); }
       else {
         winLine = r.l; tally[r.w]++;
         if (vsAI) r.w === 'X' ? ctx.win('Siz yutdingiz!') : ctx.lose('Kompyuter yutdi. Yana urinib ko\'ring!');
@@ -90,11 +91,10 @@ GAMES.register({
       if (finish()) return;
       if (vsAI && turn === 'O') {
         ctx.status('Kompyuter o\'ylayapti…');
-        ctx.after(() => { const m = minimax(b.slice(), 'O'); b[m.i] = 'O'; lastMove = m.i; ctx.sound('move'); turn = 'X'; draw(); if (!finish()) ctx.status('Sizning navbatingiz (X)'); }, 420);
+        const my = gid; ctx.after(() => { if (my !== gid) return; const free = b.map((v, k) => v ? -1 : k).filter(k => k >= 0); const m = level === 'easy' && Math.random() < .45 ? { i: U.pick(free) } : minimax(b.slice(), 'O'); b[m.i] = 'O'; lastMove = m.i; ctx.sound('move'); turn = 'X'; draw(); if (!finish()) ctx.status('Sizning navbatingiz (X)'); }, 420);
       } else ctx.status(`Navbat: ${turn}`);
     }
     reset();
-    ctx.status(vsAI ? 'Sizning navbatingiz (X)' : 'Navbat: X');
     // Optional: return a cleanup function. Listeners/timers made via ctx are cleaned automatically.
   },
 });

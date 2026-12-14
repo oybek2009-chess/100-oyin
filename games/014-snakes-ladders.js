@@ -16,7 +16,8 @@ GAMES.register({
     const DARK = ['#a8222b', '#2160b0', '#b98208', '#1d7c45'];
     const PC = ['p4', 'p3', 'p1', 'p2'];
     const NAMES = ['Qizil', 'Ko\'k', 'Sariq', 'Yashil'];
-    let pos, n = 2, mode = 'ai', human, turn, over, busy, anim = null, disp, pulse = 0, lastJump = null;
+    let pos, n = 2, mode = 'ai', human, turn, over, busy, anim = null, disp, pulse = 0, lastJump = null, gid = 0, rolls = 0, ups = 0, downs = 0;
+    const later = (fn, ms) => { const my = gid; ctx.after(() => { if (my === gid) fn(); }, ms); };
 
     root.append(U.el('style', { html: `
       .g-snl{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
@@ -129,6 +130,7 @@ GAMES.register({
     for (const im of [flagImg, flagImg2]) if (!im.complete) im.addEventListener('load', () => { bctx.clearRect(0, 0, W, H); renderBoard(bctx); });
 
     function reset() {
+      gid++; rolls = ups = downs = 0;
       human = mode === 'pvp' ? [0, 1, 2, 3] : [0];
       pos = Array(n).fill(0); disp = pos.map((p, k) => tokXY(0, k));
       turn = 0; over = false; busy = false; anim = null; lastJump = null;
@@ -154,14 +156,16 @@ GAMES.register({
       let flick = 0;
       const spin = () => {
         U.setDie(die, U.randInt(1, 6));
-        if (++flick < 6) { ctx.after(spin, 65); return; }
+        if (++flick < 6) { later(spin, 65); return; }
         const d = U.randInt(1, 6); U.setDie(die, d);
         const k = turn, from = pos[k];
-        if (from + d > 100) { addLog(`${who(k)}: ${d} — 100 dan oshib ketadi, joyida qoladi`, k, 'lu:ban'); ctx.after(() => next(), 700); return; }
+        if (k === 0) rolls++;
+        if (from + d > 100) { addLog(`${who(k)}: ${d} — 100 dan oshib ketadi, joyida qoladi`, k, 'lu:ban'); later(() => next(), 700); return; }
         const pts = []; for (let s = from + 1; s <= from + d; s++) pts.push({ p: tokXY(s, k), dur: 0.17, sq: s });
         let to = from + d, line = `${who(k)}: ${d} → ${to}`, kind = null;
         if (JUMPS[to]) {
           const t2 = JUMPS[to]; kind = t2 > to ? 'up' : 'down';
+          if (k === 0) { if (kind === 'up') ups++; else downs++; }
           line += kind === 'up' ? ` — narvon! ${to} → ${t2}` : ` — ilon! ${to} → ${t2}`;
           pts.push({ p: tokXY(t2, k), dur: 0.75, pause: 0.2, jump: kind }); lastJump = { from: to, to: t2 };
         }
@@ -171,7 +175,7 @@ GAMES.register({
           upd();
           if (to === 100) {
             over = true; busy = false; upd();
-            if (mode === 'ai') k === 0 ? ctx.win('Siz yutdingiz! 100-katakka birinchi yetdingiz') : ctx.lose('Yutqazdingiz — ' + NAMES[k] + ' birinchi yetdi');
+            if (mode === 'ai') k === 0 ? ctx.win(`Siz yutdingiz! ${rolls} ta zarda 100-katakka yetdingiz (narvon: ${ups}, ilon: ${downs})`) : ctx.lose('Yutqazdingiz — ' + NAMES[k] + ` birinchi yetdi. Siz ${pos[0]}-katakdasiz`);
             else ctx.win(NAMES[k] + ' yutdi!');
             return;
           }
@@ -181,7 +185,7 @@ GAMES.register({
       spin();
     }
     function next() { turn = (turn + 1) % n; busy = false; upd(); maybeAI(); }
-    function maybeAI() { if (!over && !isHuman(turn)) { busy = true; upd(); ctx.after(() => roll(), 750); } }
+    function maybeAI() { if (!over && !isHuman(turn)) { busy = true; upd(); later(() => roll(), 750); } }
     ctx.on(canvas, 'pointerdown', e => { e.preventDefault(); humanRoll(); });
     ctx.on(window, 'keydown', e => { if (e.code === 'Space' && !(e.target.closest && e.target.closest('input,textarea'))) { e.preventDefault(); humanRoll(); } });
 

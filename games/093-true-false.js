@@ -21,7 +21,7 @@ GAMES.register({
 </g>
 <g transform="translate(160 160)"><rect x="-96" y="-20" width="192" height="40" rx="20" fill="#0b0e1a" opacity=".75" stroke="#3a4374"/><text y="9" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="24" fill="#eef0fb">7 × 8 = 54</text></g>
 </svg>`,
-  rules: "Ekranda misol va javob chiqadi, masalan: 7 × 8 = 54.\nTenglik to'g'ri bo'lsa «To'g'ri», xato bo'lsa «Noto'g'ri» tugmasini bosing.\nKlaviatura: ← yoki T — to'g'ri, → yoki N — noto'g'ri. Enter — boshlash.\nVaqt: 60 soniya. To'g'ri javob +1 ball, ketma-ket 5 ta to'g'ri javobdan keyin har biri +2 ball (×2).\nXato javob vaqtdan 3 soniya oladi va seriyani uzadi.\nMisollar asta-sekin qiyinlashadi: avval +, −, keyin ×, oxirida ÷.\nOxirida natija, aniqlik va xatolaringiz ko'rsatiladi. Rekord — eng ko'p ball.",
+  rules: "Ekranda misol va javob chiqadi, masalan: 7 × 8 = 54.\nTenglik to'g'ri bo'lsa «To'g'ri», xato bo'lsa «Noto'g'ri» tugmasini bosing.\nKlaviatura: ← yoki T — to'g'ri, → yoki N — noto'g'ri. Enter — boshlash.\nVaqt: 60 soniya. To'g'ri javob +1 ball, ketma-ket 5 ta to'g'ri javobdan keyin har biri +2 ball (×2).\nXato javob vaqtdan 3 soniya oladi va seriyani uzadi.\nMisollar asta-sekin qiyinlashadi: avval +, −, keyin ×, oxirida ÷.\nOxirida natija, aniqlik, eng uzun seriya, o'rtacha javob vaqti va oxirgi xatolaringiz ko'rsatiladi. Rekord — eng ko'p ball.",
   start(root, ctx) {
     const TIME = 60;
     const CSS = `
@@ -155,16 +155,17 @@ GAMES.register({
       return k;
     })(CSS);
 
-    let score, left, running = false, eq, streak, bestStreak, count, right, miss, tickAt;
+    let score, left, running = false, eq, streak, bestStreak, count, right, miss, tickAt, endAt = 0, lastAt = 0, times = [];
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const bar = K.bar();
     const card = K.card('tf-card');
-    const yes = U.el('button', { class: 'tf-btn tf-yes', onclick: e => { e.currentTarget.blur(); answer(true); } }, ['To\'g\'ri', U.el('small', { text: '← yoki T' })]);
-    const no = U.el('button', { class: 'tf-btn tf-no', onclick: e => { e.currentTarget.blur(); answer(false); } }, ['✘ Noto\'g\'ri', U.el('small', { text: '→ yoki N' })]);
+    const yes = U.el('button', { class: 'tf-btn tf-yes', onclick: e => { e.currentTarget.blur(); answer(true); } }, [U.el('span', {}, K.lab('lu:check', ' To\'g\'ri')), U.el('small', { text: '← yoki T' })]);
+    const no = U.el('button', { class: 'tf-btn tf-no', onclick: e => { e.currentTarget.blur(); answer(false); } }, [U.el('span', {}, K.lab('lu:x', ' Noto\'g\'ri')), U.el('small', { text: '→ yoki N' })]);
     const btns = U.el('div', { class: 'tf-btns' }, [yes, no]);
     root.append(U.el('div', { class: 'toolbar' }, [U.el('span', { class: 'muted', style: 'font-size:13px;padding:0 6px;display:inline-flex;align-items:center;gap:4px' }, K.lab('lu:timer', ' 60 soniya')), U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); intro(); } }, K.lab('lu:rotate-ccw', ' Yangi o\'yin'))]), sb, bar, card, btns);
 
     ctx.on(window, 'keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 'arrowleft' || k === 't') { e.preventDefault(); answer(true); }
       else if (k === 'arrowright' || k === 'n') { e.preventDefault(); answer(false); }
@@ -209,13 +210,14 @@ GAMES.register({
       ctx.status('Tayyormisiz? «Boshlash» ni bosing');
     }
     function begin() {
-      K.cancel(); running = false; score = 0; left = TIME; streak = 0; bestStreak = 0; count = 0; right = 0; miss = []; tickAt = 6;
+      K.cancel(); running = false; score = 0; left = TIME; streak = 0; bestStreak = 0; count = 0; right = 0; miss = []; times = []; tickAt = 6;
       btns.style.display = 'none'; drawScore(); ctx.status('Diqqat…');
-      K.countdown(card, () => { running = true; btns.style.display = ''; gen(); drawScore(); ctx.status('Tez javob bering!'); });
+      K.countdown(card, () => { running = true; lastAt = performance.now(); endAt = lastAt + TIME * 1000; btns.style.display = ''; gen(); drawScore(); ctx.status('Tez javob bering!'); });
     }
     function answer(v) {
       if (!running) return;
       count++;
+      const now = performance.now(); times.push(now - lastAt); lastAt = now;
       if (v === eq.truth) {
         right++; streak++; bestStreak = Math.max(bestStreak, streak);
         const pts = streak > 5 ? 2 : 1; score += pts;
@@ -223,16 +225,17 @@ GAMES.register({
         K.flash(v ? yes : no, 'good');
         ctx.status(streak === 5 ? 'Seriya! Endi har javob ×2' : "To'g'ri");
       } else {
-        streak = 0; left = Math.max(0.1, left - 3);
+        streak = 0; endAt -= 3000; left = Math.max(0, (endAt - now) / 1000);
         miss.push([`${eq.a} ${eq.op} ${eq.b} = ${eq.shown}`, null, eq.truth ? "to'g'ri edi" : `noto'g'ri, ${eq.c} bo'ladi`]);
-        ctx.status(`Xato ✘ ${eq.a} ${eq.op} ${eq.b} = ${eq.c}`);
+        ctx.status(`Xato! ${eq.a} ${eq.op} ${eq.b} = ${eq.c}`);
         gen(); ctx.sound('error'); K.float(card, '−3 s', true); K.flash(card, 'bad');
       }
       drawScore();
     }
     ctx.every(() => {
       if (!running) return;
-      left -= 0.1;
+      // real elapsed time (setInterval ticks drift and stall in background tabs)
+      left = Math.max(0, (endAt - performance.now()) / 1000);
       if (left <= tickAt && left > 0) { ctx.sound('tick'); tickAt = Math.ceil(left) - 1; }
       if (left <= 0) { left = 0; finish(); return; }
       drawScore();
@@ -241,17 +244,18 @@ GAMES.register({
       running = false; btns.style.display = 'none';
       const rec = K.record('true-false', score);
       const acc = count ? Math.round(right / count * 100) : 0;
-      const good = score >= 25 || rec.isNew;
+      const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1) : '0';
       K.summary(card, {
         icon: rec.isNew ? 'lu:trophy' : score >= 25 ? 'lu:zap' : score >= 12 ? 'lu:thumbs-up' : 'lu:alarm-clock',
         title: 'Vaqt tugadi!',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['Javoblar', `${right}/${count}`, 'good'], ['Aniqlik', acc + '%'], ['Eng uzun seriya', bestStreak]],
+        stats: [['Ball', score, 'acc'], ['Javoblar', `${right}/${count}`, 'good'], ['Aniqlik', acc + '%'], ['Eng uzun seriya', bestStreak], ['Javob vaqti', avg + ' s']],
         miss: miss.slice(-8), again: begin,
       });
       drawScore();
-      if (good) ctx.win(`Vaqt tugadi! ${score} ball, aniqlik ${acc}%`);
-      else ctx.lose(`Vaqt tugadi! ${score} ball. Yana urinib ko'ring!`);
+      // time-over is a neutral ending; the trophy is only for a new record
+      if (rec.isNew) ctx.win(`Yangi rekord: ${score} ball! Aniqlik ${acc}%`);
+      else ctx.done(`Vaqt tugadi: ${score} ball, aniqlik ${acc}%. Rekord: ${rec.best}`, 'lu:alarm-clock');
     }
     intro();
   },

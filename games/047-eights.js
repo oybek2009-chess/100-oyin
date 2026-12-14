@@ -17,7 +17,8 @@ GAMES.register({
     'Mos karta bo\'lmasa (yoki xohlasangiz) dastadan 1 ta karta oling. Shundan keyin mos kartani tashlashingiz yoki «O\'tkazish» mumkin.\n' +
     'Dasta tugasa, tashlangan kartalar (ustkisidan tashqari) aralashtirilib yangi dasta bo\'ladi.\n' +
     'Qo\'lini birinchi bo\'shatgan yutadi. Hamma ketma-ket o\'tkazsa — kartasi eng kam qolgan yutadi.\n' +
-    'Boshqaruv: mos kartalar ko\'tarilib turadi — bosing; 8 uchun mastni tanlang; kolodani bosib karta oling.',
+    'Boshqaruv: mos kartalar ko\'tarilib turadi — bosing; 8 uchun mastni tanlang; kolodani bosib karta oling.\n' +
+    'Klaviatura: D — karta olish, P — o\'tkazish, 1–4 — 8 dan keyin mast (♠ ♥ ♦ ♣), Esc — tanlovni bekor qilish.',
   start(root, ctx) {
     root.append(U.el('style', { text: `
 .e8{--cw:min(68px,15vw);display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;max-width:680px;box-sizing:border-box;padding:14px 10px 16px}
@@ -71,7 +72,7 @@ GAMES.register({
 
     let gen = 0;
     const later = (fn, ms) => { const g = gen; return ctx.after(() => { if (g === gen) fn(); }, ms); };
-    let hands, stock, discard, suit, turn, drawn, passes, over, choosing, N, lastTop = null, newCard = null, suitChanged = false;
+    let hands, stock, discard, suit, turn, drawn, passes, over, choosing, N, lastTop = null, newCard = null, suitChanged = false, turnNo = 0;
     const top = () => discard[discard.length - 1];
     const ok = c => c.rank === 8 || c.suit === suit || c.rank === top().rank;
 
@@ -82,7 +83,7 @@ GAMES.register({
       const k = N === 2 ? 7 : 5;
       hands = Array.from({ length: N }, () => d.splice(0, k));
       let i = d.findIndex(c => c.rank !== 8); discard = d.splice(i, 1); stock = d;
-      suit = top().suit; turn = 0; drawn = false; passes = 0; over = false; choosing = false; lastTop = null; newCard = null;
+      suit = top().suit; turn = 0; drawn = false; passes = 0; over = false; choosing = false; lastTop = null; newCard = null; turnNo = 1;
       ctx.sound('flip');
       render(true); ctx.status('Sizning navbatingiz — mos kartani tashlang.');
     }
@@ -101,8 +102,9 @@ GAMES.register({
       const msg = p === 0 ? '' : `${NAMES[p]}: ${U.cardLabel(c)}` + (c.rank === 8 ? ` — mast ${U.SUITS[suit]}` : '');
       if (!h.length) {
         over = true; render();
-        if (p === 0) { const w = (U.best('eights') || 0) + 1; U.best('eights', w); ctx.toast('G\'alabalar: ' + w + ''); render(); ctx.win(`Siz yutdingiz! Qo'lingiz birinchi bo'shadi.`); }
-        else ctx.lose(`${NAMES[p]} yutdi. Yana urinib ko'ring!`);
+        const left = hands.reduce((a, x, i) => i === p ? a : a + x.length, 0);
+        if (p === 0) { const w = (U.best('eights') || 0) + 1; U.best('eights', w); ctx.toast('G\'alabalar: ' + w, 1800, 'lu:trophy'); render(); ctx.win(`Siz yutdingiz! Qo'lingiz birinchi bo'shadi (${turnNo} yurishda). Raqiblarda ${left} karta qoldi.`); }
+        else ctx.lose(`${NAMES[p]} yutdi (oxirgi karta ${U.cardLabel(c)}). Sizda ${hands[0].length} karta qoldi.`);
         return;
       }
       if (h.length === 1) ctx.toast(`${NAMES[p]}: oxirgi karta!`);
@@ -122,6 +124,7 @@ GAMES.register({
       next(`${NAMES[p]} o'tkazdi.`);
     }
     function next(msg) {
+      if (turn === 0) turnNo++;
       turn = (turn + 1) % N; drawn = false;
       render();
       if (turn === 0) ctx.status((msg ? msg + ' · ' : '') + 'Sizning navbatingiz.');
@@ -213,6 +216,16 @@ GAMES.register({
       });
       meLbl.innerHTML = ''; meLbl.append(U.icon('lu:user', { size: 14 }), ' Siz', U.el('span', { class: 'n' }, hands[0].length));
     }
+    // keyboard: D — karta olish, P — o'tkazish, 1–4 — 8 uchun mast (♠ ♥ ♦ ♣), Esc — bekor
+    ctx.on(window, 'keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (choosing && '1234'.includes(k) && k) { e.preventDefault(); const c = choosing; choosing = false; play(0, c, +k - 1); return; }
+      if (choosing && k === 'escape') { choosing = false; render(); ctx.status('Sizning navbatingiz.'); return; }
+      if (over || turn !== 0 || choosing) return;
+      if (k === 'd') { e.preventDefault(); clickDraw(); }
+      if (k === 'p') { e.preventDefault(); const b = [...actEl.querySelectorAll('.btn')].find(x => /O'tkazish/.test(x.textContent)); if (b) b.click(); }
+    });
     newGame();
   },
 });

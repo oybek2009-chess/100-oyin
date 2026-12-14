@@ -11,11 +11,11 @@ Gorizontal yoki vertikal bo'yicha uchta bir xil belgi ketma-ket turmasin.
 Har bir qator va ustunda 0 lar va 1 lar soni teng bo'lsin (chetdagi hisoblagichlar yordam beradi).
 Ikki bir xil qator yoki ikki bir xil ustun bo'lmasin.
 Bo'sh katakni bosing: bo'sh → 0 → 1 → bo'sh. O'ng tugma teskari tartibda almashtiradi. Qulflangan (berilgan) kataklarni o'zgartirib bo'lmaydi.
-Qoidaga zid kataklar qizil bilan belgilanadi. Yordam bitta katakni to'g'ri to'ldiradi. «Bekor» — bekor qilish.
+Qoidaga zid kataklar qizil bilan belgilanadi. «Yordam» bitta katakni to'g'ri to'ldiradi (yoki xatoni tuzatadi). «Bekor» (Ctrl+Z) — bekor qilish.
 Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="binairo-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a3466"/><stop offset="1" stop-color="#090b1c"/></radialGradient><radialGradient id="binairo-0" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#d6e6ff"/><stop offset="1" stop-color="#2f62b8"/></radialGradient><radialGradient id="binairo-1" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#c97a12"/></radialGradient><filter id="binairo-s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".5"/></filter></defs><rect width="320" height="200" fill="url(#binairo-bg)"/> <rect x="78" y="14" width="164" height="164" rx="14" fill="#232a58" stroke="#3d4790" filter="url(#binairo-s)"/><rect x="86" y="22" width="34" height="34" rx="8" fill="#141936"/><circle cx="103" cy="39" r="14" fill="url(#binairo-0)"/><text x="103" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="124" y="22" width="34" height="34" rx="8" fill="#141936"/><circle cx="141" cy="39" r="14" fill="url(#binairo-1)"/><text x="141" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="162" y="22" width="34" height="34" rx="8" fill="#141936"/><circle cx="179" cy="39" r="14" fill="url(#binairo-1)"/><text x="179" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="200" y="22" width="34" height="34" rx="8" fill="#141936"/><circle cx="217" cy="39" r="14" fill="url(#binairo-0)"/><text x="217" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="86" y="60" width="34" height="34" rx="8" fill="#141936"/><circle cx="103" cy="77" r="14" fill="url(#binairo-1)"/><text x="103" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="124" y="60" width="34" height="34" rx="8" fill="#141936"/><circle cx="141" cy="77" r="14" fill="url(#binairo-0)"/><text x="141" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="162" y="60" width="34" height="34" rx="8" fill="#141936"/><circle cx="179" cy="77" r="14" fill="url(#binairo-0)"/><text x="179" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="200" y="60" width="34" height="34" rx="8" fill="#141936"/><circle cx="217" cy="77" r="14" fill="url(#binairo-1)"/><text x="217" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="86" y="98" width="34" height="34" rx="8" fill="#141936"/><circle cx="103" cy="115" r="14" fill="url(#binairo-0)"/><text x="103" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="124" y="98" width="34" height="34" rx="8" fill="#141936"/><circle cx="141" cy="115" r="14" fill="url(#binairo-1)"/><text x="141" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="162" y="98" width="34" height="34" rx="8" fill="#141936"/><circle cx="179" cy="115" r="14" fill="url(#binairo-0)"/><text x="179" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="200" y="98" width="34" height="34" rx="8" fill="#141936"/><circle cx="217" cy="115" r="14" fill="url(#binairo-1)"/><text x="217" y="120" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="86" y="136" width="34" height="34" rx="8" fill="#141936"/><circle cx="103" cy="153" r="14" fill="url(#binairo-1)"/><text x="103" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="124" y="136" width="34" height="34" rx="8" fill="#141936"/><circle cx="141" cy="153" r="14" fill="url(#binairo-0)"/><text x="141" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text><rect x="162" y="136" width="34" height="34" rx="8" fill="#141936"/><circle cx="179" cy="153" r="14" fill="url(#binairo-1)"/><text x="179" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#4a2a00">1</text><rect x="200" y="136" width="34" height="34" rx="8" fill="#141936"/><circle cx="217" cy="153" r="14" fill="url(#binairo-0)"/><text x="217" y="158" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#0c2457">0</text> <circle cx="40" cy="60" r="22" fill="url(#binairo-0)" opacity=".5"/><circle cx="282" cy="150" r="24" fill="url(#binairo-1)" opacity=".5"/><circle cx="290" cy="50" r="12" fill="url(#binairo-0)" opacity=".35"/><circle cx="30" cy="160" r="12" fill="url(#binairo-1)" opacity=".35"/></svg>`,
   start(root, ctx) {
-    let N = 6, hard = false, sol, val, given, done, secs, started, hist = [], hints = 0;
+    let N = 6, hard = false, sol, val, given, done = true, secs, started, hist = [], hints = 0, moves = 0, gid = 0;
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}
       .bn{--cs:56px;display:grid;gap:5px;padding:8px;border-radius:16px;background:linear-gradient(160deg,#2a3160,#181c3a);border:1px solid var(--line2);box-shadow:var(--sh-2);touch-action:manipulation}
@@ -94,9 +94,10 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
     }
     let tip = -1;
     function newGame() {
-      board.style.opacity = '.4';
+      done = true; const my = ++gid; board.style.opacity = '.4';
       ctx.status('Jumboq tayyorlanmoqda…');
       ctx.after(() => {
+        if (my !== gid) return;
         const full = solve(Array(N * N).fill(-1), 1, true).first;
         const g = full.slice();
         let givens = N * N; const target = hard ? 0 : Math.round(N * N * 0.42);
@@ -106,7 +107,7 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
           if (solve(g.slice(), 2, false).count !== 1) g[i] = keep; else givens--;
         }
         sol = full; val = g.slice(); given = g.map(v => v >= 0);
-        done = false; secs = 0; started = false; hist = []; hints = 0; tip = -1;
+        done = false; secs = 0; started = false; hist = []; hints = 0; tip = -1; moves = 0;
         board.style.opacity = '';
         draw();
         ctx.status('0 va 1 teng, uchtasi ketma-ket emas');
@@ -117,6 +118,7 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
       sb.set([
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:timer'), ' Vaqt']), value: U.fmtTime(secs) },
         { label: 'Bo\'sh', value: val ? val.filter(v => v < 0).length : '–', cls: 'p3' },
+        { label: 'Yurish', value: moves },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:lightbulb'), ' Yordam']), value: hints },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:trophy'), ' Rekord']), value: b != null ? U.fmtTime(b) : '–', cls: 'best' },
       ]);
@@ -151,7 +153,7 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
     function cycle(i, dir) {
       if (done || given[i] || !val) return;
       started = true; tip = -1;
-      hist.push(val.slice());
+      hist.push(val.slice()); moves++;
       const seq = [-1, 0, 1];
       val[i] = seq[(seq.indexOf(val[i]) + (dir > 0 ? 1 : 2)) % 3];
       const bad = draw(i);
@@ -162,10 +164,11 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
       if (val.every(v => v >= 0) && !bad.size) {
         done = true; draw();
         const key = 'binairo-' + N + (hard ? 'q' : ''), old = U.best(key);
-        const b = hints ? old : U.best(key, secs, false);
+        const b = hints ? old : U.best(key, secs, false), my = gid;
         ctx.after(() => {
+          if (my !== gid) return;
           drawScore();
-          ctx.win(`Jumboq yechildi! Vaqt: ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam` : ''));
+          ctx.win(`Jumboq yechildi! Vaqt: ${U.fmtTime(secs)}, ${moves} yurish` + (hints ? ` · ${hints} ta yordam (rekord hisoblanmaydi)` : ''));
           if (!hints && b === secs && old !== secs) ctx.toast('Yangi rekord!');
         }, 600);
       } else if (bad.size) ctx.status('Qoida buzilgan joylar bor (qizil)');
@@ -185,6 +188,7 @@ Har bir jumboqning yechimi yagona. Rekord — eng tez vaqt (yordamsiz).`,
       val[i] = sol[i]; hints++; tip = i; started = true;
       ctx.sound('coin'); check(draw(i));
     }
+    ctx.on(window, 'keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
     newGame();
   },
 });

@@ -15,10 +15,11 @@ GAMES.register({
   })(),
   rules: 'Stolda bitta ochiq karta turadi. Keyingi karta undan katta yoki kichik bo\'lishini taxmin qiling.\n' +
     'Tartib: 2 < 3 < … < 10 < J < Q < K < A (mast ahamiyatsiz).\n' +
-    'To\'g\'ri topsangiz seriya +1. Xato qilsangiz seriya tugaydi va yangisi boshlanadi. Teng chiqsa — seriya saqlanadi.\n' +
+    'To\'g\'ri topsangiz seriya +1. Xato qilsangiz seriya tugaydi va yangisi boshlanadi. Teng chiqsa — seriya saqlanadi (bu yurish hisobga olinmaydi).\n' +
+    'Seriya rekordni yangilasa — g\'alaba; oddiy seriya shunchaki yakunlanadi. «Jami to\'g\'ri» — to\'g\'ri taxminlar / teng bo\'lmagan taxminlar.\n' +
     'Tugmalardagi foiz — dastada qolgan kartalarga ko\'ra ehtimollik. Kartalarni sanab, aqlli taxmin qiling!\n' +
     'Dasta tugasa, yangisi aralashtiriladi. Eng uzun seriya rekord sifatida saqlanadi.\n' +
-    'Boshqaruv: tugmalar yoki klaviatura (↑ — katta, ↓ — kichik).',
+    'Boshqaruv: tugmalar yoki klaviatura (↑ yoki W — katta, ↓ yoki S — kichik).',
   start(root, ctx) {
     root.append(U.el('style', { text: `
 .hl{--cw:min(110px,26vw);display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:560px;box-sizing:border-box;padding:16px 12px}
@@ -60,9 +61,14 @@ GAMES.register({
     root.append(U.el('div', { class: 'toolbar' }, [U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]),
       sb, felt, U.el('div', { class: 'hl-btns' }, [upB, dnB]), U.el('div', { class: 'hint-text' }, 'Klaviatura: ↑ — katta, ↓ — kichik'));
     const v = c => c.rank === 1 ? 14 : c.rank;
-    let deck, cur, prev, streak, total, lock = false;
+    let deck, cur, prev, streak, total, guesses, ties, rounds, bestRun, recAtStart, lock = false, gameNo = 0;
     function newDeck() { deck = U.shuffle(U.deck()); }
-    function newGame() { newDeck(); cur = deck.pop(); prev = null; streak = 0; total = 0; hist.innerHTML = ''; show(null); ctx.status('Keyingi karta kattami yoki kichikmi?'); }
+    function newGame() {
+      gameNo++; lock = false;
+      newDeck(); cur = deck.pop(); prev = null; streak = 0; total = 0; guesses = 0; ties = 0; rounds = 0; bestRun = 0;
+      recAtStart = U.best('higher-lower');
+      hist.innerHTML = ''; show(null); ctx.status('Keyingi karta kattami yoki kichikmi?');
+    }
     function show(res) {
       curEl.innerHTML = ''; const e = U.cardEl(cur); if (res) e.classList.add('flipin', res); curEl.append(e);
       prevEl.innerHTML = ''; prevEl.append(prev ? U.cardEl(prev) : U.el('div', { class: 'slot', style: 'border-color:rgba(255,255,255,.2)' }));
@@ -75,25 +81,32 @@ GAMES.register({
       const b = U.best('higher-lower');
       sb.set([
         { label: 'Seriya', value: streak, cls: 'p1', active: true },
-        { label: 'Jami to\'g\'ri', value: total, cls: 'p2' },
+        { label: 'Jami to\'g\'ri', value: guesses ? `${total}/${guesses - ties}` : '0', cls: 'p2' },
+        { label: 'Eng uzun', value: bestRun },
         { label: 'Rekord', value: b == null ? 0 : b, cls: 'best' },
       ]);
     }
     function guess(dir) {
       if (lock) return;
-      if (!deck.length) { newDeck(); ctx.toast('Yangi dasta aralashtirildi'); }
-      prev = cur; cur = deck.pop();
+      if (!deck.length) { newDeck(); deck = deck.filter(c => c !== cur && !(c.rank === cur.rank && c.suit === cur.suit)); ctx.toast('Yangi dasta aralashtirildi', 1600, 'lu:shuffle'); }
+      prev = cur; cur = deck.pop(); guesses++;
       const d = Math.sign(v(cur) - v(prev));
       let res = null;
-      if (d === 0) { ctx.draw(`Teng: ${U.cardLabel(prev)} → ${U.cardLabel(cur)}. Seriya saqlandi.`); }
+      if (d === 0) { ties++; ctx.sound('flip'); ctx.status(`Teng: ${U.cardLabel(prev)} → ${U.cardLabel(cur)}. Seriya saqlandi (${streak}).`); }
       else if (d === dir) {
-        streak++; total++; res = 'ok'; ctx.sound('coin');
-        const old = U.best('higher-lower'); U.best('higher-lower', streak, true);
-        if (old != null && streak === old + 1) ctx.toast('Yangi rekord!');
+        streak++; total++; res = 'ok'; ctx.sound('coin'); bestRun = Math.max(bestRun, streak);
+        U.best('higher-lower', streak, true);
+        if (recAtStart != null && recAtStart > 0 && streak === recAtStart + 1) ctx.toast('Yangi rekord!');
         ctx.status(`To'g'ri! ${U.cardLabel(prev)} → ${U.cardLabel(cur)} · seriya ${streak}`);
       } else {
-        res = 'no';
-        ctx.lose(`Xato: ${U.cardLabel(prev)} → ${U.cardLabel(cur)}. Seriya tugadi: ${streak}. Yangisi boshlandi!`);
+        res = 'no'; rounds++;
+        const txt = `${U.cardLabel(prev)} → ${U.cardLabel(cur)}`;
+        // a streak ending is a neutral round end; only beating the record counts as a win
+        if (recAtStart != null && recAtStart > 0 && streak > recAtStart) {
+          recAtStart = streak;
+          ctx.win(`Xato: ${txt}. Seriya ${streak} — yangi rekord! Yangi seriya boshlandi.`);
+        } else if (streak === 0) { ctx.sound('error'); ctx.status(`Xato: ${txt}. Seriya hali boshlanmagan — yana urinib ko'ring.`); }
+        else { if (recAtStart == null || streak > recAtStart) recAtStart = streak; ctx.done(`Xato: ${txt}. Seriya tugadi: ${streak} (rekord: ${U.best('higher-lower')}). Yangisi boshlandi!`); }
         streak = 0;
       }
       const m = U.cardEl(cur); if (res) m.classList.add(res); m.classList.add('pop');
@@ -103,8 +116,8 @@ GAMES.register({
       show(res);
     }
     ctx.on(window, 'keydown', e => {
-      if (e.key === 'ArrowUp') { e.preventDefault(); guess(1); }
-      if (e.key === 'ArrowDown') { e.preventDefault(); guess(-1); }
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); guess(1); }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); guess(-1); }
     });
     newGame();
   },

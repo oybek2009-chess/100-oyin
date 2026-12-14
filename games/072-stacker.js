@@ -11,7 +11,7 @@ GAMES.register({
   start(root, ctx) {
     const W = 420, H = 500, BH = 26, BASEW = 200;
     let state = 'idle', stack = [], cur = null, dirX = 1, speed = 190, camY = 0, camTarget = 0, falling = [], combo = 0, flash = 0, t = 0;
-    let best = U.best('stacker'), recordBeaten = false, parts = [], pops = [], rings = [], shake = 0;
+    let best = U.best('stacker'), recordBeaten = false, parts = [], pops = [], rings = [], shake = 0, gen = 0, perfects = 0, bestCombo = 0, overAt = 0;
     const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, p: Math.random() * 6 }));
     const color = i => `hsl(${(i * 11 + 190) % 360},68%,${60 - (i % 2) * 6}%)`;
     const dark = i => `hsl(${(i * 11 + 190) % 360},60%,${38 - (i % 2) * 4}%)`;
@@ -35,7 +35,7 @@ GAMES.register({
     }
     function begin() {
       stack = [{ x: (W - BASEW) / 2, w: BASEW }];
-      falling = []; parts = []; pops = []; rings = []; combo = 0; flash = 0; camY = 0; camTarget = 0; recordBeaten = false;
+      gen++; perfects = 0; bestCombo = 0; falling = []; parts = []; pops = []; rings = []; combo = 0; flash = 0; camY = 0; camTarget = 0; recordBeaten = false;
       spawn(); state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove()); pbSet(0);
       ctx.status('Blokni aniq tashlang!'); ctx.sound('click'); board();
     }
@@ -61,18 +61,20 @@ GAMES.register({
       const l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w);
       if (r - l <= 0) {
         falling.push({ x: cur.x, y: level(i), w: cur.w, vy: 0, vr: (cur.x < top.x ? -1 : 1) * 2, a: 0, c: color(i), d: dark(i) });
-        cur = null; state = 'over'; shake = 14; ctx.sound('capture');
+        cur = null; state = 'over'; overAt = performance.now(); shake = 14; ctx.sound('capture');
         const sc = floors(), old = best; if (sc > 0) best = U.best('stacker', sc); board();
-        const rec = sc > 0 && (old == null || sc > old);
+        const rec = old != null && sc > old, my = gen;
+        const stats = `aniq tushirish: ${perfects} · eng uzun seriya: ${bestCombo}`;
         ctx.after(() => {
-          if (rec) ctx.win('Yangi rekord: ' + sc + ' qavat!'); else ctx.lose('Minora qulab tushdi! Qavatlar: ' + sc);
-          ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:tower-fall', '#ff6b6b'], title: rec ? 'Yangi rekord!' : 'Minora qulab tushdi', big: sc, text: 'qavat · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
+          if (my !== gen) return;
+          if (rec) ctx.win('Yangi rekord: ' + sc + ' qavat! ' + stats); else ctx.done('Minora qulab tushdi! Qavatlar: ' + sc + ' · ' + stats);
+          ovl(wrap, { icon: rec ? ['gi:trophy-cup', '#ffd166'] : ['gi:tower-fall', '#ff6b6b'], title: rec ? 'Yangi rekord!' : 'Minora qulab tushdi', big: sc, text: 'qavat · ' + stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: () => begin() });
         }, 900);
         return;
       }
       let nb;
       if (Math.abs(cur.x - top.x) <= 5) {
-        combo++; flash = 0.6;
+        combo++; perfects++; bestCombo = Math.max(bestCombo, combo); flash = 0.6;
         nb = { x: top.x, w: top.w };
         if (combo >= 3) { const grow = Math.min(16, BASEW - nb.w); nb.x -= grow / 2; nb.w += grow; nb.x = Math.max(0, Math.min(W - nb.w, nb.x)); }
         rings.push({ x: nb.x, y: level(i), w: nb.w, life: .6 });
@@ -160,7 +162,7 @@ GAMES.register({
     }
     ctx.on(cv.canvas, 'pointerdown', e => { e.preventDefault(); drop(); });
     ctx.on(window, 'keydown', e => {
-      if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') && !e.repeat) { e.preventDefault(); if (state !== 'over') drop(); }
+      if ((e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') && !e.repeat) { e.preventDefault(); if (state !== 'over') drop(); else if (performance.now() - overAt > 1000) begin(); }
       else if (e.key === 'p' || e.key === 'P') togglePause();
     });
     ctx.on(document, 'visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });

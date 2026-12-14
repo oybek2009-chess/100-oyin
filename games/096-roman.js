@@ -21,7 +21,7 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
 <text x="160" y="136" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="54" letter-spacing="4" fill="url(#roman-gold)" stroke="#7a5320" stroke-width="1">XIV</text>
 <text x="160" y="172" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#ffe2b0" opacity=".7">= 14</text>
 </svg>`,
-  rules: "Rim raqamlari: I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000.\nBelgilar kattadan kichikka yoziladi va qo'shiladi: XVI = 10 + 5 + 1 = 16.\nKichik belgi kattasidan oldin kelsa, ayiriladi: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900.\nBir o'yin — 10 ta savol, sonlar asta-sekin kattalashadi (3999 gacha).\nSavol turlari: Rim raqamini o'qish, sonni Rim raqamida tanlash yoki javobni o'zingiz yozish. Yuqoridagi tugmalar bilan turini tanlash mumkin.\nVariantlarni bosing yoki 1–4 raqamini bosing. Yozish savolida — ekrandagi raqamlar yoki klaviatura, Enter — tekshirish.\nTo'g'ri javob — +10 ball, yozib javob berilgan savol — +15 ball. Rekord — eng ko'p ball.",
+  rules: "Rim raqamlari: I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000.\nBelgilar kattadan kichikka yoziladi va qo'shiladi: XVI = 10 + 5 + 1 = 16.\nKichik belgi kattasidan oldin kelsa, ayiriladi: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900.\nBir o'yin — 10 ta savol, sonlar asta-sekin kattalashadi (3999 gacha).\nSavol turlari: Rim raqamini o'qish, sonni Rim raqamida tanlash yoki javobni o'zingiz yozish. Yuqoridagi tugmalar bilan turini tanlash mumkin.\nVariantlarni bosing yoki 1–4 raqamini bosing. Yozish savolida — ekrandagi raqamlar yoki klaviatura, Enter — tekshirish.\nTo'g'ri javob — +10 ball, yozib javob berilgan savol — +15 ball. To'g'ri javobdan keyin keyingi savol avtomatik ochiladi; xatodan keyin — «Keyingi» yoki Enter.\nOxirida aniqlik, eng uzun seriya, o'rtacha javob vaqti va xatolar ro'yxati ko'rsatiladi. Rekord — eng ko'p ball.",
   start(root, ctx) {
     const MAP = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
     const toR = n => { let s = ''; for (const [v, r] of MAP) while (n >= v) { s += r; n -= v; } return s; };
@@ -156,7 +156,7 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
       return k;
     })(CSS);
 
-    let mode = 'mix', qi, score, streak, answered, cur, typed, results, miss, finished;
+    let mode = 'mix', qi, score, streak, bestStreak = 0, answered, cur, typed, results, miss, finished, qStart = 0, times = [];
     const modeSeg = U.seg([['mix', K.lab('lu:shuffle', ' Aralash')], ['r2a', 'XII → 12'], ['a2r', '12 → XII']], mode, v => { mode = v; reset(); });
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const dots = K.dots(ROUNDS);
@@ -192,7 +192,7 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
       for (const x of d) for (const s of [1, -1]) { const v = n + s * x; if (v >= 1 && v <= 3999 && v !== n) set.add(v); }
       return U.shuffle(U.shuffle([...set]).sort((a, b) => Math.abs(a - n) - Math.abs(b - n)).slice(0, 6)).slice(0, 3);
     }
-    function reset() { K.cancel(); qi = -1; score = 0; streak = 0; results = []; miss = []; finished = false; answered = true; cur = null; next(); }
+    function reset() { K.cancel(); qi = -1; score = 0; streak = 0; bestStreak = 0; times = []; results = []; miss = []; finished = false; answered = true; cur = null; next(); }
     function next() {
       if (!answered || finished) return;
       K.cancel(); // drop a pending auto-advance so it cannot skip the next question
@@ -222,6 +222,7 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
       }
       nextB.style.display = 'none';
       drawScore();
+      qStart = performance.now();
       ctx.status(type === 'in' ? 'Javobni yozing va OK bosing' : 'Javobni tanlang');
     }
     function pick(i) {
@@ -246,9 +247,9 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
       cur.disp.textContent = typed;
     }
     function judge(ok, yours) {
-      results[qi] = ok;
+      results[qi] = ok; times.push(performance.now() - qStart);
       if (ok) {
-        streak++;
+        streak++; bestStreak = Math.max(bestStreak, streak);
         const pts = cur.type === 'in' ? 15 : 10; score += pts;
         ctx.sound('coin'); K.flash(card, 'good'); K.float(card, '+' + pts);
         ctx.status(`To'g'ri! ${cur.r} = ${cur.n}`);
@@ -268,16 +269,18 @@ ${[56,106,206,256].map(x=>`<g transform="translate(${x} 66)"><rect x="-14" y="0"
       const rec = K.record('roman', score);
       area.innerHTML = ''; nextB.style.display = 'none';
       const good = right >= 7;
+      const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1) : '0';
       K.summary(card, {
         icon: right === ROUNDS ? 'lu:trophy' : good ? 'gi:ionic-column' : right >= 4 ? 'lu:thumbs-up' : 'gi:scroll-unfurled',
         title: right === ROUNDS ? 'Imperator darajasi!' : good ? 'Ajoyib natija!' : right >= 4 ? 'Yomon emas!' : 'Mashq qilish kerak',
         text: rec.isNew ? 'Yangi rekord o\'rnatdingiz!' : `Rekord: ${rec.best} ball`,
-        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%']],
+        stats: [['Ball', score, 'acc'], ['To\'g\'ri', `${right}/${ROUNDS}`, 'good'], ['Aniqlik', Math.round(right / ROUNDS * 100) + '%'], ['Eng uzun seriya', bestStreak], ['O\'rtacha vaqt', avg + ' s']],
         miss, again: reset,
       });
       drawScore();
-      if (good || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball!`);
-      else ctx.lose(`${right}/${ROUNDS} to'g'ri. Yana urinib ko'ring!`);
+      // trophy only for a perfect game or a new record; any other score is a neutral ending
+      if (right === ROUNDS || rec.isNew) ctx.win(`${right}/${ROUNDS} to'g'ri — ${score} ball${rec.isNew ? ' (yangi rekord!)' : ''}`);
+      else ctx.done(`${right}/${ROUNDS} to'g'ri — ${score} ball. Rekord: ${rec.best}`);
     }
     reset();
   },

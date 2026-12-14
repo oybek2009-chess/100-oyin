@@ -14,12 +14,14 @@ GAMES.register({
     const COLORS = ['#ff6b6b', '#ff8f5a', '#ffb547', '#ffd95a', '#5ad1a6', '#56b4f0', '#6ea8ff', '#a78bfa', '#f472b6'];
     const PW = { wide: { c: '#6ea8ff', ic: 'lu:move-horizontal' }, multi: { c: '#ff6b9a', ic: 'lu:circle-dot' }, life: { c: '#ff6b6b', ic: 'lu:heart-plus' }, slow: { c: '#5ad1a6', ic: 'lu:snail' } };
     let state = 'idle', level = 1, lives = 3, score = 0, bricks = [], balls = [], drops = [], keys = {}, best = U.best('bricks'), recordBeaten = false;
-    let parts = [], pops = [], shake = 0, t = 0, wideT = 0, slowT = 0, combo = 0;
+    let parts = [], pops = [], shake = 0, t = 0, wideT = 0, slowT = 0, combo = 0, gen = 0, broken = 0, bestCombo = 0;
     const pad = { x: W / 2, w: 86, y: H - 44, glow: 0 };
 
     // ---- UI
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
-    const sb = U.scoreboard();
+    const sb = U.scoreboard(); sb.classList.add('ar-sb4');
+    // 4 stats must fit one row on a 390px phone
+    root.append(U.el('style', { text: '@media (max-width:640px){.ar-sb4{gap:5px;flex-wrap:nowrap;width:100%}.ar-sb4 .score{min-width:0!important;flex:1 1 0;padding:6px 4px!important}.ar-sb4 .score small{white-space:nowrap}.ar-sb4 .score small .icon{display:none}}' }));
     root.append(U.el('div', { class: 'toolbar' }, [pauseBtn, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]), sb);
     const cv = U.canvas(root, W, H), g = cv.ctx, wrap = U.wrapCanvas(cv);
     const hideOv = () => wrap.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -55,7 +57,7 @@ GAMES.register({
       ctx.status(level + '-bosqich · barcha g\'ishtlarni sindiring!');
     }
     function newGame() {
-      level = 1; lives = 3; score = 0; recordBeaten = false; parts = []; pops = []; buildLevel(); state = 'play'; hideOv();
+      gen++; level = 1; lives = 3; score = 0; broken = 0; bestCombo = 0; recordBeaten = false; parts = []; pops = []; buildLevel(); state = 'play'; hideOv();
       pauseBtn.replaceChildren(U.icon('lu:pause'), ' Pauza'); board(); ctx.status("To'pni otish uchun bosing yoki Space");
     }
     function togglePause() {
@@ -67,16 +69,23 @@ GAMES.register({
     }
     function gameOver() {
       state = 'over'; shake = 12; const old = best; if (score > 0) best = U.best('bricks', score); board();
-      const rec = score > 0 && (old == null || score > old);
+      const rec = old != null && score > old, my = gen;
+      const stats = `${level}-bosqich · ${broken} g'isht · eng uzun seriya: ${bestCombo}`;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('O\'yin tugadi. Ochko: ' + score);
-        ovl({ icon: rec ? 'lu:trophy' : 'gi:explosion-rays', title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: level + '-bosqichgacha yetdingiz · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: newGame });
+        if (my !== gen) return;
+        if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats); else ctx.done('O\'yin tugadi. Ochko: ' + score + ' · ' + stats);
+        ovl({ icon: rec ? 'lu:trophy' : 'gi:explosion-rays', title: rec ? 'Yangi rekord!' : 'O\'yin tugadi', big: score, text: stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: newGame });
       }, 600);
     }
     function levelDone() {
       const bonus = 100 * level; score += bonus; state = 'between'; board(); ctx.sound('win');
       pops.push({ x: W / 2, y: H / 2, txt: '+' + bonus, col: '#ffd166', life: 1.4, big: true });
-      ctx.after(() => ovl({ icon: 'lu:party-popper', title: level + '-bosqich tugadi!', big: '+' + bonus, text: 'Keyingi bosqichda g\'ishtlar ko\'proq va to\'p tezroq.', button: 'Keyingi bosqich', onClick: () => { level++; buildLevel(); state = 'play'; hideOv(); board(); ctx.status("To'pni otish uchun bosing"); } }), 500);
+      const my = gen;
+      ctx.after(() => my === gen && state === 'between' && ovl({ icon: 'lu:party-popper', title: level + '-bosqich tugadi!', big: '+' + bonus, text: 'Keyingi bosqichda g\'ishtlar ko\'proq va to\'p tezroq. (Space — davom)', button: 'Keyingi bosqich', onClick: nextLevel }), 500);
+    }
+    function nextLevel() {
+      if (state !== 'between') return;
+      level++; buildLevel(); state = 'play'; hideOv(); board(); ctx.status(level + "-bosqich · to'pni otish uchun bosing");
     }
     function burst(x, y, col, n = 12, sp = 180) {
       for (let i = 0; i < n && parts.length < 220; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: .5 + Math.random() * .5, max: 1, c: col, r: 1.5 + Math.random() * 2.5, sq: Math.random() < .5 }); }
@@ -150,10 +159,10 @@ GAMES.register({
           const ox = Math.min(b.x + b.r - k.x, k.x + BW - (b.x - b.r)), oy = Math.min(b.y + b.r - k.y, k.y + BH - (b.y - b.r));
           if (ox < oy) b.vx = b.x < k.x + BW / 2 ? -Math.abs(b.vx) : Math.abs(b.vx);
           else b.vy = b.y < k.y + BH / 2 ? -Math.abs(b.vy) : Math.abs(b.vy);
-          k.hp--; k.hit = 1; combo++;
+          k.hp--; k.hit = 1; combo++; bestCombo = Math.max(bestCombo, combo);
           addScore(10, k.x + BW / 2, k.y, combo > 2 ? '#ffd166' : '#fff');
           if (k.hp <= 0) {
-            bricks.splice(i, 1); burst(k.x + BW / 2, k.y + BH / 2, k.col, 14); ctx.sound('pop'); shake = Math.max(shake, 3);
+            bricks.splice(i, 1); broken++; burst(k.x + BW / 2, k.y + BH / 2, k.col, 14); ctx.sound('pop'); shake = Math.max(shake, 3);
             if (Math.random() < .14 && drops.length < 3) drops.push({ x: k.x + BW / 2, y: k.y + BH / 2, k: U.pick(['wide', 'wide', 'multi', 'slow', 'life']) });
           } else { ctx.sound('place'); burst(k.x + BW / 2, k.y + BH / 2, '#dfe6ff', 6, 90); }
           if (!bricks.length) { levelDone(); return true; }
@@ -244,7 +253,7 @@ GAMES.register({
     ctx.on(window, 'keydown', e => {
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
       keys[e.key] = true;
-      if (e.key === ' ') { if (state === 'idle' || state === 'over') newGame(); else tap(); }
+      if (e.key === ' ') { if (state === 'idle' || state === 'over') newGame(); else if (state === 'between') { if (wrap.querySelector('.overlay')) nextLevel(); } else tap(); }
       if (e.key === 'p' || e.key === 'P') togglePause();
     });
     ctx.on(window, 'keyup', e => { keys[e.key] = false; });

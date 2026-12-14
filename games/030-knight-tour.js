@@ -11,11 +11,13 @@ So'ng ot yurishi bilan («G» harfi shaklida) yashil nuqtali kataklarga o'ting.
 Har bir katakka faqat bir marta kirish mumkin. Maqsad — barcha kataklarni aylanib chiqish.
 Kataklardagi raqamlar yurish tartibini, chiziq esa otning yo'lini ko'rsatadi.
 Yashil nuqta ichidagi kichik son — o'sha katakdan keyin nechta yo'l qolishini bildiradi (eng kichigini tanlash odatda yaxshi).
-Yordam keyingi yaxshi yurishni ko'rsatadi. «Bekor» — oxirgi yurishni bekor qilish (Ctrl+Z ham).
-Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli.`,
+Yordam joriy holatdan to'liq aylanishga olib boradigan keyingi yurishni ko'rsatadi; agar bu holatdan yechim qolmagan bo'lsa, shuni aytadi.
+«Bekor» — oxirgi yurishni bekor qilish (Ctrl+Z ham), H — yordam.
+Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli (bu taxtalarda har katakdan ham yechim bo'lavermaydi).
+Rekord — eng ko'p aylanilgan kataklar soni; to'liq aylanishda esa eng tez vaqt (yordamsiz).`,
   cover: `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="knight-tour-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d2556"/><stop offset="1" stop-color="#0a0c1c"/></linearGradient><linearGradient id="knight-tour-k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d1"/><stop offset=".55" stop-color="#ffb547"/><stop offset="1" stop-color="#b8700f"/></linearGradient><radialGradient id="knight-tour-gl"><stop offset="0" stop-color="#ffb547" stop-opacity=".5"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient></defs><rect width="320" height="200" fill="url(#knight-tour-bg)"/><g transform="translate(160 100) rotate(-6) translate(-78 -78)"><rect x="-7" y="-7" width="170" height="170" rx="10" fill="#151a38" stroke="#3a4374" stroke-width="2"/><rect width="156" height="156" fill="#2a3160"/><path d="M26 0h26v26h-26zM78 0h26v26h-26zM130 0h26v26h-26zM0 26h26v26h-26zM52 26h26v26h-26zM104 26h26v26h-26zM26 52h26v26h-26zM78 52h26v26h-26zM130 52h26v26h-26zM0 78h26v26h-26zM52 78h26v26h-26zM104 78h26v26h-26zM26 104h26v26h-26zM78 104h26v26h-26zM130 104h26v26h-26zM0 130h26v26h-26zM52 130h26v26h-26zM104 130h26v26h-26z" fill="#20264c"/><polyline points="13,13 39,65 65,117 117,143 143,91 117,39 65,13" fill="none" stroke="#ffb547" stroke-opacity=".75" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="13" cy="13" r="7.5" fill="#38457c" stroke="#ffb547" stroke-opacity=".6"/><text x="13" y="16.5" font-size="10" font-weight="800" fill="#e9ecff" text-anchor="middle" font-family="Segoe UI,Arial">1</text><circle cx="39" cy="65" r="7.5" fill="#38457c" stroke="#ffb547" stroke-opacity=".6"/><text x="39" y="68.5" font-size="10" font-weight="800" fill="#e9ecff" text-anchor="middle" font-family="Segoe UI,Arial">2</text><circle cx="65" cy="117" r="7.5" fill="#38457c" stroke="#ffb547" stroke-opacity=".6"/><text x="65" y="120.5" font-size="10" font-weight="800" fill="#e9ecff" text-anchor="middle" font-family="Segoe UI,Arial">3</text><circle cx="117" cy="143" r="7.5" fill="#38457c" stroke="#ffb547" stroke-opacity=".6"/><text x="117" y="146.5" font-size="10" font-weight="800" fill="#e9ecff" text-anchor="middle" font-family="Segoe UI,Arial">4</text><circle cx="143" cy="91" r="7.5" fill="#38457c" stroke="#ffb547" stroke-opacity=".6"/><text x="143" y="94.5" font-size="10" font-weight="800" fill="#e9ecff" text-anchor="middle" font-family="Segoe UI,Arial">5</text><circle cx="117" cy="39" r="7.5" fill="#38457c" stroke="#ffb547" stroke-opacity=".6"/><text x="117" y="42.5" font-size="10" font-weight="800" fill="#e9ecff" text-anchor="middle" font-family="Segoe UI,Arial">6</text><g fill="#5ad1a6"><circle cx="13" cy="39" r="6"/><circle cx="13" cy="39" r="10" opacity=".25"/><circle cx="91" cy="65" r="6"/><circle cx="91" cy="65" r="10" opacity=".25"/><circle cx="143" cy="39" r="6"/><circle cx="143" cy="39" r="10" opacity=".25"/></g><circle cx="65" cy="13" r="30" fill="url(#knight-tour-gl)"/><g transform="translate(43 -17) scale(1.1)"><ellipse cx="20" cy="37" rx="12" ry="3" fill="#000" opacity=".4"/><path d="M11 35h20l-1.5-4.5c0-5-1.5-9-.5-13 1.5-6-2.5-11-9-12l-1-2.5-2 3-3 1.5-4.5 7 1.5 3 3.5-1.2 3-1.2c.8 3-5 6.2-7.5 11.4z" fill="url(#knight-tour-k)" stroke="#5c3405" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17.5" cy="11.5" r="1.5" fill="#3a2003"/><rect x="9" y="33.5" width="24" height="4" rx="2" fill="url(#knight-tour-k)" stroke="#5c3405" stroke-width="1.5"/></g></g></svg>`,
   start(root, ctx) {
-    let N = 6, order, path, over, tip = -1, hints = 0, secs = 0;
+    let N = 6, order, path, over, tip = -1, hints = 0, secs = 0, gid = 0;
     const KM = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
     const KNIGHT = '<svg viewBox="0 0 40 40" width="80%" height="80%"><defs><linearGradient id="knight-tour-kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d1"/><stop offset=".55" stop-color="#ffb547"/><stop offset="1" stop-color="#b8700f"/></linearGradient></defs><path d="M11 35h20l-1.5-4.5c0-5-1.5-9-.5-13 1.5-6-2.5-11-9-12l-1-2.5-2 3-3 1.5-4.5 7 1.5 3 3.5-1.2 3-1.2c.8 3-5 6.2-7.5 11.4z" fill="url(#knight-tour-kg)" stroke="#5c3405" stroke-width="1.5" stroke-linejoin="round"/><circle cx="17.5" cy="11.5" r="1.5" fill="#3a2003"/><rect x="9" y="33.5" width="24" height="4" rx="2" fill="url(#knight-tour-kg)" stroke="#5c3405" stroke-width="1.5"/></svg>';
     root.append(U.el('style', { text: `
@@ -43,7 +45,7 @@ Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli.`,
     const lbl = (i, t) => [i, U.el('span', { class: 'lbl', text: ' ' + t })];
     root.append(U.el('div', { class: 'toolbar kt-tb' }, [seg, U.el('span', { class: 'sep' }),
       U.el('button', { class: 'btn sm', onclick: undo, title: 'Bekor qilish' }, lbl(U.icon('lu:undo-2'), 'Bekor')),
-      U.el('button', { class: 'btn sm', onclick: showHint, title: 'Yordam' }, lbl(U.icon('lu:lightbulb'), 'Yordam')),
+      U.el('button', { class: 'btn sm', onclick: showHint, title: 'Yordam (H)' }, lbl(U.icon('lu:lightbulb'), 'Yordam')),
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); }, title: 'Qaytadan' }, lbl(U.icon('lu:refresh-cw'), 'Qaytadan'))]));
     const sb = U.scoreboard(); sb.classList.add('kt-sb'); root.append(sb);
     const board = U.el('div', { class: 'kt' });
@@ -52,7 +54,7 @@ Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli.`,
     let cells = [], svg;
 
     function reset() {
-      order = Array(N * N).fill(0); path = []; over = false; tip = -1; hints = 0; secs = 0;
+      order = Array(N * N).fill(0); path = []; over = false; tip = -1; hints = 0; secs = 0; gid++;
       const avail = Math.min((root.clientWidth || innerWidth - 30), 500) - 24;
       const cs = Math.min(64, Math.floor(avail / N));
       board.style.setProperty('--cs', cs + 'px');
@@ -94,12 +96,12 @@ Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli.`,
       drawScore();
     }
     function drawScore() {
-      const b = U.best('knight-' + N);
+      const b = U.best('knight-' + N), bt = U.best('knight-t-' + N);
       sb.set([
         { label: 'Kataklar', value: `${path.length}/${N * N}`, cls: 'p1' },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:timer'), ' Vaqt']), value: U.fmtTime(secs) },
         { label: U.el('span', { class: 'sbl' }, [U.icon('lu:lightbulb'), ' Yordam']), value: hints },
-        { label: U.el('span', { class: 'sbl' }, [U.icon('lu:trophy'), ' Rekord']), value: b != null ? `${b}/${N * N}` : '–', cls: 'best' },
+        { label: U.el('span', { class: 'sbl' }, [U.icon('lu:trophy'), ' Rekord']), value: bt != null ? U.fmtTime(bt) : b != null ? `${b}/${N * N}` : '–', cls: 'best' },
       ]);
     }
     function click(i) {
@@ -115,8 +117,14 @@ Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli.`,
       if (path.length === N * N) {
         over = true;
         U.best('knight-' + N, path.length, true);
+        const oldT = U.best('knight-t-' + N), bt = hints ? oldT : U.best('knight-t-' + N, secs, false);
         path.forEach((i, k) => { cells[i].style.animationDelay = k * 25 + 'ms'; cells[i].classList.add('win'); });
-        ctx.after(() => { drawScore(); ctx.win(`Barcha ${N * N} katak aylanib chiqildi! ${U.fmtTime(secs)}`); if (old !== N * N) ctx.toast('Yangi rekord!'); }, Math.min(N * N * 25, 1200));
+        const my = gid;
+        ctx.after(() => {
+          if (my !== gid || !over) return;
+          drawScore(); ctx.win(`Barcha ${N * N} katak aylanib chiqildi! ${U.fmtTime(secs)}` + (hints ? ` · ${hints} ta yordam` : ''));
+          if (old !== N * N || (!hints && bt === secs && oldT !== secs)) ctx.toast('Yangi rekord!');
+        }, Math.min(N * N * 25, 1200));
       } else if (!moves(cur).length) {
         over = true; board.classList.add('stuck');
         const nb = U.best('knight-' + N, path.length, true);
@@ -131,18 +139,40 @@ Taxta: 5×5 dan 8×8 gacha. 5×5 va 7×7 da burchakdan boshlash ishonchli.`,
       cells.forEach(c => { c.classList.remove('win'); c.style.animationDelay = ''; });
       ctx.sound('click'); draw(); ctx.status(path.length ? `Kataklar: ${path.length}/${N * N}` : 'Otni qo\'yish uchun istalgan katakni bosing');
     }
+    // Backtracking search (Warnsdorff order) for a full tour that continues the current path.
+    // Returns the next square, null if no tour exists from here, undefined if the search gave up.
+    function solveNext(limit) {
+      const ord = order.slice(), total = N * N; let steps = 0, first;
+      // odd boards: a knight alternates colours, so a full tour must start on the majority colour
+      if (N % 2 && ((path[0] / N | 0) + path[0] % N) % 2) return null;
+      const nb = i => { const r = i / N | 0, c = i % N, out = []; for (const [dr, dc] of KM) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < N && cc >= 0 && cc < N && !ord[rr * N + cc]) out.push(rr * N + cc); } return out; };
+      const rec = (cur, k) => {
+        if (k === total) return true;
+        if (++steps > limit) throw 0;
+        const ms = nb(cur).map(m => { ord[m] = 1; const d = nb(m).length; ord[m] = 0; return [d, m]; }).sort((a, b) => a[0] - b[0]);
+        for (const [, m] of ms) { ord[m] = k + 1; if (rec(m, k + 1)) { if (k === path.length) first = m; return true; } ord[m] = 0; }
+        return false;
+      };
+      try { return rec(path[path.length - 1], path.length) ? first : null; } catch (e) { return undefined; }
+    }
     function showHint() {
       if (over) return;
-      if (!path.length) { tip = 0; cells[0].dataset.n = ''; hints++; draw(); ctx.status('Yordam: burchakdan boshlang'); return; }
+      if (!path.length) { tip = 0; cells[0].dataset.n = ''; hints++; draw(); ctx.sound('coin'); ctx.status('Yordam: burchakdan boshlang'); return; }
       const ms = moves(path[path.length - 1]);
       if (!ms.length) return;
+      const sure = solveNext(N <= 6 ? 400000 : 150000);
+      if (sure === null) { tip = -1; hints++; draw(); ctx.sound('error'); ctx.status('Bu holatdan barcha kataklarni aylanib bo\'lmaydi — «Bekor» bilan bir necha yurish ortga qayting'); return; }
+      if (sure != null) { tip = sure; hints++; ctx.sound('coin'); draw(); ctx.status('Yordam: to\'q sariq nuqtali katakka yuring'); return; }
       let best = null, bd = 99;
       for (const m of U.shuffle(ms.slice())) { const d = onward(m); if (d < bd || (d === bd && d === 0 && path.length + 1 === N * N)) { bd = d; best = m; } }
       // avoid dead ends unless it is the final square
       if (bd === 0 && path.length + 1 < N * N) { const alt = ms.find(m => onward(m) > 0); if (alt != null) best = alt; }
-      tip = best; hints++; ctx.sound('coin'); draw();
+      tip = best; hints++; ctx.sound('coin'); draw(); ctx.status('Yordam: to\'q sariq nuqtali katak — eng kam davomli yo\'l');
     }
-    ctx.on(window, 'keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } });
+    ctx.on(window, 'keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'h' || e.key === 'H')) showHint();
+    });
     reset();
   },
 });

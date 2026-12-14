@@ -10,7 +10,7 @@ GAMES.register({
   rules: "«Boshlash» ni bosing — panel qizil bo'ladi. Kuting!\nPanel yashil bo'lishi bilan iloji boricha tez bosing.\nYashildan oldin bossangiz — «Juda erta!» va o'sha urinish qaytadan boshlanadi.\nJami 5 ta urinish; natija — ularning o'rtachasi. Kamroq millisekund — yaxshiroq.\nSichqoncha yoki barmoq: panelni bosing.\nKlaviatura: Space yoki Enter.",
   start(root, ctx) {
     const ROUNDS = 5;
-    let state = 'idle', times = [], goAt = 0, token = 0, best = U.best('reaction', null), lastMs = null;
+    let state = 'idle', times = [], goAt = 0, token = 0, best = U.best('reaction', null), lastMs = null, earlies = 0;
 
     root.append(U.el('style', { text: `
       @media (max-width:640px){.sb4{gap:6px}.sb4 .score{min-width:72px;padding:6px 8px}.sb4 .score b{font-size:18px}}
@@ -82,9 +82,9 @@ GAMES.register({
     }
     function press() {
       if (state === 'done' && performance.now() - goAt < 700) return;
-      if (state === 'idle' || state === 'done') { times = []; lastMs = null; ctx.sound('click'); arm(); return; }
+      if (state === 'idle' || state === 'done') { times = []; lastMs = null; earlies = 0; ctx.sound('click'); arm(); return; }
       if (state === 'wait') {
-        token++; ctx.sound('error'); show('early', 'lu:octagon-alert', 'Juda erta!', 'Yashilni kuting. Qayta urinish uchun bosing.');
+        token++; earlies++; ctx.sound('error'); show('early', 'lu:octagon-alert', 'Juda erta!', 'Yashilni kuting. Qayta urinish uchun bosing.');
         panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
         ctx.status('Juda erta! Yashilni kuting.'); return;
       }
@@ -95,11 +95,12 @@ GAMES.register({
         if (times.length >= ROUNDS) {
           const a = avg(), old = best;
           best = U.best('reaction', a, false);
-          const rec = old == null || a < old;
-          show('done', rec ? 'lu:trophy' : 'lu:timer', `${a} ms`, `${verdict(a)} · Rekord: ${best} ms`, "Qayta o'ynash");
+          const rec = old != null && a < old;
+          const stats = `eng tez: ${Math.min(...times)} ms · eng sekin: ${Math.max(...times)} ms · erta bosish: ${earlies}`;
+          show('done', rec ? 'lu:trophy' : 'lu:timer', `${a} ms`, `${verdict(a)} · ${stats} · Rekord: ${best} ms`, "Qayta o'ynash");
           big.classList.add('pop');
-          if (rec) { ctx.win(`Yangi rekord: ${a} ms!`); ctx.toast('Yangi rekord!'); }
-          else ctx.lose(`Natija: ${a} ms · Rekord: ${best} ms`);
+          if (rec) { ctx.win(`Yangi rekord: ${a} ms! ${stats}`); ctx.toast('Yangi rekord!', 2000, 'lu:trophy'); }
+          else ctx.done(`O'rtacha: ${a} ms (${verdict(a).toLowerCase()}) · ${stats}`, 'lu:timer');
         } else {
           show('shown', vIcon(ms), `${ms} ms`, `${verdict(ms)} · Keyingisi uchun bosing`);
           ctx.status(`Urinish ${times.length}/${ROUNDS}: ${ms} ms`);

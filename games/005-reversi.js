@@ -20,14 +20,14 @@ GAMES.register({
       -20, -50, -2, -2, -2, -2, -50, -20,
       100, -20, 10, 5, 5, 10, -20, 100];
     const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-    let b, turn, over, vsAI = true, last = -1, busy = false, hover = -1, hist = [], dirty = true;
+    let b, turn, over, vsAI = true, last = -1, busy = false, hover = -1, hist = [], dirty = true, gid = 0;
     const anims = new Map(); // idx -> {from,to,t0,pop}
     const tally = { 1: 0, '-1': 0, D: 0 };
 
     // ---------- UI ----------
     const wrap = U.el('div', { class: 'g-reversi', style: 'display:flex;flex-direction:column;align-items:center;gap:14px;width:100%' });
     wrap.append(U.el('style', { text: `
-      .g-reversi canvas{background:#5b3814!important;border:1px solid #3a2410!important;border-radius:16px!important;box-shadow:var(--sh-2)!important;width:min(100%,${W}px)!important;cursor:pointer}
+      .g-reversi canvas{background:#5b3814!important;border:1px solid #3a2410!important;border-radius:16px!important;box-shadow:var(--sh-2)!important;cursor:pointer}
       .g-reversi .score.p1 small i{background:radial-gradient(circle at 35% 30%,#6b6f7c,#15171f 70%);box-shadow:0 0 0 1px #6c7399}
       .g-reversi .score.p2 small i{background:radial-gradient(circle at 35% 30%,#fff,#c9cad4 75%)}
     ` }));
@@ -99,7 +99,7 @@ GAMES.register({
     const nm = p => vsAI ? (p === 1 ? 'Siz' : 'Kompyuter') : (p === 1 ? 'Qora' : 'Oq');
     const sq = i => 'abcdefgh'[i & 7] + ((i >> 3) + 1);
     function reset() {
-      b = new Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1;
+      gid++; b = new Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1;
       turn = 1; over = false; last = -1; busy = false; hist = []; anims.clear(); dirty = true; upd();
       ctx.status(vsAI ? 'Sizning navbatingiz (qora)' : 'Navbat: Qora');
     }
@@ -110,7 +110,7 @@ GAMES.register({
         { label: vsAI ? 'Kompyuter (oq)' : 'Oq', value: count(-1), cls: 'p2', active: !over && turn === -1 },
       ]);
       undoBtn.disabled = !hist.length || busy;
-      hintTx.textContent = (last >= 0 ? `Oxirgi yurish: ${sq(last)} · ` : '') + `Bo'sh kataklar: ${64 - count(1) - count(-1)}` + (tally.D ? ` · Durang: ${tally.D}` : '');
+      hintTx.textContent = (last >= 0 ? `Oxirgi yurish: ${sq(last)} · ` : '') + `Bo'sh kataklar: ${64 - count(1) - count(-1)}` + (!over && !busy ? ` · Mumkin yurishlar: ${movesOf(b, turn).length}` : '') + (tally.D ? ` · Durang: ${tally.D}` : '');
       if (over) return;
       const base = vsAI ? (turn === 1 ? 'Sizning navbatingiz (qora)' : 'Kompyuter o\'ylayapti…') : 'Navbat: ' + (turn === 1 ? 'Qora' : 'Oq');
       ctx.status(note ? note + ' · ' + base : base);
@@ -135,7 +135,7 @@ GAMES.register({
         turn = -turn;
       }
       dirty = true; upd(note);
-      if (vsAI && turn === -1) { busy = true; upd(note); ctx.after(() => { busy = false; move(aiMove(-1)); }, 520); }
+      if (vsAI && turn === -1) { busy = true; upd(note); const my = gid; ctx.after(() => { if (my !== gid) return; busy = false; move(aiMove(-1)); }, 520); }
     }
     function move(i) {
       hist.push({ b: b.slice(), turn, last });

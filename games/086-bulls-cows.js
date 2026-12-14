@@ -25,7 +25,7 @@ ${['4','7','1','9'].map((d,i)=>`<g transform="translate(${72+i*46} 124)"><rect w
 </g>
 <g transform="translate(116 186)"><circle r="6" fill="#ffb547"/><circle cx="16" r="6" fill="#ffb547"/><circle cx="40" r="6" fill="#6ea8ff"/><circle cx="56" r="6" fill="#2a3156"/><circle cx="72" r="6" fill="#2a3156"/></g>
 </svg>`,
-  rules: "Kompyuter 4 xonali (yoki 3 xonali) son o'ylaydi: barcha raqamlari har xil, 0 bilan boshlanishi ham mumkin.\nSiz har xil raqamlardan iborat taxmin kiritasiz va «Tekshirish» ni bosasiz.\nBuqa — raqam sonda bor va o'z joyida turibdi.\nSigir — raqam sonda bor, lekin boshqa joyda.\nMisol: son 1234, taxmin 1324 → 2 buqa (1 va 4), 2 sigir (3 va 2).\nHamma raqam buqa bo'lsa — g'alaba! Barcha taxminlar jadvalda saqlanadi.\nKiritish: raqam tugmalari yoki klaviatura, ⌫/Backspace — o'chirish, Enter — tekshirish.\n«Taslim» — sonni ochadi. Rekord — eng kam urinishlar soni (har uzunlik uchun alohida).",
+  rules: "Kompyuter 4 xonali (yoki 3 xonali) son o'ylaydi: barcha raqamlari har xil, 0 bilan boshlanishi ham mumkin.\nSiz har xil raqamlardan iborat taxmin kiritasiz va «Tekshirish» ni bosasiz.\nBuqa — raqam sonda bor va o'z joyida turibdi.\nSigir — raqam sonda bor, lekin boshqa joyda.\nMisol: son 1234, taxmin 1324 → 2 buqa (1 va 4), 2 sigir (3 va 2).\nHamma raqam buqa bo'lsa — g'alaba! Barcha taxminlar jadvalda saqlanadi, bir xil taxmin ikki marta sanalmaydi.\n«Variant» — barcha javoblarga mos keladigan sonlar soni. U qanchalik tez kamaysa, taxminlaringiz shunchalik yaxshi.\nKiritish: raqam tugmalari yoki klaviatura, ⌫/Backspace — o'chirish, Enter — tekshirish; o'yin tugagach — yangi son.\n«Taslim» — sonni ochadi. Rekord — eng kam urinishlar soni (har uzunlik uchun alohida).",
   start(root, ctx) {
     const CSS = `
 .bc-slots{display:flex;gap:10px;justify-content:center}
@@ -171,9 +171,15 @@ ${['4','7','1','9'].map((d,i)=>`<g transform="translate(${72+i*46} 124)"><rect w
       return k;
     })(CSS);
 
-    let LEN = 4, secret, typed, tries, over, hist;
+    let LEN = 4, secret, typed, tries, over, hist, cands = 0;
     const lenSeg = U.seg([['3', '3 xonali'], ['4', '4 xonali']], '4', v => { LEN = +v; reset(); });
-    const giveB = U.el('button', { class: 'btn sm', onclick: () => giveUp() }, K.lab('lu:flag', ' Taslim'));
+    const giveB = U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); giveUp(); } }, K.lab('lu:flag', ' Taslim'));
+    const score = (g, s) => { let b = 0, c = 0; for (let i = 0; i < g.length; i++) { if (g[i] === s[i]) b++; else if (s.includes(g[i])) c++; } return { b, c }; };
+    // all numbers of LEN different digits (leading zero allowed)
+    const all = n => { const out = []; const rec = p => { if (p.length === n) return out.push(p); for (let d = 0; d < 10; d++) if (!p.includes(d)) rec(p + d); }; rec(''); return out; };
+    const POOL = { 3: all(3), 4: all(4) };
+    // how many secrets are still consistent with every answer so far
+    const countCands = () => POOL[LEN].filter(s => hist.every(h => { const r = score(h.g, s); return r.b === h.b && r.c === h.c; })).length;
     const sb = U.scoreboard(); sb.classList.add('qk-sb');
     const slots = U.el('div', { class: 'bc-slots' });
     const msg = U.el('div', { class: 'qk-lbl', text: 'Sizning taxminingiz' });
@@ -185,7 +191,7 @@ ${['4','7','1','9'].map((d,i)=>`<g transform="translate(${72+i*46} 124)"><rect w
     pad.append(U.el('div', { class: 'krow' }, [mkKey('⌫ O\'chirish', 'del', () => key('⌫')), mkKey('✓ Tekshirish', 'go', () => key('OK'))]));
     const rows = U.el('div', { class: 'bc-rows' });
     const hist$ = U.el('div', { class: 'bc-hist' }, [U.el('h4', {}, [U.el('span', { text: '#' }), U.el('span', { text: 'Taxmin' }), U.el('span', {}, K.lab('gi:bull-horns', ' Buqa')), U.el('span', {}, K.lab('gi:cow', ' Sigir'))]), rows]);
-    root.append(U.el('div', { class: 'toolbar' }, [lenSeg, giveB, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi son'))]), sb,
+    root.append(U.el('div', { class: 'toolbar' }, [lenSeg, giveB, U.el('button', { class: 'btn sm', onclick: e => { e.currentTarget.blur(); ctx.sound('click'); reset(); } }, K.lab('lu:rotate-ccw', ' Yangi son'))]), sb,
       U.el('div', { class: 'bc-main' }, [U.el('div', { class: 'bc-left' }, [card, pad]), hist$]));
 
     ctx.on(window, 'keydown', e => {
@@ -196,7 +202,7 @@ ${['4','7','1','9'].map((d,i)=>`<g transform="translate(${72+i*46} 124)"><rect w
     const recId = () => 'bulls-cows' + (LEN === 4 ? '' : '-3');
     function reset() {
       secret = U.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, LEN).join('');
-      typed = ''; tries = 0; over = false; hist = []; giveB.disabled = false;
+      typed = ''; tries = 0; over = false; hist = []; giveB.disabled = false; cands = POOL[LEN].length;
       card.className = 'qk-card'; msg.textContent = 'Sizning taxminingiz';
       draw(); ctx.status(`${LEN} ta har xil raqam kiriting`);
     }
@@ -206,6 +212,7 @@ ${['4','7','1','9'].map((d,i)=>`<g transform="translate(${72+i*46} 124)"><rect w
         { label: K.sl('lu:hash', ' Urinish'), value: tries },
         { label: K.sl('gi:bull-horns', ' Buqa'), value: last ? last.b : '—' },
         { label: K.sl('gi:cow', ' Sigir'), value: last ? last.c : '—' },
+        { label: K.sl('lu:list-filter', ' Variant'), value: over ? 1 : cands },
         { label: K.sl('lu:trophy', ' Rekord'), value: U.best(recId()) ?? '—', cls: 'best' },
       ]);
       slots.innerHTML = '';
@@ -227,27 +234,30 @@ ${['4','7','1','9'].map((d,i)=>`<g transform="translate(${72+i*46} 124)"><rect w
       if (k === '⌫') typed = typed.slice(0, -1);
       else if (k === 'OK') {
         if (typed.length < LEN) { ctx.status(`${LEN} ta raqam kiriting`); ctx.sound('error'); K.flash(card, 'bad'); return; }
-        let b = 0, c = 0;
-        for (let i = 0; i < LEN; i++) { if (typed[i] === secret[i]) b++; else if (secret.includes(typed[i])) c++; }
-        tries++; hist.push({ g: typed, b, c }); typed = '';
+        if (hist.some(h => h.g === typed)) { ctx.status(`${typed} ni allaqachon tekshirgansiz`); ctx.sound('error'); K.flash(card, 'bad'); typed = ''; draw(); return; }
+        const { b, c } = score(typed, secret);
+        const g = typed, before = cands;
+        tries++; hist.push({ g, b, c }); typed = ''; cands = countCands();
         if (b === LEN) {
           over = true; giveB.disabled = true;
           const rec = K.record(recId(), tries, false);
           msg.textContent = 'Topdingiz!'; ctx.sound('coin'); K.flash(card, 'good');
           draw();
-          ctx.win(`Topdingiz: ${secret}! ${tries} ta urinishda${rec.isNew ? ' — yangi rekord!' : ''}`);
+          ctx.win(`Topdingiz: ${secret}! ${tries} ta urinishda${rec.isNew ? ' — yangi rekord' : ''}. Enter — yangi son`);
           return;
         }
         ctx.sound(b || c ? 'flip' : 'click');
         K.flash(rows, '');
-        ctx.status(`${tries}-urinish: ${b} buqa, ${c} sigir`);
+        // warn when the guess could not have been the secret (wasted information)
+        const useless = before === cands;
+        ctx.status(`${tries}-urinish: ${b} buqa, ${c} sigir. ${cands === 1 ? 'Endi faqat bitta variant qoldi!' : `Mumkin variantlar: ${cands}`}${useless ? ' (bu taxmin yangi ma\'lumot bermadi)' : ''}`);
       } else if (typed.length < LEN && !typed.includes(k)) { typed += k; ctx.sound('click'); }
       draw();
     }
     function giveUp() {
       if (over) return;
       over = true; giveB.disabled = true; msg.textContent = 'Yashirin son';
-      draw(); ctx.lose(`Taslim bo'ldingiz. Son: ${secret}`);
+      draw(); ctx.lose(`Taslim bo'ldingiz. Son: ${secret}${tries ? ` (${tries} ta urinishdan keyin)` : ''}. Enter — yangi son`);
     }
     reset();
   },

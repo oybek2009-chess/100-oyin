@@ -13,7 +13,7 @@ GAMES.register({
     const WORDS = ("olma kitob maktab daraxt quyosh yulduz shamol yomg'ir bahor kuz qish daryo tog' dengiz osmon bulut gul non suv choy uy eshik deraza stol qalam daftar o'qituvchi o'quvchi do'st oila ona ota aka opa uka singil bola shahar qishloq ko'cha bozor mashina poyezd samolyot velosiped futbol o'yin musiqa qo'shiq rasm til so'z javob savol vaqt soat kun tun ertalab kechqurun bugun ertaga yaxshi chiroyli katta kichik tez sekin issiq sovuq yangi eski baxt bilim mehnat g'alaba yo'l ko'prik bog' meva uzum anor qovun tarvuz sabzi piyoz palov somsa lag'mon Toshkent Samarqand Buxoro Xiva Farg'ona Navoiy kompyuter telefon gazeta jurnal kutubxona bayram tabiat hayvon qush baliq ot sigir qo'y echki tulki bo'ri ayiq sher").split(' ');
     const norm = s => s.toLowerCase().replace(/[ʻʼ’‘`´]/g, "'").trim();
     let state = 'idle', words = [], score = 0, lives = 3, spawnT = 0, t = 0, typed = 0, correct = 0, chars = 0, prevLen = 0;
-    let parts = [], pops = [], beams = [], shake = 0, recordToast = false, best = U.best('typing'), tt = 0;
+    let parts = [], pops = [], beams = [], shake = 0, recordToast = false, best = U.best('typing'), tt = 0, gen = 0, missedW = 0, longest = '';
 
     const sb = U.scoreboard(); sb.classList.add('sb4');
     root.append(U.el('style', { text: '.sblbl{display:inline-flex;align-items:center;gap:5px}.sb4 .score.p4 b{display:flex;gap:3px;align-items:center;min-height:28px}.sb4 .score.p4 b .icon:not(.off) svg *{fill:currentColor}@media (max-width:640px){.sb4 .sblbl .icon{display:none}.sb4 .score.p4 b{gap:1px}}.sb4 .score.p4 b .icon{color:#ff6b9a;filter:drop-shadow(0 0 5px rgba(255,107,154,.6))}.sb4 .score.p4 b .icon.off{color:#4a4f70;filter:none}@media (max-width:640px){.sb4{gap:6px}.sb4 .score{min-width:72px;padding:6px 10px}.sb4 .score b{font-size:20px}}' }));
@@ -42,7 +42,7 @@ GAMES.register({
       for (let i = 0; i < 3; i++) hb.append(U.icon('lu:heart', { size: 17, cls: i < lives ? '' : 'off' }));
     }
     function newGame() {
-      words = []; parts = []; pops = []; beams = []; score = 0; lives = 3; spawnT = 0; t = 0; typed = 0; correct = 0; chars = 0; prevLen = 0; recordToast = false;
+      gen++; missedW = 0; longest = ''; words = []; parts = []; pops = []; beams = []; score = 0; lives = 3; spawnT = 0; t = 0; typed = 0; correct = 0; chars = 0; prevLen = 0; recordToast = false;
       input.value = ''; state = 'play'; setPause(false);
       wrap.querySelectorAll('.overlay').forEach(o => o.remove());
       input.focus(); ctx.status("Yozing! So'zlar pastga yetmasin."); board();
@@ -69,10 +69,11 @@ GAMES.register({
     function end() {
       state = 'over'; input.blur(); shake = 12;
       const old = best; if (score > 0) best = U.best('typing', score);
-      const rec = score > 0 && (old == null || score > old);
+      const rec = old != null && score > old, my = gen;
+      const stats = `${wpm()} WPM · aniqlik ${acc()}% · vaqt ${U.fmtTime(t)}${longest ? ' · eng uzun so\'z: ' + longest : ''}`;
       board();
-      if (rec) ctx.win(`Yangi rekord: ${score} so'z!`); else ctx.lose(`O'yin tugadi! ${score} so'z · ${wpm()} WPM`);
-      ctx.after(() => ovl({ title: rec ? 'Yangi rekord!' : "O'yin tugadi", big: score + " so'z", text: `${wpm()} WPM · Aniqlik ${acc()}% · Rekord: ${best ?? '—'}`, button: "Qayta o'ynash", onClick: newGame }, rec ? 'gi:trophy' : 'gi:keyboard', rec ? '#ffd166' : '#6ea8ff'), 500);
+      if (rec) ctx.win(`Yangi rekord: ${score} so'z! ${stats}`); else ctx.done(`O'yin tugadi! ${score} so'z · ${stats}`, 'lu:keyboard');
+      ctx.after(() => my === gen && state === 'over' && ovl({ title: rec ? 'Yangi rekord!' : "O'yin tugadi", big: score + " so'z", text: `${stats} · Rekord: ${best ?? '—'}`, button: "Qayta o'ynash", onClick: newGame }, rec ? 'gi:trophy' : 'gi:keyboard', rec ? '#ffd166' : '#6ea8ff'), 500);
     }
     function onInput() {
       if (state === 'idle') { const v = input.value; newGame(); input.value = v; }
@@ -88,7 +89,7 @@ GAMES.register({
       prevLen = input.value.length;
       const i = words.findIndex(w => w.n === v);
       if (i >= 0) {
-        const w = words.splice(i, 1)[0]; score++; chars += w.n.length + 1;
+        const w = words.splice(i, 1)[0]; score++; chars += w.n.length + 1; if (w.text.length > longest.length) longest = w.text;
         const cx = w.x + w.w / 2;
         beams.push({ x: cx, y: w.y, life: .25 });
         burst(cx, w.y, `hsl(${w.hue},90%,70%)`, 22, 170);

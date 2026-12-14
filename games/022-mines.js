@@ -18,7 +18,8 @@ Rekord — har bir o'lcham uchun eng tez vaqt. Klaviatura: F — bayroq rejimi, 
     const NUMC = ['', '#6ea8ff', '#5ad1a6', '#ff6b6b', '#c39bff', '#ffb547', '#4fd6e0', '#f2f4ff', '#9aa0c3'];
     const FLAG = '<svg viewBox="0 0 24 24" width="66%"><path d="M7 3v18" stroke="#e8eaf6" stroke-width="2.2" stroke-linecap="round"/><path d="M8 4h10l-3 4 3 4H8z" fill="#ff5b6b" stroke="#ff9aa5" stroke-width=".8" stroke-linejoin="round"/><path d="M4.5 21h7" stroke="#c9cde6" stroke-width="2.2" stroke-linecap="round"/></svg>';
     const MINE = '<svg viewBox="0 0 24 24" width="70%"><g stroke="#1a1d2e" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v19M2.5 12h19M5.3 5.3l13.4 13.4M18.7 5.3L5.3 18.7"/></g><circle cx="12" cy="12" r="6.3" fill="#1a1d2e"/><circle cx="9.8" cy="9.8" r="1.9" fill="#fff" opacity=".8"/></svg>';
-    let size = 'kichik', R, C, M, mine, open, flag, cnt, first, over, secs, flagMode = false, cells;
+    let size = 'kichik', R, C, M, mine, open, flag, cnt, first, over, secs, flagMode = false, cells, gid = 0;
+    const later = (fn, ms) => { const my = gid; ctx.after(() => { if (my === gid) fn(); }, ms); };
 
     root.append(U.el('style', { text: `
       .sbl{display:inline-flex;align-items:center;gap:3px}.sbl .icon{opacity:.85}.score small:has(.sbl)>i{display:none}.score.p1 .sbl .icon{color:var(--p1)}.score.p2 .sbl .icon{color:var(--p2)}.score.p3 .sbl .icon{color:var(--p3)}.score.p4 .sbl .icon{color:var(--p4)}.score.best .sbl .icon{color:#ffd166}
@@ -55,7 +56,7 @@ Rekord — har bir o'lcham uchun eng tez vaqt. Klaviatura: F — bayroq rejimi, 
     const sb = U.scoreboard(); sb.classList.add('mn-sb'); root.append(sb);
     const board = U.el('div', { class: 'mn' });
     root.append(U.el('div', { class: 'mn-scroll' }, [board]),
-      U.el('div', { class: 'hint-text', text: 'O\'ng tugma yoki bosib turish — bayroq · raqamni bosish — atrofini ochish' }));
+      U.el('div', { class: 'hint-text', text: 'O\'ng tugma yoki bosib turish — bayroq · raqamni bosish — atrofini ochish · F — bayroq rejimi, R — yangi o\'yin' }));
     board.addEventListener('contextmenu', e => e.preventDefault());
 
     function paintFlagBtn() {
@@ -71,7 +72,7 @@ Rekord — har bir o'lcham uchun eng tez vaqt. Klaviatura: F — bayroq rejimi, 
     function reset() {
       [R, C, M] = SIZES[size];
       mine = Array(R * C).fill(false); open = Array(R * C).fill(false); flag = Array(R * C).fill(false); cnt = Array(R * C).fill(0);
-      first = true; over = false; secs = 0;
+      first = true; over = false; secs = 0; gid++;
       const avail = Math.min((root.clientWidth || window.innerWidth - 30), 620) - 16;
       const gap = C > 12 ? 1 : 2;
       const cs = Math.max(18, Math.min(40, Math.floor((avail - 14 - gap * (C - 1)) / C)));
@@ -85,7 +86,7 @@ Rekord — har bir o'lcham uchun eng tez vaqt. Klaviatura: F — bayroq rejimi, 
         el.addEventListener('pointerdown', e => {
           if (e.pointerType === 'mouse') return;
           long = false; clearTimeout(lp);
-          lp = setTimeout(() => { long = true; if (navigator.vibrate) navigator.vibrate(25); act(i, true, true); }, 380);
+          const myG = gid; lp = setTimeout(() => { if (myG !== gid || !ctx.alive) return; long = true; if (navigator.vibrate) navigator.vibrate(25); act(i, true, true); }, 380);
         });
         const cancel = () => clearTimeout(lp);
         el.addEventListener('pointerup', cancel); el.addEventListener('pointerleave', cancel); el.addEventListener('pointercancel', cancel);
@@ -167,10 +168,12 @@ Rekord — har bir o'lcham uchun eng tez vaqt. Klaviatura: F — bayroq rejimi, 
       for (let j = 0; j < R * C; j++) if (mine[j] && !boom.includes(j) && !flag[j]) rest.push(j);
       const b0 = boom[0], br = b0 / C | 0, bc = b0 % C;
       rest.sort((a, b) => Math.hypot((a / C | 0) - br, a % C - bc) - Math.hypot((b / C | 0) - br, b % C - bc));
-      rest.forEach((j, k) => ctx.after(() => { cells[j].className = 'mn-c mine'; cells[j].innerHTML = MINE; if (k % 4 === 0) ctx.sound('tick'); }, 120 + k * 40));
+      rest.forEach((j, k) => later(() => { cells[j].className = 'mn-c mine'; cells[j].innerHTML = MINE; if (k % 4 === 0) ctx.sound('tick'); }, 120 + k * 40));
       for (let j = 0; j < R * C; j++) if (flag[j] && !mine[j]) drawCell(j);
       drawScore();
-      ctx.after(() => ctx.lose('Mina portladi! Yana urinib ko\'ring'), 250 + Math.min(rest.length * 40, 900));
+      let safeOpen = 0; for (let j = 0; j < R * C; j++) if (open[j] && !mine[j]) safeOpen++;
+      const pct = Math.floor(safeOpen / (R * C - M) * 100);
+      later(() => ctx.lose(`Mina portladi! ${pct}% maydon ochilgan edi (${U.fmtTime(secs)}). Yana urinib ko'ring`), 250 + Math.min(rest.length * 40, 900));
     }
     function winGame() {
       over = true;
@@ -179,9 +182,9 @@ Rekord — har bir o'lcham uchun eng tez vaqt. Klaviatura: F — bayroq rejimi, 
       cells.forEach((el, j) => { if (open[j]) { el.style.animationDelay = ((j / C | 0) + j % C) * 25 + 'ms'; el.classList.remove('rev'); el.classList.add('win'); } });
       const old = U.best('mines-' + size);
       const b = U.best('mines-' + size, secs, false);
-      ctx.after(() => {
+      later(() => {
         drawScore();
-        ctx.win(`Barcha minalar topildi! Vaqt: ${U.fmtTime(secs)}`);
+        ctx.win(`Barcha minalar topildi! Vaqt: ${U.fmtTime(secs)}` + (b === secs && old !== secs ? ' — yangi rekord!' : ''));
         if (b === secs && old !== secs) ctx.toast('Yangi rekord!');
       }, 500);
     }

@@ -13,13 +13,15 @@ GAMES.register({
     const DCOL = ['#5ad1a6', '#56b4f0', '#a78bfa', '#f472b6', '#ffb547'];
     let state = 'idle', ship = { x: W / 2, y: H - 64, tilt: 0 }, bullets = [], ebullets = [], drones = [], parts = [], rings = [], pops = [];
     let wave = 0, score = 0, lives = 3, fireT = 0, inv = 0, keys = {}, firing = false, auto = false, targetX = null, waveT = 0, sway = 0, shake = 0, t = 0, flash = 0;
-    let best = U.best('star-shooter'), recordBeaten = false;
+    let best = U.best('star-shooter'), recordBeaten = false, gen = 0, shots = 0, hits = 0, kills = 0;
     const layers = [0, 1, 2].map(l => Array.from({ length: 30 + l * 20 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: [18, 45, 110][l], r: [0.8, 1.2, 1.8][l], a: [.35, .6, .9][l] })));
 
     // ---- UI
     const pauseBtn = U.el('button', { class: 'btn sm', onclick: () => togglePause() }, [U.icon('lu:pause'), ' Pauza']);
     const autoSeg = U.seg([[false, [U.icon('lu:crosshair'), ' Qo\'lda']], [true, [U.icon('lu:zap'), ' Avto-o\'q']]], false, v => { auto = v; });
-    const sb = U.scoreboard();
+    const sb = U.scoreboard(); sb.classList.add('ar-sb4');
+    // 4 stats must fit one row on a 390px phone
+    root.append(U.el('style', { text: '@media (max-width:640px){.ar-sb4{gap:5px;flex-wrap:nowrap;width:100%}.ar-sb4 .score{min-width:0!important;flex:1 1 0;padding:6px 4px!important}.ar-sb4 .score small{white-space:nowrap}.ar-sb4 .score small .icon{display:none}}' }));
     root.append(U.el('div', { class: 'toolbar' }, [autoSeg, pauseBtn, U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), ' Yangi o\'yin'])]), sb);
     const cv = U.canvas(root, W, H), g = cv.ctx, wrap = U.wrapCanvas(cv);
     const hideOv = () => wrap.querySelectorAll('.overlay').forEach(o => o.remove());
@@ -37,7 +39,7 @@ GAMES.register({
       sb.querySelectorAll('.score').forEach((e, i) => { e.style.minWidth = '72px'; e.style.padding = '7px 10px'; if (i === 1) { const b = e.querySelector('b'); b.style.display = 'flex'; b.style.gap = '2px'; b.style.alignItems = 'center'; b.style.minHeight = '28px'; if (lives > 0) b.replaceChildren(...Array.from({ length: lives }, () => { const h = U.icon('lu:heart', { size: 17, color: '#ff6b6b' }); h.querySelectorAll('[fill="none"]').forEach(x => x.setAttribute('fill', 'currentColor')); h.style.filter = 'drop-shadow(0 0 4px rgba(255,107,107,.6))'; return h; })); } });
     }
     function newGame() {
-      ship.x = W / 2; bullets = []; ebullets = []; parts = []; rings = []; pops = []; wave = 0; score = 0; lives = 3; fireT = 0; inv = 0; recordBeaten = false;
+      gen++; shots = 0; hits = 0; kills = 0; ship.x = W / 2; bullets = []; ebullets = []; parts = []; rings = []; pops = []; wave = 0; score = 0; lives = 3; fireT = 0; inv = 0; recordBeaten = false;
       nextWave(); state = 'play'; hideOv(); pauseBtn.replaceChildren(U.icon('lu:pause'), ' Pauza'); board(); ctx.status('Dronlarni yo\'q qiling!');
     }
     function nextWave() {
@@ -65,10 +67,12 @@ GAMES.register({
       lives--; boom(ship.x, ship.y, '#ffb547', 40, 260); boom(ship.x, ship.y, '#ff6b6b', 20, 160); inv = 2; shake = 16; flash = .5; ctx.sound('capture'); board();
       if (lives <= 0) {
         state = 'over'; const old = best; if (score > 0) best = U.best('star-shooter', score); board();
-        const rec = score > 0 && (old == null || score > old);
+        const rec = old != null && score > old, my = gen;
+        const stats = `${wave}-to'lqin · ${kills} dron · aniqlik: ${shots ? Math.round(hits / shots * 100) : 0}%`;
         ctx.after(() => {
-          if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('O\'yin tugadi. Ochko: ' + score);
-          ovl({ icon: rec ? 'lu:trophy' : 'gi:explosion-rays', title: rec ? 'Yangi rekord!' : 'Kema yo\'q qilindi', big: score, text: wave + '-to\'lqingacha yetdingiz · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: newGame });
+          if (my !== gen) return;
+          if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats); else ctx.done('O\'yin tugadi. Ochko: ' + score + ' · ' + stats);
+          ovl({ icon: rec ? 'lu:trophy' : 'gi:explosion-rays', title: rec ? 'Yangi rekord!' : 'Kema yo\'q qilindi', big: score, text: stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: newGame });
         }, 900);
       } else ctx.status('Ehtiyot bo\'ling! Qolgan jon: ' + lives);
     }
@@ -81,17 +85,19 @@ GAMES.register({
       ship.tilt += (Math.max(-1, Math.min(1, (ship.x - ox) / (dt * 400 + 1e-6))) - ship.tilt) * Math.min(1, dt * 10);
       inv = Math.max(0, inv - dt);
       fireT -= dt;
-      if ((firing || auto || keys[' ']) && fireT <= 0 && lives > 0) { fireT = 0.2; bullets.push({ x: ship.x - 6, y: ship.y - 16 }, { x: ship.x + 6, y: ship.y - 16 }); if (!auto) ctx.sound('tick'); }
+      if ((firing || auto || keys[' ']) && fireT <= 0 && lives > 0) { fireT = 0.2; shots += 2; bullets.push({ x: ship.x - 6, y: ship.y - 16 }, { x: ship.x + 6, y: ship.y - 16 }); if (!auto) ctx.sound('tick'); }
       for (const b of bullets) b.y -= 600 * dt;
       bullets = bullets.filter(b => b.y > -10);
       sway += dt; waveT -= dt;
-      const sx = Math.sin(sway * 0.9) * 40, lvl = wave;
+      // difficulty grows with the wave but is capped so late waves stay playable
+      const sx = Math.sin(sway * 0.9) * 40, lvl = Math.min(wave, 10);
+      let divers = drones.filter(d => d.dive).length; const maxDivers = Math.min(6, 1 + Math.ceil(wave / 2));
       for (const d of drones) {
         d.hit = Math.max(0, d.hit - dt * 6);
         if (!d.dive) {
           const tx = d.hx + sx, ty = d.hy + Math.sin(sway * 2 + d.ph) * 4;
           d.x += (tx - d.x) * Math.min(1, dt * 3); d.y += (ty - d.y) * Math.min(1, dt * 2.5);
-          if (waveT < 0 && Math.random() < dt * (0.03 + lvl * 0.012)) d.dive = { vx: (ship.x - d.x) * 0.6, t: 0 };
+          if (waveT < 0 && divers < maxDivers && Math.random() < dt * (0.03 + lvl * 0.012)) { d.dive = { vx: (ship.x - d.x) * 0.6, t: 0 }; divers++; }
           if (waveT < 0 && ebullets.length < 40 && Math.random() < dt * (0.04 + lvl * 0.015)) ebullets.push({ x: d.x, y: d.y + 12, vy: 200 + lvl * 15, vx: 0 });
         } else {
           d.dive.t += dt;
@@ -104,8 +110,8 @@ GAMES.register({
       ebullets = ebullets.filter(e => e.y < H + 10);
       for (const b of bullets) for (const d of drones) {
         if (d.hp > 0 && b.y > -5 && Math.abs(b.x - d.x) < 18 && Math.abs(b.y - d.y) < 16) {
-          b.y = -99; d.hp--; d.hit = 1;
-          if (d.hp <= 0) { addScore(d.dive ? 30 : 10, d.x, d.y - 10); boom(d.x, d.y, d.col); ctx.sound('pop'); shake = Math.max(shake, d.dive ? 5 : 2); }
+          b.y = -99; d.hp--; d.hit = 1; hits++;
+          if (d.hp <= 0) { kills++; addScore(d.dive ? 30 : 10, d.x, d.y - 10); boom(d.x, d.y, d.col); ctx.sound('pop'); shake = Math.max(shake, d.dive ? 5 : 2); }
           else { boom(d.x, d.y, '#fff', 5, 80); ctx.sound('place'); }
         }
       }

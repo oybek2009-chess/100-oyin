@@ -28,7 +28,7 @@ GAMES.register({
     s += `<path d="M300 150 l10 -6 l-2 11 z" fill="#ffd166"/>`;
     return s + '</svg>';
   })(),
-  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'proq ochko (1 qator 10, 2 qator 30, 3 qator 60...).\nKetma-ket portlatsangiz kombo oshadi va ochko ko'payadi; 3 yurish portlatmasangiz kombo tugaydi.\nMaydon butunlay bo'shasa +300 bonus.\nUchala blok joylangach, yangi 3 ta beriladi. Har bir to'plamni qandaydir tartibda joylash mumkin bo'ladi — maydon to'lganda kichikroq bloklar ko'proq chiqadi.\nBlokni burish mumkin emas. Hech bir blok sig'masa — o'yin tugaydi.\n«Maslahat» tugmasi eng yaxshi joyni ko'rsatadi.\nSichqoncha yoki barmoq bilan sudrang; telefonda blok barmoq ustida ko'rinadi.",
+  rules: "Pastda 3 ta blok beriladi — ularni sudrab 8×8 maydonga joylang.\nQator yoki ustun to'liq to'lsa, u portlab yo'qoladi va ochko beradi.\nBir yurishda bir nechta qator portlasa — ko'proq ochko (1 qator 10, 2 qator 30, 3 qator 60...).\nKetma-ket portlatsangiz kombo oshadi va ochko ko'payadi; 3 yurish portlatmasangiz kombo tugaydi.\nMaydon butunlay bo'shasa +300 bonus.\nUchala blok joylangach, yangi 3 ta beriladi. Har bir to'plamni qandaydir tartibda joylash mumkin bo'ladi — maydon to'lganda kichikroq bloklar ko'proq chiqadi.\nBlokni burish mumkin emas. Hech bir blok sig'masa — o'yin tugaydi.\n«Maslahat» tugmasi (H) eng yaxshi joyni ko'rsatadi. «Bekor» (Z) oxirgi yurishni qaytaradi — har o'yinda 3 marta.\nO'yin oxirida natija va statistika ko'rsatiladi; rekordni yangilasangiz — g'alaba.\nSichqoncha yoki barmoq bilan sudrang; telefonda blok barmoq ustida ko'rinadi.",
   start(root, ctx) {
     const OV = (p, o) => { const ic = o.icon; const ov = U.overlay(p, Object.assign({}, o, { icon: null })); if (ic) { const [n, c] = ic.split('|'); ov.prepend(U.el('div', { style: `line-height:0;filter:drop-shadow(0 0 16px ${c}99);animation:pop .35s var(--ease) both` }, [U.icon(n, { size: 60, color: c })])); } return ov; };
     const L = (n, txt) => U.el('span', { style: 'display:inline-flex;align-items:center;gap:4px' }, [U.icon(n), txt]);
@@ -138,12 +138,15 @@ GAMES.register({
     }
 
     // ---- state
-    let board, tray, score, combo, dry, best = U.best('blocks'), recordBeaten, state = 'idle', drag = null, hint = null;
+    let board, tray, score, combo, dry, best = U.best('blocks'), recordBeaten, state = 'idle', drag = null, hint = null, gameNo = 0;
+    let stats = { pieces: 0, lines: 0, maxCombo: 0, clears: 0 }, t0 = 0, undoSnap = null, undoLeft = 0;
     let clearing = [], parts = [], pops = [], placed = [], shake = 0, t = 0, flashLines = [];
-    const sb = U.scoreboard();
+    const sb = U.scoreboard(); sb.classList.add('bp-sb');
+    root.append(U.el('style', { text: '@media (max-width:640px){.bp-sb{gap:6px;flex-wrap:nowrap;width:100%}.bp-sb .score{min-width:0;flex:1;padding:6px 4px}.bp-sb .score small{font-size:11px;white-space:nowrap}.bp-sb .score b{font-size:20px}}' }));
     const hintBtn = U.el('button', { class: 'btn sm', onclick: () => showHint() }, [U.icon('lu:lightbulb'), ' Maslahat']);
     const newBtn = U.el('button', { class: 'btn sm primary', onclick: () => { ctx.sound('click'); newGame(); } }, [U.icon('lu:rotate-ccw'), " Yangi o'yin"]);
-    root.append(U.el('div', { class: 'toolbar' }, [newBtn, hintBtn]), sb);
+    const undoBtn = U.el('button', { class: 'btn sm', onclick: () => undo(), title: 'Oxirgi yurishni bekor qilish (Z)' }, [U.icon('lu:undo-2'), ' Bekor']);
+    root.append(U.el('div', { class: 'toolbar' }, [newBtn, undoBtn, hintBtn]), sb);
     const cv = U.canvas(root, W, H), g = cv.ctx, wrap = U.wrapCanvas(cv);
     root.append(U.el('p', { class: 'muted', style: 'text-align:center;margin:0;font-size:13px', text: "Blokni pastdan sudrab maydonga qo'ying · qator yoki ustunni to'ldiring" }));
 
@@ -151,11 +154,17 @@ GAMES.register({
       sb.set([
         { label: L('lu:star', 'Ochko'), value: score ?? 0, cls: 'p2', active: state === 'play' },
         { label: L('lu:flame', 'Kombo'), value: combo ? '×' + (combo + 1) : '—', cls: combo ? 'p1' : '' },
+        { label: L('lu:layers', 'Qatorlar'), value: stats.lines },
         { label: L('lu:trophy', 'Rekord'), value: best ?? '—', cls: 'p3' },
       ]);
+      undoBtn.disabled = !(state === 'play' && undoSnap && undoLeft > 0);
+      undoBtn.lastChild.textContent = ' Bekor (' + undoLeft + ')';
+      hintBtn.disabled = state !== 'play';
     }
     function newGame() {
+      gameNo++; best = U.best('blocks');
       board = new Int8Array(N * N).fill(-1); score = 0; combo = 0; dry = 0; recordBeaten = false;
+      stats = { pieces: 0, lines: 0, maxCombo: 0, clears: 0 }; t0 = performance.now(); undoSnap = null; undoLeft = 3; shake = 0;
       clearing = []; parts = []; pops = []; placed = []; drag = null; hint = null; flashLines = [];
       deal(); state = 'play'; wrap.querySelectorAll('.overlay').forEach(o => o.remove());
       ctx.status("Blokni maydonga sudrang"); board_();
@@ -172,11 +181,21 @@ GAMES.register({
       hint = { i: bestH.i, r: bestH.r, c: bestH.c, life: 2.2 }; ctx.sound('tick');
       ctx.status(bestH.lines ? `Bu joy ${bestH.lines} ta qatorni portlatadi` : 'Eng qulay joy belgilandi');
     }
+    // one-step undo (3 per game): restores board, tray, score and combo as before the last placement
+    function undo() {
+      if (state !== 'play' || !undoSnap || undoLeft <= 0) { ctx.sound('error'); return; }
+      const u = undoSnap; undoSnap = null; undoLeft--;
+      board = u.board; tray = u.tray; score = u.score; combo = u.combo; dry = u.dry; stats = u.stats; recordBeaten = u.recordBeaten;
+      clearing = []; flashLines = []; placed = []; hint = null; drag = null;
+      ctx.sound('move'); ctx.status(`Yurish bekor qilindi · yana ${undoLeft} marta mumkin`); board_();
+    }
     function burst(x, y, col, n, sp) {
       for (let i = 0; i < n && parts.length < 400; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: .5 + Math.random() * .5, max: 1, c: Math.random() < .35 ? LIGHT[col] : PAL[col], s: 3 + Math.random() * 5, rot: Math.random() * 6 }); }
     }
     function commit(i, r, c) {
+      undoSnap = { board: Int8Array.from(board), tray: tray.map(x => Object.assign({}, x, { pop: 1 })), score, combo, dry, stats: Object.assign({}, stats), recordBeaten };
       const p = tray[i], res = placeOn(board, p.sh, r, c, p.col);
+      stats.pieces++;
       const before = board; board = res.board; p.used = true; hint = null;
       for (const [dr, dc] of p.sh.cells) placed.push({ r: r + dr, c: c + dc, life: .25 });
       let pts = p.sh.n;
@@ -190,7 +209,7 @@ GAMES.register({
         flashLines = [...res.rows.map(x => ({ row: x, life: .5 })), ...res.cols.map(x => ({ col: x, life: .5 }))];
         const base = 10 * lines * (lines + 1) / 2;
         const gained = base * (combo + 1);
-        pts += gained; combo++; dry = 0;
+        pts += gained; combo++; dry = 0; stats.lines += lines; stats.maxCombo = Math.max(stats.maxCombo, combo);
         let cx = 0, cy = 0; for (const [dr, dc] of p.sh.cells) { cx += X0 + (c + dc + .5) * C; cy += Y0 + (r + dr + .5) * C; }
         cx /= p.sh.n; cy /= p.sh.n;
         pops.push({ x: cx, y: cy, txt: '+' + gained, col: '#ffd166', life: 1.3, size: 26 + Math.min(lines, 4) * 4 });
@@ -199,7 +218,7 @@ GAMES.register({
         if (lines >= 2) pops.push({ x: W / 2, y: Y0 + N * C / 2, txt: words[Math.min(lines, 4)], col: '#fff', life: 1.2, size: 40 });
         shake = Math.min(14, 3 + lines * 3);
         ctx.sound(lines >= 2 ? 'win' : 'coin');
-        if (board.every(v => v < 0)) { pts += 300; pops.push({ x: W / 2, y: Y0 + N * C / 2 + 44, txt: "Toza maydon! +300", col: '#5ad1a6', life: 1.8, size: 24 }); U.confetti(60); }
+        if (board.every(v => v < 0)) { pts += 300; stats.clears++; pops.push({ x: W / 2, y: Y0 + N * C / 2 + 44, txt: "Toza maydon! +300", col: '#5ad1a6', life: 1.8, size: 24 }); U.confetti(60); }
         ctx.status(lines === 1 ? '1 qator portladi!' : `${lines} qator portladi!`);
       } else {
         ctx.sound('place'); dry++;
@@ -211,12 +230,16 @@ GAMES.register({
     }
     function checkOver() {
       if (tray.some(p => !p.used && fits(board, p.sh))) return;
-      state = 'over'; ctx.sound('lose'); shake = 8;
+      state = 'over'; ctx.sound('error'); shake = 8; undoSnap = null;
       const old = best; if (score > 0) best = U.best('blocks', score);
-      const rec = score > 0 && (old == null || score > old); board_();
+      const first = old == null && score > 0, rec = old != null && score > old; board_();
+      const secs = (performance.now() - t0) / 1000, my = gameNo;
+      const summary = `${stats.pieces} blok · ${stats.lines} qator · eng katta kombo ×${Math.max(1, stats.maxCombo)} · ${U.fmtTime(secs)}`;
       ctx.after(() => {
-        if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose("Joy qolmadi. Ochko: " + score);
-        OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'gi:stone-block|#b07cff', title: rec ? 'Yangi rekord!' : 'Joy qolmadi', big: score, text: `Rekord: ${best ?? '—'}`, button: "Qayta o'ynash", onClick: () => newGame() });
+        if (my !== gameNo) return;
+        if (rec) ctx.win(`Yangi rekord: ${score} ochko! (oldingi: ${old})`);
+        else ctx.done(first ? `Joy qolmadi. Ochko: ${score} — birinchi natija rekord sifatida saqlandi` : `Joy qolmadi. Ochko: ${score} · rekord: ${best}`);
+        OV(wrap, { icon: rec ? 'gi:trophy-cup|#ffd166' : 'gi:stone-block|#b07cff', title: rec ? 'Yangi rekord!' : 'Joy qolmadi', big: score, text: `${summary}. Rekord: ${best ?? '—'}`, button: "Qayta o'ynash", onClick: () => newGame() });
       }, 900);
     }
 
@@ -247,7 +270,7 @@ GAMES.register({
     };
     ctx.on(cv.canvas, 'pointerup', endDrag);
     ctx.on(cv.canvas, 'pointercancel', () => { drag = null; });
-    ctx.on(window, 'keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && (state === 'idle' || state === 'over')) { e.preventDefault(); newGame(); } if (e.key === 'h' || e.key === 'H') showHint(); });
+    ctx.on(window, 'keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && (state === 'idle' || state === 'over')) { e.preventDefault(); newGame(); } if (e.key === 'h' || e.key === 'H') showHint(); if ((e.key === 'z' || e.key === 'Z') && !e.ctrlKey && !e.metaKey) undo(); });
 
     // ---- drawing
     const bgc = document.createElement('canvas'); bgc.width = W; bgc.height = H;

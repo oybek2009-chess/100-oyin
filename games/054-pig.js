@@ -55,12 +55,12 @@ GAMES.register({
       U.seg([[50, '50'], [100, '100']], 100, v => { goal = v; reset(); }),
       U.el('button', { class: 'btn sm', onclick: () => { ctx.sound('click'); reset(); } }, [U.icon('lu:rotate-ccw'), ' Yangi'])]), sb, wrap,
       U.el('div', { class: 'hint-text' }, 'Probel — tashlash · Enter — saqlash · 1 chiqsa, xumcha kuyadi!'));
-    let score, cur, tot, over, last, busy, names, rollsThis, gen = 0;
+    let burnLost, turns, score, cur, tot, over, last, busy, names, rollsThis, gen = 0;
     const later = (fn, ms) => { const g = gen; ctx.after(() => { if (g === gen) fn(); }, ms); };
     function reset() {
       gen++;
       names = ai ? ['Siz', 'Kompyuter'] : ['1-o\'yinchi', '2-o\'yinchi'];
-      score = [0, 0]; cur = 0; tot = 0; over = false; last = 0; busy = false; rollsThis = [];
+      score = [0, 0]; burnLost = [0, 0]; turns = [0, 0]; cur = 0; tot = 0; over = false; last = 0; busy = false; rollsThis = [];
       render(false); ctx.status(`${names[0]}: zarni tashlang. Maqsad — ${goal} ochko.`);
     }
     function render(anim) {
@@ -100,7 +100,7 @@ GAMES.register({
     let burned = 0;
     function doRoll() {
       last = U.randInt(1, 6); rollsThis.push(last); ctx.sound('roll');
-      if (last === 1) { burned = tot; tot = 0; render(true); ctx.after(() => ctx.sound('error'), 300); return false; }
+      if (last === 1) { burned = tot; burnLost[cur] += tot; tot = 0; render(true); ctx.after(() => ctx.sound('error'), 300); return false; }
       tot += last; render(true); return true;
     }
     function roll() {
@@ -114,7 +114,8 @@ GAMES.register({
       score[cur] += tot; ctx.sound('coin');
       const got = tot; tot = 0;
       if (score[cur] >= goal) {
-        over = true; render(false);
+        over = true; turns[cur]++; render(false);
+        ctx.toast(`Navbatlar: ${turns[0]} / ${turns[1]} · kuygan ochko: ${burnLost[0]} / ${burnLost[1]}`, 3200, 'lu:info');
         if (ai) {
           if (cur === 0) { const w = (U.best('pig') || 0) + 1; U.best('pig', w); render(false); ctx.toast('G\'alabalar: ' + w + ''); ctx.win(`Siz yutdingiz! ${score[0]} : ${score[1]}`); }
           else ctx.lose(`Kompyuter yutdi. ${score[0]} : ${score[1]}`);
@@ -125,10 +126,10 @@ GAMES.register({
       switchTurn(true);
     }
     function switchTurn(keepMsg) {
-      cur = 1 - cur; tot = 0; last = 0; rollsThis = []; render(false);
+      turns[cur]++; cur = 1 - cur; tot = 0; last = 0; rollsThis = []; render(false);
       if (ai && cur === 1) { if (!keepMsg) ctx.status('Kompyuter o\'ynayapti…'); busy = true; later(aiStep, 900); }
       else if (!keepMsg) ctx.status(`${names[cur]}: zarni tashlang.`);
-      else ctx.after(() => { if (!over && !(ai && cur === 1)) ctx.status(`${names[cur]}: zarni tashlang.`); }, 900);
+      else later(() => { if (!over && !(ai && cur === 1)) ctx.status(`${names[cur]}: zarni tashlang.`); }, 900);
     }
     function aiStep() {
       if (over) return;

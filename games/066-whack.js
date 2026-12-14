@@ -10,15 +10,15 @@ GAMES.register({
   rules: "Maydonda 9 ta in bor, ulardan ko'rsichqonlar chiqib-yashirinadi.\nOddiy (jigarrang) ko'rsichqon — +1 ochko.\nOltin ko'rsichqon — +3 ochko, lekin tezroq yashirinadi.\nQizil bomba — bossangiz −2 ochko va ekran silkinadi!\nVaqt o'tgan sari ular tezroq chiqib, tezroq yashirinadi. O'yin 30 soniya davom etadi.\nSichqoncha yoki barmoq: inni bosing.\nKlaviatura: 1–9 raqamlari (telefon tugmalari tartibida: 7-8-9 yuqori qator); Space — boshlash.",
   start(root, ctx) {
     const DUR = 30;
-    let state = 'idle', score = 0, left = DUR, holes = null, spawnT, best = U.best('whack'), hits = 0, recordToast = false;
+    let state = 'idle', score = 0, left = DUR, holes = null, spawnT, best = U.best('whack'), hits = 0, recordToast = false, bombs = 0, missed = 0, golds = 0, streak = 0, bestStreak = 0;
 
     root.append(U.el('style', { text: `
-      .wk-field{position:relative;display:grid;grid-template-columns:repeat(3,min(27vw,118px));gap:min(3vw,14px);padding:min(4vw,22px);border-radius:22px;
+      .wk-field{position:relative;display:grid;grid-template-columns:repeat(3,min(24vw,118px));gap:min(3vw,14px);padding:min(4vw,22px);border-radius:22px;
         background:radial-gradient(120% 90% at 50% 0%,#4f9a4a,#2f6d34 55%,#21522a);border:1px solid #5fae5a;
         box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -10px 30px rgba(0,0,0,.25)}
       .wk-field::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;
         background:radial-gradient(circle at 20% 30%,#7cc46f 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#7cc46f 0 2px,transparent 3px),radial-gradient(circle at 45% 85%,#7cc46f 0 2px,transparent 3px);background-size:46px 46px}
-      .wk-hole{position:relative;height:min(27vw,118px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+      .wk-hole{position:relative;height:min(24vw,118px);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
       .wk-pit{position:absolute;left:6%;right:6%;bottom:4%;height:38%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#0d0703 30%,#2b1a0c 62%,#5a3a1c 78%,#7a5229 100%);box-shadow:0 4px 0 #3c2711,inset 0 6px 10px rgba(0,0,0,.6)}
       .wk-lip{position:absolute;left:6%;right:6%;bottom:4%;height:38%;border-radius:50%;clip-path:inset(52% 0 0 0);z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 35%,#0d0703 30%,#2b1a0c 62%,#5a3a1c 78%,#7a5229 100%);box-shadow:0 4px 0 #3c2711}
       .wk-clip{position:absolute;left:0;right:0;top:-30%;bottom:22%;overflow:hidden;border-radius:0 0 40% 40%/0 0 22% 22%}
@@ -96,7 +96,7 @@ GAMES.register({
       ovl({ title: "Ko'rsichqonni ur", text: '30 soniyada iloji boricha ko\'p ko\'rsichqon uring. Bombadan saqlaning!', big: best != null ? 'Rekord: ' + best : null, button: 'Boshlash', onClick: begin }, 'gi:flat-hammer', '#ffb547');
     }
     function begin() {
-      score = 0; hits = 0; left = DUR; spawnT = 0.5; recordToast = false;
+      score = 0; hits = 0; bombs = 0; missed = 0; golds = 0; streak = 0; bestStreak = 0; left = DUR; spawnT = 0.5; recordToast = false;
       holes = Array.from({ length: 9 }, () => ({ kind: null, t: 0, hit: false }));
       state = 'play'; field.querySelectorAll('.overlay').forEach(o => o.remove());
       ctx.status('Uring!'); pauseBtn.replaceChildren(U.icon('lu:pause'), ' Pauza'); ctx.sound('click'); render(); board();
@@ -111,10 +111,11 @@ GAMES.register({
       if (!h.kind || h.hit) return;
       h.hit = true; h.t = Math.min(h.t, 0.3);
       if (h.kind === 'bomb') {
-        score = Math.max(0, score - 2); ctx.sound('error'); popText(i, '−2', '#ff6b6b');
+        score = Math.max(0, score - 2); bombs++; streak = 0; ctx.sound('error'); popText(i, '−2', '#ff6b6b');
         field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake');
       } else {
-        const pts = h.kind === 'gold' ? 3 : 1; score += pts; hits++;
+        const pts = h.kind === 'gold' ? 3 : 1; score += pts; hits++; if (h.kind === 'gold') golds++; streak++; bestStreak = Math.max(bestStreak, streak);
+        if (streak > 0 && streak % 10 === 0) ctx.toast(streak + ' ta ketma-ket!', 1200, 'lu:zap');
         ctx.sound(h.kind === 'gold' ? 'coin' : 'pop'); popText(i, '+' + pts, h.kind === 'gold' ? '#ffd166' : '#b8f5df');
         const r = U.el('div', { class: 'wk-ring', style: h.kind === 'gold' ? '' : 'border-color:#fff' }); cells[i].c.append(r); setTimeout(() => r.remove(), 420);
         if (best != null && score > best && !recordToast) { recordToast = true; ctx.toast('Yangi rekord!'); }
@@ -133,10 +134,12 @@ GAMES.register({
       state = 'over';
       holes.forEach(h => { h.kind = null; h.hit = false; }); render();
       const old = best; if (score > 0) best = U.best('whack', score);
-      const rec = score > 0 && (old == null || score > old);
+      const rec = old != null && score > old;
+      const acc = hits + missed ? Math.round(hits / (hits + missed) * 100) : 0;
+      const stats = `urilgan: ${hits} (oltin: ${golds}) · qochgan: ${missed} · bomba: ${bombs} · seriya: ${bestStreak} · aniqlik: ${acc}%`;
       board();
-      if (rec) ctx.win('Yangi rekord: ' + score + '!'); else ctx.lose('Vaqt tugadi! Ochko: ' + score);
-      ovl({ title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: 'Urilgan: ' + hits + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: begin }, rec ? 'gi:trophy' : 'gi:alarm-clock', rec ? '#ffd166' : '#6ea8ff');
+      if (rec) ctx.win('Yangi rekord: ' + score + '! ' + stats); else ctx.done('Vaqt tugadi! Ochko: ' + score + ' · ' + stats, 'lu:alarm-clock');
+      ovl({ title: rec ? 'Yangi rekord!' : 'Vaqt tugadi!', big: score, text: stats + ' · Rekord: ' + (best ?? '—'), button: 'Qayta o\'ynash', onClick: begin }, rec ? 'gi:trophy' : 'gi:alarm-clock', rec ? '#ffd166' : '#6ea8ff');
     }
     function pause() {
       if (state !== 'play') return;
@@ -158,7 +161,7 @@ GAMES.register({
       if (Math.ceil(left) !== sec) { board(); if (left <= 5) ctx.sound('tick'); }
       const prog = 1 - left / DUR;
       let changed = false;
-      for (const h of holes) if (h.kind) { h.t -= dt; if (h.t <= 0) { h.kind = null; h.hit = false; changed = true; } }
+      for (const h of holes) if (h.kind) { h.t -= dt; if (h.t <= 0) { if (!h.hit && h.kind !== 'bomb') { missed++; streak = 0; } h.kind = null; h.hit = false; changed = true; } }
       spawnT -= dt;
       if (spawnT <= 0) {
         spawnT = 0.75 - prog * 0.4 + Math.random() * 0.2;
