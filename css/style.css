@@ -764,3 +764,37 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 html.calm .card:hover{transform:none}
 @media (max-width:640px){#settings-btn{display:none}}
 html[data-cards="small"] .card .meta .chip:not(.cat):not(.rec){display:none}
+
+/* ---------- week activity ---------- */
+.p-week{padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.pw-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px;font-size:12.5px;color:var(--muted)}
+.pw-h b{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:13px}
+.pw-h b .icon{width:15px;height:15px;color:var(--accent)}
+.pw-streak{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:2px 9px;border-radius:99px;background:var(--panel2);font-weight:700}
+.pw-streak .icon{width:13px;height:13px}
+.pw-streak.on{background:rgba(255,138,61,.15);color:#ffb37a}
+.pw-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:84px}
+.pw-d{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pw-col{position:relative;flex:1;width:100%;max-width:26px;border-radius:7px;background:var(--panel3);overflow:hidden}
+.pw-col i{position:absolute;left:0;right:0;bottom:0;border-radius:7px;background:linear-gradient(180deg,var(--accent),var(--accent-2));transition:height .6s var(--ease)}
+.pw-d small{font-size:10.5px;color:var(--dim)}
+.pw-d.today small{color:var(--accent);font-weight:700}
+.pw-d.today .pw-col{box-shadow:0 0 0 1px rgba(255,181,71,.5)}
+
+/* ---------- category banner ---------- */
+.cat-banner{display:flex;align-items:center;gap:18px;margin:4px 0 14px;padding:18px 20px;border-radius:20px;border:1px solid color-mix(in srgb,var(--cc) 35%,transparent);background:radial-gradient(100% 140% at 0 0,color-mix(in srgb,var(--cc) 18%,transparent),transparent 60%),var(--panel);box-shadow:var(--sh-1);animation:cardIn .3s var(--ease) both}
+.cat-banner[hidden]{display:none}
+.cb-ic{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:18px;font-size:34px;color:var(--cc);background:color-mix(in srgb,var(--cc) 18%,var(--panel2));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.cb-t{flex:1;min-width:0}
+.cb-t h3{margin:0;font-size:21px;letter-spacing:-.01em}
+.cb-t p{margin:4px 0 10px;color:var(--muted);font-size:14px;max-width:640px}
+.cb-stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--text)}
+.cb-stats span{display:inline-flex;align-items:center;gap:5px}
+.cb-stats .icon{width:14px;height:14px;color:var(--cc)}
+@media (max-width:640px){.cat-banner{flex-wrap:wrap;padding:14px}.cb-ic{width:48px;height:48px;font-size:26px}.cat-banner .btn{width:100%}}
+
+/* ---------- game header chips ---------- */
+.gchip{display:inline-flex;align-items:center;gap:5px;margin:4px 0 0 6px;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.gchip .icon{width:12px;height:12px}
+.gchip b{font:600 12px var(--mono);color:var(--text)}
+.gchip.rec{border-color:rgba(255,209,102,.35)}.gchip.rec .icon{color:var(--warn)}

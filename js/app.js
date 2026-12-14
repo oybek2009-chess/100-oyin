@@ -14,7 +14,11 @@
   const bestOf = id => { const v = localStorage.getItem('best:' + id); return v == null ? null : +v; };
   const fmtDur = ms => { const m = Math.round(ms / 60000); return m < 1 ? '< 1 daq' : m < 60 ? m + ' daq' : Math.floor(m / 60) + ' soat ' + (m % 60) + ' daq'; };
   const fmtAgo = t => { if (!t) return '—'; const d = (Date.now() - t) / 1000; if (d < 90) return 'hozirgina'; if (d < 3600) return Math.round(d / 60) + ' daqiqa oldin'; if (d < 86400) return Math.round(d / 3600) + ' soat oldin'; const n = Math.round(d / 86400); return n === 1 ? 'kecha' : n + ' kun oldin'; };
-  function closeSession() { if (current && sessionAt) { pst(current.g.id).ms += Date.now() - sessionAt; store.set('pstats', pstats); } sessionAt = 0; }
+  // per-day play log {YYYY-MM-DD: {ms, plays}} for the activity chart and streak
+  const daylog = store.get('daylog', {});
+  const dkey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const logDay = (ms, plays) => { const k = dkey(), e = daylog[k] || (daylog[k] = { ms: 0, plays: 0 }); e.ms += ms; e.plays += plays; store.set('daylog', daylog); };
+  function closeSession() { if (current && sessionAt) { const ms = Date.now() - sessionAt; pst(current.g.id).ms += ms; store.set('pstats', pstats); logDay(ms, 0); } sessionAt = 0; }
   window.addEventListener('pagehide', closeSession);
   let cat = 'all', current = null;
   const catColor = k => `var(--c-${k})`;
@@ -87,6 +91,7 @@
     if (sort === 'name') list = list.slice().sort((a, b) => a.name.localeCompare(b.name, 'uz'));
     if (sort === 'recent') { const pos = id => { const i = recent.findIndex(r => r.id === id); return i < 0 ? 1e9 : i; }; list = list.slice().sort((a, b) => pos(a.id) - pos(b.id) || a.n - b.n); }
     const grid = $('grid'); grid.innerHTML = '';
+    renderCatBanner(q);
     $('count').textContent = list.length ? `${list.length} ta o'yin` + (q ? ` · «${$('search').value.trim()}» bo'yicha` : '') : '';
     if (!list.length) {
       grid.append(U.el('div', { class: 'empty' }, [U.el('b', {}, U.icon(cat === 'fav' && !q ? 'lu:star' : 'lu:search-x')),
@@ -112,6 +117,31 @@
     list.forEach((g, i) => grid.append(card(g, i)));
   }
 
+  const CAT_DESC = {
+    stol: "Klassik taxta o'yinlari: shaxmat, shashka, nardi, go va boshqalar. Kompyuterga qarshi yoki do'stingiz bilan bitta ekranda.",
+    boshqotirma: "Mantiq va sabr talab qiladigan jumboqlar: sudoku, nonogram, quti itarish, Blok Pazl va boshqalar.",
+    karta: "Kosinka, 21 ochko, poker va zar o'yinlari — omad va hisob uyg'unligi.",
+    arkada: "Tez reaksiya va epchillik: ilon, g'isht sindirish, kosmik otishma va boshqalar.",
+    aql: "So'z topish, hisob, xotira va bilim o'yinlari — miyani charxlash uchun.",
+  };
+  function renderCatBanner(q) {
+    let box = $('cat-banner');
+    if (!box) { box = U.el('div', { id: 'cat-banner', class: 'cat-banner' }); $('count').before(box); }
+    if (!CATEGORIES[cat] || q) { box.hidden = true; return; }
+    const list = GAMES.list.filter(g => g.cat === cat), played = list.filter(g => pstats[g.id] && pstats[g.id].plays).length;
+    const recs = list.filter(g => bestOf(g.id) != null).length, ms = list.reduce((s, g) => s + ((pstats[g.id] || {}).ms || 0), 0);
+    const fresh = list.filter(g => !(pstats[g.id] && pstats[g.id].plays));
+    box.hidden = false; box.innerHTML = ''; box.style.setProperty('--cc', catColor(cat));
+    box.append(
+      U.el('span', { class: 'cb-ic' }, U.icon(CAT_ICONS[cat])),
+      U.el('div', { class: 'cb-t' }, [U.el('h3', { text: CATEGORIES[cat] }), U.el('p', { text: CAT_DESC[cat] || '' }),
+        U.el('div', { class: 'cb-stats' }, [
+          U.el('span', {}, [U.icon('lu:gamepad-2'), ` ${list.length} ta o'yin`]), U.el('span', {}, [U.icon('lu:check'), ` ${played} tasi o'ynalgan`]),
+          U.el('span', {}, [U.icon('lu:trophy'), ` ${recs} ta natija`]), U.el('span', {}, [U.icon('lu:clock'), ' ' + fmtDur(ms)]),
+        ])]),
+      U.el('button', { class: 'btn primary', onclick: () => { U.sound('click'); location.hash = '#/o/' + U.pick(fresh.length ? fresh : list).id; } }, [U.icon('lu:shuffle'), fresh.length ? " Yangi o'yinni sinash" : ' Tasodifiy']),
+    );
+  }
   function toggleFav(id) {
     const on = !favs.has(id); on ? favs.add(id) : favs.delete(id); saveFavs();
     U.toast(on ? 'Sevimlilarga qo\'shildi' : 'Sevimlilardan olib tashlandi', 1400, on ? 'lu:star' : 'lu:star-off');
@@ -190,10 +220,26 @@
         ['lu:gamepad-2', T.distinct + ' / ' + GAMES.list.length, 'xil o\'yin'], ['lu:play', T.plays, 'jami o\'yin'],
         ['lu:clock', fmtDur(T.ms), 'umumiy vaqt'], ['lu:trophy', T.recs, 'natija'],
       ].map(([ic, v, l]) => U.el('div', {}, [U.icon(ic), U.el('b', { text: v }), U.el('small', { text: l })]))),
+      weekChart(),
       U.el('div', { class: 'p-cats' }, Object.entries(T.byCat).map(([k, c]) => U.el('div', { class: 'p-cat', style: '--cc:' + catColor(k), title: CATEGORIES[k] + `: ${c.n} / ${c.of}` }, [
         U.el('span', {}, [U.icon(CAT_ICONS[k]), CATEGORIES[k]]), U.el('div', { class: 'bar' }, [U.el('i', { style: `width:${c.of ? c.n / c.of * 100 : 0}%` })]), U.el('small', { text: c.n + '/' + c.of }),
       ]))),
     );
+  }
+  function weekChart() {
+    const days = [], names = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
+    for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const e = daylog[dkey(d)] || { ms: 0, plays: 0 }; days.push({ d, ...e, today: i === 0 }); }
+    if (current && sessionAt) days[6].ms += Date.now() - sessionAt;
+    let streak = 0; for (let i = 0; ; i++) { const d = new Date(); d.setDate(d.getDate() - i); const e = daylog[dkey(d)]; if (e && e.plays) streak++; else if (i > 0) break; if (i > 400) break; }
+    const max = Math.max(...days.map(x => x.ms), 60000), weekMs = days.reduce((s, x) => s + x.ms, 0), weekPlays = days.reduce((s, x) => s + x.plays, 0);
+    return U.el('div', { class: 'p-week' }, [
+      U.el('div', { class: 'pw-h' }, [U.el('b', {}, [U.icon('lu:calendar-days'), ' Shu hafta']), U.el('span', { text: `${weekPlays} o'yin · ${fmtDur(weekMs)}` }),
+        U.el('span', { class: 'pw-streak' + (streak ? ' on' : ''), title: "Ketma-ket o'ynagan kunlaringiz" }, [U.icon('lu:flame'), ` ${streak} kun ketma-ket`])]),
+      U.el('div', { class: 'pw-bars' }, days.map(x => U.el('div', { class: 'pw-d' + (x.today ? ' today' : ''), title: `${x.d.getDate()}.${String(x.d.getMonth() + 1).padStart(2, '0')}: ${x.plays} o'yin, ${fmtDur(x.ms)}` }, [
+        U.el('div', { class: 'pw-col' }, U.el('i', { style: `height:${x.ms || x.plays ? Math.max(8, x.ms / max * 100) : 0}%` })),
+        U.el('small', { text: x.today ? 'Bugun' : names[x.d.getDay()] }),
+      ]))),
+    ]);
   }
   function renderAch() {
     const T = totals(), box = $('ach'); box.innerHTML = ''; let got = 0;
@@ -264,8 +310,12 @@
     recent = [{ id, t: Date.now() }, ...recent.filter(r => r.id !== id)].slice(0, 30); store.set('recent', recent);
     window.scrollTo({ top: 0, behavior: 'instant' });
     startGame(g);
-    const s = pst(id), lastBefore = s.last; s.plays++; s.last = Date.now(); store.set('pstats', pstats); sessionAt = Date.now();
+    const s = pst(id), lastBefore = s.last; s.plays++; s.last = Date.now(); store.set('pstats', pstats); sessionAt = Date.now(); logDay(0, 1);
     $('g-time').lastChild.textContent = '0:00';
+    document.querySelectorAll('.ptitle .gchip').forEach(x => x.remove());
+    const bst = bestOf(id);
+    $('g-time').after(...[U.el('span', { class: 'gchip', title: "Necha marta ochgansiz" }, [U.icon('lu:play'), U.el('b', { text: s.plays + '-marta' })]),
+      bst != null ? U.el('span', { class: 'gchip rec', title: 'Rekordingiz' }, [U.icon('lu:trophy'), U.el('b', { text: String(bst) })]) : null].filter(Boolean));
     renderInfo(g, lastBefore);
     checkAch();
     closeMenus();
