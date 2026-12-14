@@ -60,6 +60,7 @@
     const art = U.el('div', { class: 'art' + (g.cover ? ' has-cover' : '') }, [U.el('span', { class: 'num', text: '#' + String(g.n).padStart(3, '0') }), favBtn]);
     if (g.cover) { const c = U.el('div', { class: 'cover', html: g.cover }); art.prepend(c); art.append(U.el('span', { class: 'badge-ic' }, gIcon(g))); }
     else art.append(U.el('span', { class: 'ic' }, gIcon(g)));
+    art.append(U.el('span', { class: 'playov', 'aria-hidden': 'true' }, U.icon('lu:play')), U.el('i', { class: 'shine', 'aria-hidden': 'true' }));
     return U.el('a', { class: 'card', href: '#/o/' + g.id, style: `--cc:${catColor(g.cat)};animation-delay:${Math.min(i, 24) * 18}ms` }, [
       art,
       U.el('div', { class: 'body' }, [
@@ -462,6 +463,67 @@
     $('scrollbar').style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
   };
   window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', () => { if (window.innerWidth > 1000) closeMenus(); });
+
+  /* ---------------- search suggestions ---------------- */
+  const sugg = U.el('div', { class: 'sugg', role: 'listbox', hidden: true }); document.querySelector('.search').append(sugg);
+  let sIdx = -1, sItems = [];
+  const norm = s => s.toLowerCase().replace(/[ʻʼ‘’`]/g, "'");
+  function hl(name, q) {
+    const i = norm(name).indexOf(q); if (!q || i < 0) return [name];
+    return [name.slice(0, i), U.el('mark', { text: name.slice(i, i + q.length) }), name.slice(i + q.length)];
+  }
+  function showSugg() {
+    const raw = $('search').value.trim(), q = norm(raw); sugg.innerHTML = ''; sIdx = -1;
+    let list, title;
+    if (!q) { list = recent.map(r => GAMES.get(r.id)).filter(Boolean).slice(0, 5); title = list.length ? "Oxirgi o'ynaganlar" : "Mashhur o'yinlar"; if (!list.length) list = popular().slice(0, 5); }
+    else {
+      list = GAMES.list.map(g => { const n = norm(g.name); const sc = n.startsWith(q) ? 0 : n.includes(q) ? 1 : norm(CATEGORIES[g.cat]).includes(q) ? 2 : norm(g.desc).includes(q) || g.id.includes(q) ? 3 : 9; return [sc, g]; })
+        .filter(x => x[0] < 9).sort((x, y) => x[0] - y[0] || x[1].n - y[1].n).slice(0, 7).map(x => x[1]);
+      const total = GAMES.list.filter(g => norm(g.name + ' ' + g.desc + ' ' + CATEGORIES[g.cat] + ' ' + g.id).includes(q)).length;
+      title = list.length ? `«${raw}» — ${total} ta natija` : '';
+    }
+    if (!list.length) { sugg.append(U.el('div', { class: 'sg-empty' }, [U.icon('lu:search-x'), `«${raw}» bo'yicha o'yin topilmadi`])); sugg.hidden = false; sItems = []; return; }
+    sugg.append(U.el('div', { class: 'sg-t', text: title }));
+    sItems = list.map((g, i) => {
+      const best = bestOf(g.id);
+      const it = U.el('a', { class: 'sg', role: 'option', href: '#/o/' + g.id, style: '--cc:' + catColor(g.cat), onmousedown: e => e.preventDefault(), onclick: () => { sugg.hidden = true; $('search').blur(); }, onmouseenter: () => selSugg(i) }, [
+        U.el('span', { class: 'pi' }, gIcon(g)),
+        U.el('span', { class: 'sg-b' }, [U.el('b', {}, hl(g.name, q)), U.el('small', { text: CATEGORIES[g.cat] + (g.players ? ' · ' + g.players : '') })]),
+        best != null ? U.el('span', { class: 'sg-rec' }, [U.icon('lu:trophy'), String(best)]) : null,
+        U.icon('lu:corner-down-left'),
+      ]);
+      sugg.append(it); return it;
+    });
+    sugg.append(U.el('div', { class: 'sg-f' }, [U.el('span', {}, [U.el('kbd', { text: '↑' }), U.el('kbd', { text: '↓' }), ' tanlash']), U.el('span', {}, [U.el('kbd', { text: 'Enter' }), ' ochish']), U.el('span', {}, [U.el('kbd', { text: 'Esc' }), ' yopish'])]));
+    sugg.hidden = false;
+  }
+  function selSugg(i) { sIdx = i; sItems.forEach((el, k) => el.classList.toggle('sel', k === i)); }
+  $('search').addEventListener('focus', showSugg);
+  $('search').addEventListener('input', showSugg);
+  $('search').addEventListener('blur', () => setTimeout(() => { sugg.hidden = true; }, 120));
+  $('search').addEventListener('keydown', e => {
+    if (sugg.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (sItems.length) selSugg((sIdx + (e.key === 'ArrowDown' ? 1 : -1) + sItems.length) % sItems.length); }
+    else if (e.key === 'Enter' && sIdx >= 0 && sItems[sIdx]) { e.preventDefault(); e.stopImmediatePropagation(); location.hash = sItems[sIdx].getAttribute('href'); sugg.hidden = true; $('search').blur(); }
+    else if (e.key === 'Escape') { sugg.hidden = true; }
+  }, true);
+
+  /* ---------------- card tilt + floating "to top" ---------------- */
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    $('grid').addEventListener('pointermove', e => {
+      const c = e.target.closest('.card'); if (!c) return;
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--rx', ((.5 - y) * 7).toFixed(2) + 'deg'); c.style.setProperty('--ry', ((x - .5) * 9).toFixed(2) + 'deg');
+      c.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    });
+    $('grid').addEventListener('pointerout', e => { const c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
+  }
+  $('fab-top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    $('fab-top').classList.toggle('show', y > 700);
+    $('fab-ring').style.strokeDashoffset = (119.4 * (1 - (max > 0 ? Math.min(1, y / max) : 0))).toFixed(1);
+  }, { passive: true });
 
   hydrate();
   $('year').textContent = Math.max(2026, new Date().getFullYear());

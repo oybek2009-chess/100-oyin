@@ -48,7 +48,7 @@ button{font:inherit;color:inherit}
 #search{width:100%;padding:10px 44px 10px 46px;border-radius:999px;border:1px solid var(--line);background:rgba(22,27,51,.9);color:var(--text);font-size:15px;transition:border-color .15s,box-shadow .15s}
 #search::placeholder{color:var(--dim)}
 #search:focus{outline:none;border-color:var(--accent);box-shadow:var(--sh-glow)}
-.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+.search>kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);border-bottom-width:2px;background:var(--panel);color:var(--muted);font:12px/1.5 var(--mono);text-align:center}
 
 /* ---------- buttons (shared by shell + games) ---------- */
@@ -337,7 +337,7 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 @media (max-width:640px){
   .top{gap:8px;padding:8px 12px}
   .top .logo b{display:none}
-  .search kbd{display:none}
+  .search>kbd{display:none}
   #random .lbl{display:none}
   main{padding:14px 12px 30px}
   .hero{padding:22px 18px;border-radius:22px;margin-bottom:18px}
@@ -372,8 +372,8 @@ main{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
 .tips .icon{color:#ffd166;margin-right:4px}
 .logo .mark .icon{width:24px;height:24px;color:#241703}.logo .mark .icon svg{width:100%;height:100%}
 .logo .mark{font-size:0}
-.search .icon{position:absolute;z-index:1;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--dim);pointer-events:none}
-.search .icon svg{width:100%;height:100%}
+.search>.icon{position:absolute;z-index:1;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--dim);pointer-events:none}
+.search>.icon svg{width:100%;height:100%}
 #mute .icon{width:20px;height:20px}#mute .icon svg{width:100%;height:100%}
 
 /* hero */
@@ -635,3 +635,51 @@ html.menu-open{overflow:hidden}
   .ft-brand,.ft-contact{grid-column:1/-1}
   .ft-keys{display:none}
 }
+
+/* ---------- search suggestions ---------- */
+.sugg{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 8px);padding:8px;border-radius:18px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(30,36,67,.98),rgba(16,20,42,.98));box-shadow:0 22px 50px rgba(0,0,0,.55);animation:megaIn2 .15s ease-out}
+.sugg[hidden]{display:none}
+@keyframes megaIn2{from{opacity:0;transform:translateY(-4px)}}
+.sg-t{padding:6px 10px 8px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.sg{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;color:var(--text);transition:background .1s}
+.sg .pi{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;font-size:19px;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,var(--panel2))}
+.sg-b{flex:1;min-width:0;display:flex;flex-direction:column}
+.sg-b b{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-b mark{background:none;color:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.sg-b small{font-size:12px;color:var(--muted)}
+.sg-rec{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(255,209,102,.12);color:var(--warn);font:700 11.5px var(--mono)}
+.sg-rec .icon{width:12px;height:12px}
+.sg>.icon:last-child{width:16px;height:16px;color:var(--dim);opacity:0;transition:opacity .1s}
+.sg.sel,.sg:hover{background:rgba(255,255,255,.07)}
+.sg.sel>.icon:last-child{opacity:1}
+.sg.sel{box-shadow:inset 3px 0 0 var(--cc)}
+.sg-empty{display:flex;align-items:center;gap:10px;padding:14px 12px;color:var(--muted);font-size:14px}
+.sg-empty .icon{width:20px;height:20px}
+.sg-f{display:flex;gap:16px;margin-top:6px;padding:8px 10px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:11.5px;color:var(--dim)}
+.sg-f span{display:inline-flex;align-items:center;gap:4px}
+.sg-f kbd{min-width:18px;padding:0 5px;font-size:10.5px}
+@media (max-width:640px){.sugg{position:fixed;left:10px;right:10px;top:62px}.sg-f{display:none}}
+
+/* ---------- card tilt, shine, play button ---------- */
+@media (hover:hover) and (pointer:fine){
+  .grid{perspective:1200px}
+  .card:hover{transform:translateY(-5px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .08s linear,border-color .2s,box-shadow .2s}
+}
+.card .shine{position:absolute;z-index:3;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.18),transparent 60%)}
+.card:hover .shine{opacity:1}
+.card .playov{position:absolute;z-index:3;left:50%;top:50%;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#241703;background:linear-gradient(145deg,#ffd27a,var(--accent));box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 6px rgba(255,181,71,.18);transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .22s var(--ease),opacity .2s}
+.card .playov .icon{width:22px;height:22px;margin-left:3px}
+.card .playov .icon svg{fill:currentColor}
+.card:hover .playov{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- floating back-to-top with scroll progress ---------- */
+.fab-top{position:fixed;z-index:70;right:20px;bottom:20px;display:grid;place-items:center;width:50px;height:50px;padding:0;border-radius:50%;border:1px solid var(--line2);background:rgba(22,27,51,.92);backdrop-filter:blur(10px);color:var(--text);box-shadow:var(--sh-2);cursor:pointer;opacity:0;transform:translateY(14px) scale(.85);pointer-events:none;transition:opacity .2s,transform .25s var(--ease),border-color .15s}
+.fab-top.show{opacity:1;transform:none;pointer-events:auto}
+.fab-top:hover{border-color:var(--accent)}
+.fab-top>svg{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);transform:rotate(-90deg)}
+.fab-top circle{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3}
+.fab-top #fab-ring{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4;transition:stroke-dashoffset .1s}
+.fab-top>.icon{width:20px;height:20px}
+.stage.pseudo-fs~.fab-top,html.no-scroll .fab-top{display:none}
+
+.fab-top>.icon svg{width:100%;height:100%}
